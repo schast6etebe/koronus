@@ -1,0 +1,8 @@
+./CHANGED-FILES-0.86.0.txt
+./system.json
+./README.md
+./IMPLEMENTATION-0.86.0.md
+./battle/scripts/army-gear.mjs
+./battle/scripts/main.mjs
+./factions/scripts/ground-view.mjs
+./battle/tests/army-gear.test.mjs

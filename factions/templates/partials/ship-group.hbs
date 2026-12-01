@@ -1,0 +1,10 @@
+<details class="gwd-ship-group"><summary>{{name}} · {{count}}{{#if damaged}} · повреждено {{damaged}}{{/if}}</summary>
+  {{#each ships}}<div class="gwd-ship-unit {{#if hulk}}hulk{{/if}}">
+    <div class="gwd-ship-unit-name"><b>{{#if isMain}}<i class="fa-solid fa-crown" title="Главный корабль"></i> {{/if}}{{name}}</b>{{#if elite}} <em class="gwd-manual-tag" title="{{eliteNotes}}">Элита Коронуса</em>{{/if}}{{#if navyLoan}} <em class="gwd-manual-tag">Заём флота</em>{{/if}}<small>{{status}}{{#if bad.length}} · {{#each bad}}{{label}}{{#unless @last}}, {{/unless}}{{/each}}{{/if}}</small></div>
+    <div class="gwd-hp"><i style="width:{{pct}}%"></i><span>{{hull}} / {{max}}</span></div>
+    <small>экипаж {{crew}}% · дух {{morale}} · рейтинг {{crewRating}}</small>
+    {{#if @root.canEdit}}{{#if canRepair}}<button type="button" class="gwd-btn small {{#if repairing}}active{{/if}}" data-action="run" data-op="ship-repair" data-ship="{{id}}" title="Ход ремонта: {{repairCost}} снабжения, предел {{repairCap}}">{{#if repairing}}Остановить ремонт{{else}}Ремонт{{/if}}</button>{{/if}}{{/if}}
+ {{#if @root.isGM}}<button type="button" class="gwd-icon-btn" title="{{#if isMain}}Снять отметку главного корабля{{else}}Сделать главным кораблём{{/if}}" data-action="run" data-op="ship-main" data-ship="{{id}}"><i class="fa-solid fa-crown"></i></button>{{#if @root.armies.navy.elite}}{{#if isMain}}<button type="button" class="gwd-btn small" data-action="run" data-op="ship-elite" data-ship="{{id}}">{{#if elite}}Улучшения элиты{{else}}Элита Коронуса{{/if}}</button>{{/if}}{{/if}}{{/if}}
+    {{#if @root.isGM}}<button type="button" class="gwd-icon-btn" title="Править корабль (ведущий)" data-action="run" data-op="ship-unit-edit" data-ship="{{id}}"><i class="fa-solid fa-pen"></i></button>{{/if}}
+  </div>{{/each}}
+</details>

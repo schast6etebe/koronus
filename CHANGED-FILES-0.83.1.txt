@@ -1,0 +1,6 @@
+./CHANGED-FILES-0.83.1.txt
+./system.json
+./README.md
+./IMPLEMENTATION-0.83.1.md
+./factions/scripts/main.mjs
+./battle/scripts/rules.mjs

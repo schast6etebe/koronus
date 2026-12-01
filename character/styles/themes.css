@@ -1,0 +1,147 @@
+/* Career driven character-sheet skins. Every selector stays inside this sheet. */
+.gwcs-root[data-gwcs-theme="gothic"]{--career-accent:#c99d4e}
+.gwcs-root[data-gwcs-career="arch-militant"]{--career-accent:#ca7655}
+.gwcs-root[data-gwcs-career="void-master"]{--career-accent:#78aeb7}
+.gwcs-root[data-gwcs-career="explorator"]{--career-accent:#bc5d58}
+.gwcs-root[data-gwcs-career="missionary"]{--career-accent:#e2c77f}
+.gwcs-root[data-gwcs-career="seneschal"]{--career-accent:#8eb198}
+.gwcs-root[data-gwcs-career="navigator"]{--career-accent:#ac91cf}
+.gwcs-root[data-gwcs-career="astropath"]{--career-accent:#94a2dd}
+.gwcs-root[data-gwcs-theme="gothic"] .gwcs-mast-side i,.gwcs-root[data-gwcs-theme="gothic"] .gwcs-mast-title span{color:var(--career-accent)}
+.gwcs-root[data-gwcs-theme="gothic"] .gwcs-photo-frame{border-color:var(--career-accent)}
+.gwcs-root[data-gwcs-theme="gothic"] .gwcs-tab.active{border-color:var(--career-accent)!important}
+.gwcs-root[data-gwcs-theme="gothic"]:not([data-gwcs-career="rogue-trader"]) .gwcs-masthead{border-bottom-color:var(--career-accent)}
+.gwcs-root[data-gwcs-theme="gothic"]:not([data-gwcs-career="rogue-trader"]) .gwcs-photo-frame{box-shadow:0 0 0 1px var(--career-accent),0 3px 17px #000,0 0 18px color-mix(in srgb,var(--career-accent) 32%,transparent)}
+.gwcs-root[data-gwcs-theme="gothic"]:not([data-gwcs-career="rogue-trader"]) .gwcs-tagline{border-top:1px solid var(--career-accent)}
+
+.gwcs-root[data-gwcs-theme="ork"],.gwcs-root[data-gwcs-theme="kroot"],.gwcs-root[data-gwcs-theme="tau"]{
+  --skin-metal:#293024;--skin-dark:#111812;--skin-edge:#a4ae65;--skin-accent:#e4d174;--skin-paper:#e6deb9;--skin-ink:#292714;
+  color:#eee9cf;background:radial-gradient(circle at 49% -13%,color-mix(in srgb,var(--skin-edge) 28%,transparent),transparent 47%),repeating-linear-gradient(112deg,#101610 0 13px,#141c15 13px 14px,#101610 14px 35px)
+}
+.gwcs-root[data-gwcs-theme="ork"]{--skin-metal:#303624;--skin-dark:#12170e;--skin-edge:#a5ae5a;--skin-accent:#f0ce6a;--skin-paper:#e6d5a5;--skin-ink:#28200e}
+.gwcs-root[data-gwcs-theme="kroot"]{--skin-metal:#3b3527;--skin-dark:#1a1c16;--skin-edge:#af8f60;--skin-accent:#e2bd83;--skin-paper:#e9dab8;--skin-ink:#332719;background:radial-gradient(circle at 50% -5%,#835f3d3d,transparent 48%),repeating-linear-gradient(90deg,#181b15 0 3px,#202016 3px 4px)}
+.gwcs-root[data-gwcs-theme="tau"]{--skin-metal:#183743;--skin-dark:#101f2b;--skin-edge:#70b9c9;--skin-accent:#a6e1eb;--skin-paper:#e1edf0;--skin-ink:#173241;font-family:Arial,Helvetica,sans-serif;background:radial-gradient(circle at 50% 0,#2c718044,transparent 47%),linear-gradient(135deg,#0e1e27,#132b36 65%,#0a1820)}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-masthead{position:relative;background:linear-gradient(160deg,var(--skin-metal),var(--skin-dark) 58%,#080c0c);border-bottom:3px solid var(--skin-edge);box-shadow:inset 0 0 0 1px #ffffff13,inset 0 -8px 20px #0007}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-mast-side,.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-mast-title{color:var(--skin-accent)}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-mast-side i,.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-mast-title span{color:var(--skin-edge)}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-mast-side small{color:#c6c9b0}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-tabs{background:linear-gradient(var(--skin-metal),var(--skin-dark));border-bottom-color:var(--skin-edge)}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-tab{background:linear-gradient(var(--skin-metal),var(--skin-dark))!important;border-color:var(--skin-edge)!important;color:#e7e9d5!important;box-shadow:inset 0 1px #ffffff16!important}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-tab.active{background:linear-gradient(var(--skin-edge),var(--skin-metal))!important;border-color:var(--skin-accent)!important;color:#fffce7!important;box-shadow:0 0 12px color-mix(in srgb,var(--skin-edge) 40%,transparent)!important}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-identity,.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-status-card,.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-main-top{background:linear-gradient(145deg,var(--skin-metal),var(--skin-dark) 65%);border-color:var(--skin-edge);box-shadow:inset 0 0 18px #0009}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-photo-frame{border:4px solid var(--skin-edge);background:var(--skin-dark);box-shadow:0 0 0 2px #050808,0 5px 18px #000}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-photo-caption{background:linear-gradient(var(--skin-metal),var(--skin-dark));border-top-color:var(--skin-edge)}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-photo-caption small,.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-status-card h3{color:var(--skin-accent)}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-tagline,.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-section-title{color:#fff4d7;background:linear-gradient(90deg,transparent,var(--skin-metal) 22%,var(--skin-metal) 78%,transparent)}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-identity-details,.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-panel.parchment{background:linear-gradient(120deg,var(--skin-paper),color-mix(in srgb,var(--skin-paper) 75%,#9b9671));color:var(--skin-ink);border-color:var(--skin-edge)}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-panel h3,.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-stat-top{background:linear-gradient(var(--skin-metal),var(--skin-dark));border-color:var(--skin-edge);color:var(--skin-accent)!important}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-stat{border-color:var(--skin-edge)!important;background:linear-gradient(180deg,var(--skin-metal) 0%,var(--skin-metal) 37%,var(--skin-paper) 38%,var(--skin-paper) 96%)!important;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--skin-edge) 35%,transparent),0 3px 3px #0004!important}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-stat-roll{background:var(--skin-paper)!important}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-stat-value{color:var(--skin-ink)}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-weapon-card,.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-simple-item{background:linear-gradient(var(--skin-metal),var(--skin-dark));border-color:var(--skin-edge)}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-combat-tabs button{background:linear-gradient(var(--skin-metal),var(--skin-dark))!important;border-color:var(--skin-edge)!important}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-combat-tabs button.active{background:linear-gradient(var(--skin-edge),var(--skin-metal))!important;border-color:var(--skin-accent)!important;color:#fff!important}
+.gwcs-root:not([data-gwcs-theme="gothic"]) .gwcs-footer{background:linear-gradient(var(--skin-metal),var(--skin-dark));border-color:var(--skin-edge)}
+.gwcs-root[data-gwcs-theme="ork"] .gwcs-masthead::before,.gwcs-root[data-gwcs-theme="ork"] .gwcs-photo-frame::before{content:"";position:absolute;inset:0 0 auto;height:7px;background:repeating-linear-gradient(110deg,#171b12 0 12px,#d2a94a 12px 20px,#171b12 20px 30px);pointer-events:none;z-index:1}
+.gwcs-root[data-gwcs-theme="ork"] .gwcs-photo-frame{clip-path:polygon(0 0,96% 0,100% 4%,100% 100%,4% 100%,0 96%)}
+.gwcs-root[data-gwcs-theme="ork"] .gwcs-mast-title,.gwcs-root[data-gwcs-theme="ork"] .gwcs-section-title{font-weight:900;letter-spacing:2px;text-transform:uppercase}
+.gwcs-root[data-gwcs-theme="kroot"] .gwcs-photo-frame{border-radius:16px 3px 18px 3px;border-style:double;border-width:6px}
+.gwcs-root[data-gwcs-theme="kroot"] .gwcs-masthead::after{content:"✦   ✦   ✦";position:absolute;bottom:0;left:40%;font-size:9px;letter-spacing:8px;color:var(--skin-accent)}
+.gwcs-root[data-gwcs-theme="tau"] .gwcs-photo-frame,.gwcs-root[data-gwcs-theme="tau"] .gwcs-panel.parchment,.gwcs-root[data-gwcs-theme="tau"] .gwcs-identity{border-radius:7px}
+.gwcs-root[data-gwcs-theme="tau"] .gwcs-masthead,.gwcs-root[data-gwcs-theme="tau"] .gwcs-tabs{box-shadow:inset 0 1px #c2ecf044}
+.gwcs-root[data-gwcs-theme="tau"] .gwcs-mast-title{font-weight:600;letter-spacing:3px}
+/* Foundry V14 gives ordinary buttons a compact block size. The portrait button is a full image slot. */
+.gwcs-root .gwcs-photo-pick{display:block!important;height:206px!important;min-height:206px!important;max-height:none!important;overflow:hidden!important}
+.gwcs-root .gwcs-photo-pick .gwcs-photo,.gwcs-root .gwcs-photo-frame>.gwcs-photo{display:block!important;width:100%!important;height:206px!important;min-height:206px!important;max-height:none!important;object-fit:contain!important;object-position:center center!important}
+
+/* v0.36.4 — eleven illustrated career identities, presentation only. */
+.gwcs-root[data-gwcs-career="rogue-trader"]{--career-accent:#e7bc73;--career-deep:#33221b;--career-glow:#9b6b35;--career-art:url('../assets/career-portraits/rogue-trader.webp')}
+.gwcs-root[data-gwcs-career="arch-militant"]{--career-accent:#e98975;--career-deep:#371c20;--career-glow:#9c373b;--career-art:url('../assets/career-portraits/arch-militant.webp')}
+.gwcs-root[data-gwcs-career="void-master"]{--career-accent:#84c9dd;--career-deep:#162c3e;--career-glow:#2c7288;--career-art:url('../assets/career-portraits/void-master.webp')}
+.gwcs-root[data-gwcs-career="explorator"]{--career-accent:#ea7771;--career-deep:#3a1920;--career-glow:#8a3940;--career-art:url('../assets/career-portraits/explorator.webp')}
+.gwcs-root[data-gwcs-career="missionary"]{--career-accent:#ead19a;--career-deep:#393020;--career-glow:#a7843d;--career-art:url('../assets/career-portraits/missionary.webp')}
+.gwcs-root[data-gwcs-career="seneschal"]{--career-accent:#93c6aa;--career-deep:#1b332c;--career-glow:#397760;--career-art:url('../assets/career-portraits/seneschal.webp')}
+.gwcs-root[data-gwcs-career="navigator"]{--career-accent:#c8a4ee;--career-deep:#2c203f;--career-glow:#71509e;--career-art:url('../assets/career-portraits/navigator.webp')}
+.gwcs-root[data-gwcs-career="astropath"]{--career-accent:#a9c4fa;--career-deep:#1c2847;--career-glow:#4c6ba6;--career-art:url('../assets/career-portraits/astropath.webp')}
+.gwcs-root[data-gwcs-career="ork"]{--career-accent:#e5d079;--career-deep:#2a321a;--career-glow:#677039;--career-art:url('../assets/career-portraits/ork.webp')}
+.gwcs-root[data-gwcs-career="kroot"]{--career-accent:#e2b688;--career-deep:#30251e;--career-glow:#75583e;--career-art:url('../assets/career-portraits/kroot.webp')}
+.gwcs-root[data-gwcs-career="tau"]{--career-accent:#9ddbe8;--career-deep:#163643;--career-glow:#307d91;--career-art:url('../assets/career-portraits/tau.webp')}
+.gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]){
+  background:radial-gradient(ellipse at 8% 4%,color-mix(in srgb,var(--career-glow) 28%,transparent),transparent 42%),
+    radial-gradient(ellipse at 100% 100%,color-mix(in srgb,var(--career-glow) 13%,transparent),transparent 45%),
+    linear-gradient(145deg,#111719,#090e10 66%,#12191a);
+}
+.gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]) .gwcs-masthead{
+  min-height:85px;
+  border-bottom:3px double var(--career-accent);
+  background-image:linear-gradient(90deg,rgba(9,14,17,.98) 0%,rgba(11,15,18,.96) 27%,rgba(11,15,18,.88) 64%,rgba(11,15,18,.48) 100%),var(--career-art);
+  background-position:center,right 20% center;
+  background-size:cover,auto 225px;
+  background-repeat:no-repeat;
+  box-shadow:inset 0 -8px 25px #0009,0 6px 22px color-mix(in srgb,var(--career-glow) 23%,transparent);
+}
+.gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]) .gwcs-mast-side{
+  color:var(--career-accent);font-weight:800;letter-spacing:1.3px;text-shadow:0 2px 3px #000;
+}
+.gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]) .gwcs-mast-side i{
+  color:var(--career-accent);filter:drop-shadow(0 0 8px var(--career-glow));
+}
+.gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]) .gwcs-mast-side small{
+  color:#e6dbca;opacity:.9;letter-spacing:1.4px;
+}
+.gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]) .gwcs-mast-title{
+  font-size:clamp(16px,2vw,23px);color:#fff0d8;text-shadow:0 2px 8px #000,0 0 14px var(--career-deep);letter-spacing:1.5px;
+}
+.gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]) .gwcs-mast-title span{color:var(--career-accent);font-size:19px}
+.gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]) .gwcs-base-button{
+  border-color:var(--career-accent)!important;background:linear-gradient(160deg,var(--career-deep),#141b1b)!important;
+}
+.gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]) .gwcs-tab.active{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--career-accent) 35%,#1b2020),var(--career-deep))!important;
+  border-color:var(--career-accent)!important;color:#fff7ea!important;
+  box-shadow:inset 0 1px color-mix(in srgb,var(--career-accent) 50%,transparent),0 0 12px color-mix(in srgb,var(--career-glow) 35%,transparent)!important;
+}
+.gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]) .gwcs-identity{
+  border-color:var(--career-accent);
+  background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--career-glow) 18%,transparent),transparent 45%),
+    linear-gradient(165deg,var(--career-deep),#0d1415 75%);
+}
+.gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]) .gwcs-photo-frame{
+  border:3px double var(--career-accent);
+  box-shadow:0 0 0 1px #000,0 5px 22px #000a,0 0 23px color-mix(in srgb,var(--career-glow) 35%,transparent);
+  overflow:hidden;
+}
+.gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]) .gwcs-photo-caption{
+  border-top:1px solid var(--career-accent);
+  background:linear-gradient(110deg,#10181b,var(--career-deep),#10181b);
+}
+.gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]) .gwcs-photo-caption small,
+.gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]) .gwcs-tagline{color:var(--career-accent)}
+.gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]) .gwcs-tagline{
+  border-block:1px solid color-mix(in srgb,var(--career-accent) 45%,transparent);
+  background:linear-gradient(90deg,transparent,var(--career-deep) 20%,var(--career-deep) 80%,transparent);
+  letter-spacing:1px;
+}
+/* Crop only bundled character illustrations. User-uploaded portraits keep their existing fit. */
+.gwcs-root .gwcs-role-portrait .gwcs-photo-pick .gwcs-photo,
+.gwcs-root .gwcs-role-portrait>.gwcs-photo{
+  object-fit:cover!important;
+  object-position:center 22%!important;
+}
+.gwcs-root .gwcs-role-portrait-seal{
+  position:absolute;right:12px;top:12px;z-index:2;
+  display:grid;place-items:center;width:31px;height:31px;
+  border:1px solid var(--career-accent);border-radius:50%;
+  color:var(--career-accent);background:#0d1118e3;
+  box-shadow:0 2px 10px #000b,0 0 15px color-mix(in srgb,var(--career-glow) 55%,transparent);
+  pointer-events:none;
+}
+.gwcs-root .gwcs-role-portrait-seal i{font-size:14px}
+@media(max-width:1050px){
+  .gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]) .gwcs-masthead{background-size:cover,auto 165px}
+  .gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]) .gwcs-mast-side{font-size:10px}
+  .gwcs-root[data-gwcs-career]:not([data-gwcs-career=""]) .gwcs-mast-side small{font-size:7px}
+}
+/* Чудила: орочий лист с зелёным свечением энергии войны!. */
+.gwcs-root[data-gwcs-theme="ork"][data-gwcs-career="weirdboy"] .gwcs-photo-frame{box-shadow:0 0 0 1px #8be36a,0 3px 17px #000,0 0 22px color-mix(in srgb,#6ee04a 55%,transparent)}
+.gwcs-root[data-gwcs-theme="ork"][data-gwcs-career="weirdboy"] .gwcs-masthead{border-bottom-color:#8be36a}

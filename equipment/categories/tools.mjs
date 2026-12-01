@@ -1,0 +1,26 @@
+export const toolsCategory = {
+  id: "tool",
+  name: "Инструменты",
+  description:
+    "Выберите инструмент для конкретной задачи. Бонус действует при его применении.",
+  features: [
+    "medkit",
+    "advancedMedkit",
+    "autoquill",
+    "almanac",
+    "auspex",
+    "diagnostor",
+    "infoLoom",
+    "combiTool",
+    "calculance",
+    "orthodoxy",
+    "stummer",
+    "multikey",
+    "multicompass",
+    "navisPrima",
+    "psychofocus",
+    "countingEngine",
+    "poisonRing",
+  ],
+  descriptive: ["magnocular"],
+};

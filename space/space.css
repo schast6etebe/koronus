@@ -1,0 +1,35 @@
+.kor-space-panel{--k-ink:#e9e6cf;--k-gold:#c4a66c;--k-line:#4a6759}
+.kor-space-panel .window-content{padding:0!important;background:#081512!important;color:var(--k-ink)}
+.ksp{display:flex;flex-direction:column;gap:8px;padding:10px;font-size:13px}
+.ksp-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:1px solid #8d7a4d;padding-bottom:6px}.ksp-head b{color:var(--k-gold);letter-spacing:.05em}.ksp-head span{font-size:11px;color:#aeb8a7}
+.ksp-gm,.ksp-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ksp-btn{width:auto!important;height:auto!important;line-height:1.25!important;padding:5px 10px!important;font-size:12px!important;background:#12251f!important;border:1px solid var(--k-line)!important;color:var(--k-ink)!important;border-radius:5px}
+.ksp-btn:hover:not([disabled]){border-color:var(--k-gold)!important}.ksp-btn.danger{border-color:#9b4a3e!important;color:#f0b5a8!important}.ksp-btn[disabled]{opacity:.45}
+.ksp-check{display:inline-flex;gap:5px;align-items:center;font-size:12px}.ksp-check input{width:auto!important}
+.ksp-ship{display:flex;flex-direction:column;gap:7px;border:1px solid var(--k-line);border-radius:7px;padding:9px;background:#0d1e19}
+.ksp-title{display:flex;flex-direction:column}.ksp-title b{font-size:15px;color:#f1e6c7}.ksp-title small{color:#aeb8a7}
+.ksp-hp{position:relative;height:18px;border:1px solid #3c5a4d;border-radius:4px;background:#061210;overflow:hidden}.ksp-hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#7a3a2e,#4d8a66)}.ksp-hp span{position:relative;font-size:11px;padding-left:7px}
+.ksp-chips{display:flex;flex-wrap:wrap;gap:4px}.ksp-chips span{display:flex;flex-direction:column;min-width:54px;padding:3px 6px;border:1px solid #3c5a4d;border-radius:4px;background:#0a1915;font-weight:600}.ksp-chips small{font-weight:400;font-size:10px;color:#aeb8a7}
+.ksp-note{margin:0;font-size:11px;color:#e6cc8c}.ksp-done{font-size:12px;color:#9bd7a7}
+.ksp-parts summary{cursor:pointer;color:#e6d6ae}.ksp-parts div{font-size:11px;padding:1px 0}.ksp-parts div.bad{color:#f1a597}
+.ksp-weapons h4{margin:4px 0;font-size:12px;color:var(--k-gold);border:0}
+.ksp-weapon{display:flex;gap:7px;align-items:flex-start;padding:5px;border:1px solid #2f463b;border-radius:5px;margin-bottom:4px;background:#0a1915}.ksp-weapon.off{opacity:.55}.ksp-weapon input{width:auto!important;margin-top:3px}
+.ksp-weapon span{display:flex;flex-direction:column}.ksp-weapon small{font-size:11px;color:#aeb8a7}
+.ksp-form fieldset{border:1px solid #4a6759;border-radius:6px;margin-bottom:8px}.ksp-form label{display:flex;flex-direction:column;gap:3px;margin:4px 0}.ksp-form .ksp-check{flex-direction:row}
+.kor-space-chat h3{margin:0 0 4px;font-size:14px}.kor-space-chat p{margin:2px 0;font-size:12px}
+.ksp-board{border:1px solid #8a6a3a;border-radius:6px;padding:6px;background:#211a10;display:flex;flex-direction:column;gap:4px}.ksp-board small{color:#d8bf86}
+/* 0.43.0: торпеды, нова, авиакрыло */
+.ksp-weapon>span{flex:1}.ksp-weapon>.ksp-btn{flex:none;align-self:center}
+.ksp-bays{display:flex;flex-direction:column;gap:3px;margin:4px 0}.ksp-bays>div{padding:4px 6px;border:1px solid #2f463b;border-radius:5px;background:#0a1915;display:flex;flex-direction:column}
+.ksp-bays>div.bad{opacity:.6;border-color:#7a2e2e}.ksp-bays small{font-size:11px;color:#aeb8a7}
+/* 0.44.0: зоны поля боя и пометки «вручную» */
+.ksp-zones{margin:6px 0;border:1px solid #2f463b;border-radius:5px;padding:4px 6px;background:#0a1915}.ksp-zones summary{cursor:pointer;color:var(--k-gold)}
+.ksp-zone{display:flex;gap:6px;align-items:center;font-size:12px;padding:2px 0}.ksp-zone em{font-size:11px;color:#e0a96d}.ksp-zone small{color:#aeb8a7}
+.ksp-zone-note{color:#b9a5e0}.ksp-help{float:right;width:auto;height:22px;line-height:20px;font-size:11px;padding:0 6px;margin-left:6px}
+/* 0.45.0: выбор манёвра на карте и секторы огня */
+.ksp-legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;margin:4px 0}.ksp-legend span{display:flex;align-items:center;gap:4px}
+.ksp-legend i,.ksp-option i{display:inline-block;width:11px;height:11px;border-radius:2px;border:1px solid #0008}.ksp-legend small{flex-basis:100%;color:#aeb8a7}
+.ksp-maneuver{border:1px solid #4a6a3a;border-radius:6px;padding:6px;margin:6px 0;background:#0c1d14}.ksp-maneuver h4{margin:0 0 4px;font-size:12px;color:var(--k-gold);border:0}
+.ksp-pick-info{display:flex;flex-direction:column;gap:2px;padding:5px;border:1px solid #2f463b;border-radius:5px;background:#0a1915;margin:4px 0}.ksp-pick-info small{color:#aeb8a7;font-size:11px}
+.ksp-options summary{cursor:pointer;font-size:12px}.ksp-option{display:flex;align-items:center;gap:6px;padding:3px 4px;font-size:12px;cursor:pointer;border-radius:4px}
+.ksp-option:hover{background:#1b3326}.ksp-option.on{background:#244531}.ksp-option small{margin-left:auto;color:#aeb8a7;font-size:11px;white-space:nowrap}

@@ -1,0 +1,17 @@
+Проверка 0.7.0 · целевая версия Foundry 14.370
+
+Синтаксис ES-модулей: 112 — PASS
+JSON: 3 — PASS
+PASS: 4 Handlebars templates compiled
+Node: 519 тестов, 519 успешно, 0 ошибок; новые психосилы/ГМ: 82 теста.
+
+weapon: PASS: 25 weapon + all equipment toggles, persistence, exclusions, radius, scroll at 3 viewport sizes; 38 FX lifecycle/dedup/off; no browser errors.
+inventory: PASS: real character template, four category surfaces, single-choice item creation, one context dialog, minimal drug consumption, 27 implants, installation, six dynamic armor zones, field persistence; no page errors.
+narrative: PASS: actual sheet and encounter controllers without canvas/scenes/tokens; roster, temporary NPC, one-window attack, correct wounds/ammo, GM approval with edited cover, initiative/turn API, safe mode switching and scroll at three sizes. No page errors.
+psychic: PASS: 35-entry catalogue, profile, XP purchase, Shield through feature engine, one-window Force Bolt with real wounds, no canvas/tokens, GM toggle and manual resource update/undo, private audit, player isolation and 3 viewport sizes.
+
+Браузер: Chromium/Playwright, настоящие шаблоны и обработчики, подставные документы Foundry.
+Лицензированный сервер Foundry 14.370 не запускался. Многоклиентская сессия, перезапуск сервера и нативное перетаскивание токена требуют проверки в копии мира.
+Матрица 14 психических и 13 ГМ-сценариев: IMPLEMENTATION-0.7.0.md.
+Подробные логи и снимки экрана: /workspace/koronus-validation/.
+Сборщик проверяет CRC ZIP, соответствие каждого файла исходникам, версию manifest и SHA-256 скачанной копии. Результат сборки: dist/build-0.7.0.json, контрольная сумма рядом с ZIP.

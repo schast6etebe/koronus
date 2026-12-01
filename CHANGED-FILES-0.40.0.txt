@@ -1,0 +1,11 @@
+README.md
+factions/scripts/main.mjs
+factions/styles/dynasties.css
+factions/templates/sheet.hbs
+system.json
+CHANGED-FILES-0.40.0.txt
+IMPLEMENTATION-0.40.0.md
+factions/scripts/ships.mjs
+factions/scripts/shipyard-view.mjs
+factions/tests/ships.test.mjs
+CHANGED-FILES-0.40.0.txt

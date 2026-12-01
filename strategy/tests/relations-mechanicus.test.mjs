@@ -1,0 +1,85 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+// --- минимальная имитация Foundry (как в relations-imperial) ---
+const hooks={};globalThis.Hooks={on:(k,f)=>(hooks[k]??=[]).push(f),once:(k,f)=>(hooks[k]??=[]).push(f),callAll:()=>{}};
+let rid=0;globalThis.foundry={utils:{escapeHTML:s=>s,deepClone:x=>structuredClone(x),randomID:()=>`id${++rid}`}};
+const chat=[];globalThis.ChatMessage={create:async d=>{chat.push(d);return d;}};
+globalThis.ui={notifications:{warn(){},info(){},error(m){throw new Error(m);}}};
+const setFlag=async function(ns,k,v){this.flags[ns]??={};this.flags[ns][k]=structuredClone(v);return this;};
+const getFlag=function(ns,k){return this.flags?.[ns]?.[k];};
+const coll=arr=>Object.assign(arr,{get:id=>arr.find(x=>x.id===id),contents:arr});
+const gm={id:'gm',isGM:true,active:true},p1={id:'p1',isGM:false,active:true},p2={id:'p2',isGM:false,active:true};
+const journals=coll([]),scenes=coll([]);
+const scene={id:'sc',name:'Вулканис',width:2400,height:1200,flags:{},getFlag,setFlag,background:{src:''}};scenes.push(scene);
+globalThis.canvas={scene};
+globalThis.game={user:gm,users:Object.assign([gm,p1,p2],{activeGM:gm,get:i=>[gm,p1,p2].find(u=>u.id===i),filter:f=>[gm,p1,p2].filter(f)}),journal:journals,scenes,socket:{on(){},emit(){}},actors:coll([])};
+const dyn=(id,name,userIds,extra={})=>{const j={id,name,flags:{koronus:{kind:'dynasty',data:{name,userIds,resources:{supplyPoints:50},factionType:'rogue-trader',...extra}}},getFlag,setFlag};journals.push(j);return j;};
+const A=dyn('ja','Дом Ауреус',['p1']),B=dyn('jb','Орки',['p2'],{factionType:'orks'});
+const R=await import('../runtime.mjs');
+let rollTotal=10;globalThis.Roll=class{constructor(f){this.f=f;}async evaluate(){this.total=rollTotal;return this;}};
+const run=async(op,payload,user=gm)=>{game.user=user;try{return await R.runStrategyRequest(op,{sceneId:'sc',...payload},user);}finally{game.user=gm;}};
+const RE=await import('../relation-effects.mjs');
+const OM=await import('../omens.mjs');
+const {hero}=await import('../heroes.mjs');
+const MC=await import('../../battle/scripts/mechanicus.mjs');
+const REL=await import('../../factions/scripts/relations.mjs');
+const {regen}=await import('../turn.mjs');
+const rel=(j,key,level)=>{j.flags.koronus.data.relations={...(j.flags.koronus.data.relations||{}),[key]:{level}};};
+const tank=(extra={})=>({id:`t${++rid}`,kind:'mediumTank',hp:20,maxHp:40,status:'active',name:'Танк',weapon:{range:6},...extra});
+const inf=(extra={})=>({id:`u${++rid}`,kind:'infantry',hp:5,maxHp:10,status:'active',name:'Пехота',weapon:{range:1},...extra});
+
+test('mechanicus: relation helpers — repair, regen, implants, battle',()=>{
+  const d=l=>({relations:{mechanicus:{level:l}}});
+  assert.equal(REL.mechRepairMult(d(-1)),1.15);assert.equal(REL.mechRepairMult(d(1)),0.8);assert.equal(REL.mechRepairMult(d(0)),1);
+  assert.equal(REL.mechVehicleRegen(d(-1)),0.025);assert.equal(REL.mechVehicleRegen(d(2)),0.1);
+  assert.deepEqual(REL.mechImplantRules(d(-2)).qualities,['poor','common']);assert.equal(REL.mechImplantRules(d(-2)).acquisition,-10);
+  assert.ok(REL.mechImplantRules(d(-3)).noRepair);assert.ok(!REL.mechImplantRules(d(-2)).noRepair);
+  const r2=REL.mechImplantRules(d(2)),r3=REL.mechImplantRules(d(3));
+  assert.ok(r2.freeGood&&!r2.freeBest&&r2.acquisition===20&&!r2.instantInstall);assert.ok(r3.freeBest&&r3.instantInstall);
+  assert.ok(REL.mechSuspended(d(-2))&&!REL.mechSuspended(d(-1)));assert.equal(REL.mechVehicleBoost(d(3)),1.1);
+  for(const k of ['-3','-2','-1','1','2','3'])assert.ok(REL.RELATION_EFFECTS.mechanicus[k]?.title,`эффект ${k}`);
+  assert.equal(REL.heroLimit(d(1),'mechPriest'),1);assert.equal(REL.heroLimit(d(0),'mechPriest'),0);
+});
+
+test('mechanicus: one consecration per unit, effects, suspension and +3 vehicle boost',()=>{
+  const t=MC.grantMechUpgrade(tank(),'reinforced-chassis');
+  assert.equal(t.maxHp,55);assert.equal(t.hp,35,'технике +15 HP');
+  assert.match(MC.mechAvailability(t,'machine-wrath'),/уже есть/);
+  assert.throws(()=>MC.grantMechUpgrade(t,'machine-wrath'),/уже есть/);
+  assert.equal(MC.grantMechUpgrade(inf(),'reinforced-chassis').maxHp,20,'пехоте +10');
+  assert.match(MC.mechAvailability(inf(),'auspex-link'),/дальнобойное/);
+  const w=MC.grantMechUpgrade(tank(),'machine-wrath');assert.equal(MC.mechEffects(w).damage,1);
+  assert.equal(MC.mechEffects(MC.mechBattleUnit(w,{suspended:true})).damage,0,'эмбарго −2 отключает освящение');
+  const b=MC.mechBattleUnit(tank(),{boost:1.1});assert.equal(b.maxHp,44);assert.equal(b.hp,22);
+  assert.deepEqual(MC.mechMapHp(22,44,b.mechHpBoost),{hp:20,maxHp:40},'на карту — без бонуса');
+  assert.equal(MC.mechBattleUnit(inf(),{boost:1.1}).maxHp,10,'пехоту союз не усиливает');
+  const a={units:[tank({hp:10}),inf({hp:5})]};regen(a,u=>MC.isVehicle(u)?0.1:0.05);
+  assert.equal(a.units[0].hp,14);assert.equal(a.units[1].hp,6);
+});
+
+test('mechanicus: Techpriest consecrates a unit for supply, 3 per cycle, needs +1',async()=>{
+  await run('initMap',{cols:24,regions:6});
+  const map=R.mapOf(scene),r=map.regions[0];
+  await run('region',{regionId:r.id,patch:{owner:'ja'}});
+  await run('placeArmy',{jid:'ja',hex:r.capital,name:'Кузня'});
+  const a=R.forceOf('ja','sc').armies[0],units=[tank(),tank(),tank(),tank(),inf()];
+  await run('editArmy',{jid:'ja',armyId:a.id,units});
+  const ids=R.forceOf('ja','sc').armies[0].units.map(u=>u.id);
+  const h=hero({name:'Магос',role:'mechPriest',hex:r.capital});
+  await R.saveForce('ja','sc',{heroes:[h]});
+  const act=(unitId,upgrade='blessed-plating')=>run('heroAction',{jid:'ja',heroId:h.id,action:'consecrate',target:{armyId:a.id,unitId,upgrade}},p1);
+  await assert.rejects(()=>act(ids[0]),/Механикус/);
+  rel(A,'mechanicus',1);A.flags.koronus.data.resources.supplyPoints=50;
+  await act(ids[0]);
+  let f=R.forceOf('ja','sc'),u=f.armies[0].units.find(x=>x.id===ids[0]);
+  assert.deepEqual(u.upgrades,['mech:blessed-plating']);assert.equal(A.flags.koronus.data.resources.supplyPoints,50-MC.MECH_UPGRADE_COST);
+  await assert.rejects(()=>act(ids[1]),/уже действовал/,'раз за ход');
+  const next=async()=>{const fh=R.forceOf('ja','sc');fh.heroes[0].actedTurn=-1;await R.saveForce('ja','sc',{heroes:fh.heroes});};
+  await next();await assert.rejects(()=>act(ids[0],'machine-wrath'),/уже есть/);
+  await next();await act(ids[1]);await next();await act(ids[2]);
+  await next();await assert.rejects(()=>act(ids[3]),/лимит 3/);
+  A.flags.koronus.data.resources.supplyPoints=5;
+  f=R.forceOf('ja','sc');f.heroes[0].consecrated={cycle:-1,count:0};await R.saveForce('ja','sc',{heroes:f.heroes});
+  await assert.rejects(()=>act(ids[3]),/снабжения/);
+  A.flags.koronus.data.relations={};A.flags.koronus.data.resources.supplyPoints=50;
+});

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" role="img" aria-label="Силуэт воина Огня тау">
+ <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#254b59"/><stop offset="1" stop-color="#0e1b25"/></linearGradient><linearGradient id="arm" x2="1" y2="1"><stop stop-color="#d6e5e3"/><stop offset=".55" stop-color="#8faab0"/><stop offset="1" stop-color="#4e7582"/></linearGradient></defs>
+ <path fill="url(#bg)" d="M0 0h240v260H0z"/><path fill="none" stroke="#82c6d1" stroke-opacity=".25" d="M18 18h204v224H18zM30 30h180v200H30z"/>
+ <path fill="#234554" stroke="#8cc1c8" stroke-width="4" d="M0 260q8-62 56-78l48-9h32l48 9q48 16 56 78z"/><path fill="url(#arm)" stroke="#4e7582" stroke-width="3" d="m19 260 14-53 48-26 29 47-12 32zm202 0-14-53-48-26-29 47 12 32z"/>
+ <path fill="#d0e1de" stroke="#528392" stroke-width="4" d="M120 45q-58 0-64 53l7 59q7 46 57 53 50-7 57-53l7-59q-6-53-64-53Z"/>
+ <path fill="#accacb" d="m69 85 17-25 34-9 34 9 17 25-21 13H90z"/><path fill="#274854" stroke="#183746" stroke-width="3" d="m66 105 54-5 54 5-10 44-44 12-44-12z"/>
+ <path fill="#83d3e0" d="m79 116 32 2-5 17-24-3zm82 0-32 2 5 17 24-3z"/><path fill="#76b8c4" d="M114 107h12v50h-12z"/><path fill="#5d8790" d="m94 162 26 12 26-12-8 27h-36z"/>
+ <circle cx="120" cy="76" r="11" fill="#3d6570"/><circle cx="120" cy="76" r="5" fill="#b9ebea"/><path fill="#bfe1e4" d="m99 220 21-11 21 11-21 20z"/>
+</svg>

@@ -1,0 +1,7 @@
+./system.json
+./README.md
+./IMPLEMENTATION-0.87.1.md
+./CHANGED-FILES-0.87.1.txt
+./battle/scripts/main.mjs
+./battle/tests/sim-env.mjs
+./battle/tests/battle-sim.test.mjs

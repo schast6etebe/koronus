@@ -1,0 +1,14 @@
+README.md
+factions/scripts/main.mjs
+factions/scripts/ships.mjs
+factions/styles/dynasties.css
+factions/templates/sheet.hbs
+main.mjs
+system.json
+CHANGED-FILES-0.41.0.txt
+IMPLEMENTATION-0.41.0.md
+factions/scripts/fleets.mjs
+factions/templates/partials/
+factions/tests/fleets.test.mjs
+space/
+CHANGED-FILES-0.41.0.txt

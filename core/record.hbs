@@ -1,0 +1,12 @@
+{{#if hasGear}}<div class="kor-gear-toolbar"><button type="button" data-action="korGearEdit">Снаряжение: параметры и ресурсы</button><button type="button" data-action="korGearFeatures">ОСОБЕННОСТИ СНАРЯЖЕНИЯ</button>{{#if hasGearUse}}<button type="button" data-action="korGearUse">Принять дозу</button>{{/if}}</div>{{/if}}
+<div class="kor-body">
+<header><small>ПРОСТОР КОРОНУС</small><h2>{{title}}</h2></header>
+{{#if hasTalents}}<h3>Таланты {{#if editable}}<button type="button" data-action="korTalents" title="Выбрать таланты" aria-label="Выбрать таланты"><i class="fa-solid fa-gear"></i></button>{{/if}}</h3>{{#each features}}<span class="kor-feature" title="{{notes}}">{{name}}</span>{{/each}}{{/if}}
+{{#each summary}}<p class="kor-summary">{{this}}</p>{{/each}}
+{{#if actions.length}}<div class="kor-actions">{{#each actions}}<button type="button" data-action="act" data-id="{{id}}" {{#unless ../editable}}disabled{{/unless}}>{{label}}</button>{{/each}}</div>{{/if}}
+{{#if stage}}<h3>Следующий этап · {{stage}}</h3>{{#each log}}<p><strong>{{stage}}</strong> · {{result}}</p>{{/each}}{{/if}}
+<div class="kor-grid"><label>Название<input name="recordName" value="{{title}}" {{#unless editable}}readonly{{/unless}}></label>
+{{#each fields}}<label class="{{#if long}}kor-wide{{/if}}">{{label}}{{#if effects}}<select name="field-{{key}}" {{#unless ../editable}}disabled{{/unless}}>{{#each effects}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{else}}{{#if long}}<textarea rows="4" name="field-{{key}}" {{#unless ../editable}}readonly{{/unless}}>{{value}}</textarea>{{else}}<input type="{{#if numeric}}number{{else}}text{{/if}}" name="field-{{key}}" value="{{value}}" {{#unless ../editable}}readonly{{/unless}}>{{/if}}{{/if}}</label>{{/each}}</div>
+{{#if editable}}<button type="button" class="kor-save" data-action="save">Сохранить поля</button>{{/if}}
+{{#if addTypes.length}}<h3>Связанные записи</h3>{{#if editable}}<div class="kor-actions">{{#each addTypes}}<button type="button" data-action="add" data-id="{{id}}">+ {{label}}</button>{{/each}}</div>{{/if}}{{/if}}
+{{#each entries}}<div class="kor-entry"><button type="button" data-action="open" data-id="{{id}}">{{name}}</button>{{#if ../editable}}<button type="button" aria-label="Удалить" data-action="remove" data-id="{{id}}">×</button>{{/if}}</div>{{/each}}</div>

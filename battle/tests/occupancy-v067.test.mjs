@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {sameCube,hexLine,constrainedHexDestination,rectanglesOverlap} from '../scripts/occupancy.mjs';
+const from={q:0,r:0,s:0},to={q:5,r:-5,s:0};
+assert.equal(hexLine(from,to).length,6);
+assert.ok(sameCube(constrainedHexDestination(from,to,3,()=>false).cell,{q:3,r:-3,s:0}));
+assert.ok(sameCube(constrainedHexDestination(from,to,5,c=>c.q===2).cell,{q:1,r:-1,s:0}));
+assert.equal(constrainedHexDestination(from,to,5,c=>c.q===1).moved,0);
+assert.equal(rectanglesOverlap({x:0,y:0,w:100,h:100},{x:100,y:0,w:100,h:100}),false);
+assert.equal(rectanglesOverlap({x:0,y:0,w:100,h:100},{x:99,y:0,w:100,h:100}),true);
+console.log('occupancy-v067: OK');

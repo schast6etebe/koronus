@@ -1,0 +1,13 @@
+./system.json
+./README.md
+./CHANGED-FILES-0.85.0.txt
+./IMPLEMENTATION-0.85.0.md
+./factions/templates/sheet.hbs
+./battle/scripts/army-gear.mjs
+./battle/scripts/rules.mjs
+./battle/scripts/main.mjs
+./strategy/runtime.mjs
+./factions/scripts/ork-army.mjs
+./factions/scripts/ground.mjs
+./factions/scripts/army-ui.mjs
+./factions/tests/ork-army.test.mjs

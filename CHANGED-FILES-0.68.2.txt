@@ -1,0 +1,7 @@
+./IMPLEMENTATION-0.68.2.md
+./CHANGED-FILES-0.68.2.txt
+./system.json
+./README.md
+./factions/scripts/main.mjs
+./factions/scripts/view-state.mjs
+./factions/tests/view-state.test.mjs

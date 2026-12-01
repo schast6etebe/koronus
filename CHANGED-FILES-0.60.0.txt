@@ -1,0 +1,17 @@
+./CHANGED-FILES-0.60.0.txt
+./IMPLEMENTATION-0.60.0.md
+./README.md
+./battle/scripts/main.mjs
+./core/scene-context.mjs
+./gm/ui.mjs
+./space/ordnance-runtime.mjs
+./space/runtime.mjs
+./space/zones-runtime.mjs
+./strategy/tactical.mjs
+./strategy/tests/tactical.test.mjs
+./system.json
+./ui/controls.mjs
+./ui/dock-model.mjs
+./ui/dock.mjs
+./ui/tests/dock.test.mjs
+./ui/ui.css

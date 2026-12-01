@@ -1,0 +1,8 @@
+./system.json
+./README.md
+./IMPLEMENTATION-0.104.1.md
+./CHANGED-FILES-0.104.1.txt
+./factions/templates/sheet.hbs
+./tools/campaign-aggregate-configs.py
+./tools/campaign-doctrines-0.104.1.json
+./tools/sim-campaign.mjs

@@ -1,0 +1,14 @@
+./CHANGED-FILES-0.62.0.txt
+./IMPLEMENTATION-0.62.0.md
+./README.md
+./battle/scripts/mechanicus.mjs
+./battle/scripts/rules.mjs
+./core/actions.mjs
+./factions/scripts/relations.mjs
+./factions/tests/connections.test.mjs
+./space/rules.mjs
+./space/runtime.mjs
+./strategy/relation-effects.mjs
+./strategy/runtime.mjs
+./strategy/tactical.mjs
+./system.json

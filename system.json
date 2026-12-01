@@ -1,0 +1,70 @@
+{
+  "id": "koronus",
+  "title": "Rogue Trader · Простор Коронус",
+  "description": "Русская игровая система Rogue Trader с династиями и тактическими сражениями.",
+  "version": "0.112.1",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.370",
+    "maximum": "14"
+  },
+  "authors": [
+    {
+      "name": "Galactic Warfare · Koronus"
+    }
+  ],
+  "esmodules": [
+    "main.mjs"
+  ],
+  "styles": [
+    "character/styles/sheet.css",
+    "character/styles/themes.css",
+    "factions/styles/dynasties.css",
+    "battle/styles/tactical.css",
+    "core/record.css",
+    "combat/hud.css",
+    "space/space.css",
+    "strategy/strategy.css",
+    "ui/ui.css"
+  ],
+  "languages": [
+    {
+      "lang": "ru",
+      "name": "Русский",
+      "path": "lang/ru.json"
+    },
+    {
+      "lang": "en",
+      "name": "English (Russian sheets)",
+      "path": "lang/en.json"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "acolyte": {},
+      "npc": {},
+      "voidship": {},
+      "endeavour": {},
+      "colony": {},
+      "unit": {},
+      "vehicle": {}
+    },
+    "Item": {
+      "component": {},
+      "battery": {},
+      "objective": {},
+      "talent": {},
+      "trait": {},
+      "psychicpower": {},
+      "navigatorpower": {},
+      "gear": {}
+    }
+  },
+  "grid": {
+    "distance": 1,
+    "units": "м"
+  },
+  "initiative": "1d10 + @initiativeBonus",
+  "primaryTokenAttribute": "wounds",
+  "socket": true
+}

@@ -1,0 +1,11 @@
+./IMPLEMENTATION-0.72.0.md
+./system.json
+./README.md
+./CHANGED-FILES-0.72.0.txt
+./factions/templates/sheet.hbs
+./factions/styles/dynasties.css
+./factions/scripts/worlds.mjs
+./factions/scripts/main.mjs
+./factions/scripts/calendar.mjs
+./factions/scripts/heroes-tab.mjs
+./factions/tests/chronicles-heroes.test.mjs

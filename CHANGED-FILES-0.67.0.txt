@@ -1,0 +1,12 @@
+./IMPLEMENTATION-0.67.0.md
+./README.md
+./character/scripts/main.mjs
+./character/templates/sheet.hbs
+./core/advance.mjs
+./main.mjs
+./origins/career-advances-data.mjs
+./origins/career-advances-ui.mjs
+./origins/career-advances.mjs
+./origins/weirdboy-advances.mjs
+./system.json
+./tests/career-advances.test.mjs

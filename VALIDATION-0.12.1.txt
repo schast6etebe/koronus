@@ -1,0 +1,14 @@
+0.12.1 · Foundry 14.370
+
+Readiness checks:
+- No talent on Actor: formation button predicate false; Int 40 alone changes nothing.
+- Assigned built-in or owned Item named «Боевое построение» / Combat Formation: predicate true regardless of actor career.
+- Best cortex implant: catalog defines Intelligence Bonus multiplier ×2; 40 Intelligence yields 8 for the formation option.
+- Combat initiative wrapper: mass roll omits combatants with non-null initiative and combatants with an outstanding choice.
+- Manual order: persisted initiativeOrder reorders Combat turns while initiative values remain identical.
+- Faction matching checks intersection across all campaign faction memberships; users receive their character's invitation, GM receives NPC invitation.
+- Chosen or manually updated initiative closes outstanding invitations; formation choice bonus is checked against the server-stored pending proposal.
+
+Executed: Node syntax parsing for changed ES modules, JSON parse for system.json, an inline readiness assertion for talent gating/cortex ×2, and a small Combat document simulation for mass-roll filtering/manual order. ZIP CRC and source-to-archive comparisons passed; uploaded/downloaded bytes were SHA256-verified.
+
+Not executed: a live Foundry world with multiple connected users. This workspace contains no open campaign world to add the sample character/NPC/enemy roster to.

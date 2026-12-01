@@ -1,0 +1,15 @@
+./system.json
+./README.md
+./CHANGED-FILES-0.70.0.txt
+./IMPLEMENTATION-0.70.0.md
+./strategy/runtime.mjs
+./factions/templates/sheet.hbs
+./factions/styles/dynasties.css
+./strategy/tests/runtime.test.mjs
+./factions/scripts/ground.mjs
+./factions/scripts/army-ui.mjs
+./factions/scripts/fleet-view.mjs
+./factions/scripts/main.mjs
+./factions/scripts/fleets.mjs
+./factions/scripts/army-view.mjs
+./factions/tests/fleet-view.test.mjs

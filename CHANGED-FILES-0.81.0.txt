@@ -1,0 +1,13 @@
+./system.json
+./README.md
+./IMPLEMENTATION-0.81.0.md
+./CHANGED-FILES-0.81.0.txt
+./factions/templates/sheet.hbs
+./strategy/runtime.mjs
+./factions/scripts/ground-view.mjs
+./factions/scripts/ground.mjs
+./factions/scripts/main.mjs
+./battle/tests/army-gear.test.mjs
+./battle/scripts/army-gear.mjs
+./battle/scripts/rules.mjs
+./battle/scripts/main.mjs

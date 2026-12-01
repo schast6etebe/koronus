@@ -1,0 +1,9 @@
+./system.json
+./README.md
+./IMPLEMENTATION-0.72.1.md
+./CHANGED-FILES-0.72.1.txt
+./factions/templates/sheet.hbs
+./factions/scripts/main.mjs
+./factions/scripts/roles.mjs
+./factions/styles/dynasties.css
+./factions/tests/team-worlds.test.mjs

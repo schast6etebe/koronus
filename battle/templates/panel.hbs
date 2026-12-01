@@ -1,0 +1,148 @@
+<section class="gw-hud">
+  <header class="gw-commandbar gw-interact">
+    <div class="gw-brand">
+      <div class="gw-brand-emblem"><i class="fa-solid fa-chess-rook"></i></div>
+      <div><strong>GALACTIC WARFARE</strong><small>Р Е Ж И М · Б И Т В А <span>· БЕТА 0.2.0</span></small></div>
+    </div>
+    <nav class="gw-toolbar" aria-label="Управление локальной битвой">
+      {{#if gm}}
+        <button type="button" data-action="configure" title="Назначить игроков, фракции и навыки командующих"><i class="fa-solid fa-users-gear"></i><span>Армии</span></button>
+        <button type="button" data-action="autoDeploy" {{#if battleActive}}disabled{{/if}} title="Поставить все отряды обеих армий на свободные гексы"><i class="fa-solid fa-people-group"></i><span>Авторасстановка</span></button>
+        <button type="button" data-action="fieldOpen" title="Поле боя: генерация высот, зон и погоды, кисть"><i class="fa-solid fa-mountain-sun"></i><span>Поле боя</span></button>
+        <button type="button" data-action="zoneCreate" title="Зоны местности" {{#if battleActive}}disabled{{/if}}><i class="fa-solid fa-draw-polygon"></i><span>Местность</span></button>
+        <details class="gw-admin-tools gw-interact"><summary title="Опасные действия и восстановление HP"><i class="fa-solid fa-screwdriver-wrench"></i> Сервис</summary>
+          <div class="gw-admin-menu"><button type="button" data-action="testShotFx" title="Выбери один отряд и цель (T); тест без урона и ОД"><i class="fa-solid fa-burst"></i><span>Проверить трассеры</span></button><button type="button" data-action="roundTokens" title="Включить круглые рамки на существующих токенах отрядов этой битвы"><i class="fa-solid fa-circle-dot"></i><span>Круглые токены</span></button><button type="button" data-action="snapshotSave" title="Сохранить один снимок битвы"><i class="fa-solid fa-floppy-disk"></i><span>Сохранить битву</span></button><button type="button" data-action="snapshotRestore" title="Восстановить снимок с двойным подтверждением"><i class="fa-solid fa-rotate-left"></i><span>Восстановить битву</span></button><button type="button" data-action="healAll" title="Восстановить HP всем отрядам. Два подтверждения!"><i class="fa-solid fa-heart-circle-plus"></i><span>HP всем</span></button>
+          <button type="button" data-action="clearPool" class="gw-danger" title="Очистить армии и поле Tactical (безвозвратно)"><i class="fa-solid fa-trash"></i><span>Очистить битву</span></button></div>
+        </details>
+        <button type="button" data-action="rollInitiative" title="Бросить d100 за обе армии" {{#unless setupReady}}disabled{{/unless}} {{#if battleActive}}disabled{{/if}}><i class="fa-solid fa-dice-d20"></i><span>Инициатива</span></button>
+      {{else}}
+        {{#if canCreate}}<button type="button" data-action="autoDeploy" title="Автоматически разместить свою армию"><i class="fa-solid fa-people-group"></i><span>Расставить моих</span></button>{{/if}}
+      {{/if}}
+    </nav>
+    <div class="gw-command-round"><small>РАУНД</small><b>{{round}}</b></div>
+    <nav class="gw-toolbar gw-toolbar-right" aria-label="Порядок ходов">
+      {{#if gm}}
+        {{#if battleActive}}
+          <button type="button" data-action="nextSide" class="gw-next" title="Передать ход другой армии"><i class="fa-solid fa-forward-step"></i><span>Следующий ход</span></button>
+          <button type="button" data-action="finish" class="gw-danger" title="Завершить бой и восстановить временные улучшения выживших орков"><i class="fa-solid fa-flag-checkered"></i><span>Закончить бой</span></button>
+        {{else}}
+          <button type="button" data-action="start" class="gw-start" {{#unless canStart}}disabled{{/unless}} title="Начать после броска инициативы и расстановки"><i class="fa-solid fa-swords"></i><span>Начать бой</span></button>
+        {{/if}}
+      {{else}}
+        {{#if battleActive}}
+          {{#if canPass}}<button type="button" data-action="nextSide" class="gw-next"><i class="fa-solid fa-hand"></i> Передать ход</button>{{/if}}
+        {{else}}
+          {{#if playerSide}}<button type="button" data-action="toggleReady" class="gw-start"><i class="fa-solid fa-check"></i> Готов / Не готов</button>{{/if}}
+        {{/if}}
+      {{/if}}
+      <button type="button" data-action="help" title="Инструкция по интерфейсу"><i class="fa-solid fa-question"></i><span>Помощь</span></button>
+    </nav>
+  </header>
+
+  <div class="gw-status-strip gw-interact">
+    <div class="gw-status-cell"><i class="fa-solid fa-dice"></i>
+      <span>{{#if initiativeReady}}Инициатива определена: {{initiativeWinnerName}}{{else}}{{#if initiativeTied}}Ничья — повторите бросок{{else}}Инициатива: ожидает броска{{/if}}{{/if}}</span>
+    </div>
+    <div class="gw-status-center"><i class="fa-solid fa-shield-halved"></i> {{#if battleActive}}БОЙ ИДЁТ{{else}}ПОДГОТОВКА К БОЮ{{/if}}<div class="gw-selection-names"><span>ВЫБРАН: {{#if controlledName}}{{controlledName}}{{else}}— (ЛКМ){{/if}}</span><span>ЦЕЛЬ: {{#if targetName}}{{targetName}}{{else}}— (T){{/if}}</span></div></div>
+    <div class="gw-status-cell gw-status-right"><span>{{#if battleActive}}Ходит: {{activeSideName}}{{else}}Две армии · одна карта{{/if}}</span><i class="fa-solid fa-angles-right"></i></div>
+  </div>
+
+  <div class="gw-arena">
+    {{#each sides}}
+    <aside class="gw-army-panel gw-interact {{#if active}}gw-active-side{{/if}} {{#if @first}}gw-left{{else}}gw-right{{/if}}" data-side="{{id}}">
+      <div class="gw-army-heading">
+        <img class="gw-faction-avatar" src="{{factionImg}}" alt="" />
+        <div class="gw-army-heading-text"><div class="gw-army-controller"><i class="fa-solid fa-user-astronaut"></i> {{playerName}}</div><div class="gw-army-name-row"><div class="gw-army-name">{{#if configured}}{{name}}{{else}}АРМИЯ НЕ НАСТРОЕНА{{/if}}</div>{{#if canRename}}<button type="button" class="gw-army-rename" data-action="renameSide" data-side="{{id}}" title="Переименовать свою армию"><i class="fa-solid fa-pen"></i></button>{{/if}}</div>
+          <span>{{faction}}{{#if chaosSide}} · Скверна {{chaosTaint}} · Тир {{chaosTier}}/10{{/if}}</span>{{#if canCreateSide}}<button type="button" class="gw-army-create" data-action="createSide" data-side="{{id}}" title="Создать отряд своей фракции"><i class="fa-solid fa-plus"></i> Создать отряд</button>{{/if}}<small>{{#if attacker}}<i class="fa-solid fa-khanda"></i> АТАКУЮЩИЙ{{else}}<i class="fa-solid fa-shield"></i> ЗАЩИТНИК{{/if}}</small></div>
+      </div>
+      <div class="gw-roster-summary"><b>ПОДРАЗДЕЛЕНИЯ</b><span>{{roster.length}} · {{playerName}} · {{#if ready}}✓ ГОТОВ{{else}}ОЖИДАЕТ{{/if}}</span></div>
+      {{#if canManage}}{{#unless ../battleActive}}
+      <div class="gw-player-side-actions">
+        <button type="button" data-action="toggleReady" data-side="{{id}}" class="{{#if ready}}gw-is-ready{{/if}}">{{#if ready}}✓ Готов — отменить{{else}}○ Подтвердить расстановку{{/if}}</button>
+      </div>{{/unless}}{{/if}}
+      <div class="gw-cards-scroll">
+        <div class="gw-unit-cards">
+          {{#each roster}}
+          <article class="gw-unit-tile {{#if selected}}gw-selected-tile{{/if}} gw-unit-{{code}}" title="{{name}}: выбрать отряд">
+            <button type="button" class="gw-unit-portrait" data-action="openUnit" data-actor-id="{{id}}" title="Выбрать отряд; изменить можно отдельной кнопкой ниже">
+              <img src="{{img}}" alt="" loading="lazy" />
+              <span class="gw-unit-hp">{{hp}}/{{maxHp}}</span>
+              {{#if deployed}}<span class="gw-tile-ap gw-tile-ap-{{code}}" title="{{label}}: осталось {{ap}} из {{maxAp}} очков действия">{{ap}}/{{maxAp}} ОД {{#if attacked}}⚔{{/if}}</span>{{else}}<i class="fa-solid fa-location-dot gw-deployed" title="Не размещён на карте"></i>{{/if}}
+            </button>
+            <div class="gw-unit-tile-title" title="{{name}}">{{#if routed}}🏳️ {{/if}}{{name}}</div>{{#if deployed}}<button class="gw-choose-token" type="button" data-action="chooseOnMap" data-actor-id="{{id}}" title="Выделить токен этого отряда на поле">◎ Выбрать</button>{{/if}}
+            {{#if ../canManage}}{{#unless ../../battleActive}}
+            <div class="gw-tile-tools">
+              {{#unless deployed}}<button type="button" data-action="deploy" data-actor-id="{{id}}" title="Поставить на карту"><i class="fa-solid fa-map-pin"></i></button>{{/unless}}
+              <button type="button" data-action="dismiss" data-actor-id="{{id}}" data-side="{{../id}}" title="Удалить отряд навсегда"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            {{/unless}}{{/if}}
+          </article>
+          {{else}}
+            <p class="gw-empty-roster">Создай подразделения кнопкой «Создать отряд» рядом с названием армии</p>
+          {{/each}}
+        </div>
+      </div>
+      <div class="gw-army-footer"><i class="fa-solid fa-chevron-up"></i><span>{{#if init}}d100 {{init.roll}} · {{init.degrees}} степ. успеха{{else}}ОЖИДАЕТ ИНИЦИАТИВЫ{{/if}}</span></div>
+    </aside>
+    {{/each}}
+
+    <div class="gw-map-stage" aria-label="Центральная область: игровая карта Foundry остаётся под интерфейсом">
+      <div class="gw-map-caption">РЕЖИМ «БИТВА» · ОТДЕЛЬНО ОТ ГЛОБАЛЬНОЙ КАМПАНИИ</div>
+      {{#if gm}}<details class="gw-event-feed gw-interact" open>
+        <summary><i class="fa-solid fa-list"></i> СОБЫТИЯ БОЯ <span>({{battleEvents.length}})</span></summary>
+        <div class="gw-event-feed-scroll">
+          {{#each battleEvents}}<div class="gw-event-line gw-event-{{kind}}"><small>Раунд {{round}} · {{title}}</small><span>{{summary}}</span></div>
+          {{else}}<div class="gw-event-line gw-event-empty">Здесь появятся перемещения, атаки и изменения HP.</div>{{/each}}
+        </div>
+      </details>{{/if}}
+      {{#unless scene}}<p class="gw-stage-warning">Открой сцену с гексагональной сеткой.</p>{{/unless}}
+      {{#unless setupReady}}<p class="gw-stage-warning gw-hint-setup">Для начала нажми «Армии», выбери две фракции, добавь юнитов.</p>{{/unless}}
+      <section class="gw-bottom gw-interact">
+        {{#if unit}}
+      <div class="gw-unit-thumb"><img src="{{selectedImg}}" alt="" /></div>
+      <div class="gw-selected-content">
+        <div class="gw-selected-title"><div><b>{{actorName}}</b><span>{{factionLabel}} · {{unitTypeLabel}} · радиус атаки {{visibleRange}} кл.</span></div>
+          {{#if gm}}<button type="button" data-action="edit" title="Изменить выбранный отряд"><i class="fa-solid fa-pen-to-square"></i> Изменить отряд</button>{{/if}}
+        </div>
+        <div>Таланты {{#if canEditTalents}}<button type="button" data-action="korTalents" title="Выбрать таланты" aria-label="Выбрать таланты"><i class="fa-solid fa-gear"></i></button>{{/if}} {{#each features}}<span class="kor-feature" title="{{notes}}">{{name}}</span>{{/each}}</div>
+          <div class="gw-stats">
+          <div><small><i class="fa-solid fa-heart"></i> HP</small><strong>{{unit.hp}} / {{unit.maxHp}}</strong></div>
+          <div><small><i class="fa-solid fa-shield"></i> БРОНЯ</small><strong>{{visibleArmor}} + {{unit.cover}}</strong></div>
+          <div><small><i class="fa-solid fa-burst"></i> УРОН</small><strong>1d10 + {{visibleDamage}}</strong></div>
+          <div><small><i class="fa-solid fa-forward-fast"></i> ДВИЖЕНИЕ</small><strong>{{visibleMove}} кл.</strong></div>
+          <div><small><i class="fa-solid fa-bullseye"></i> КАЧЕСТВО</small><strong>{{unit.quality}}</strong></div>
+          <div><small><i class="fa-solid fa-bolt"></i> МОЩЬ</small><strong>{{unit.power}}</strong></div>
+        </div>
+        <div class="gw-unit-information">{{#if omenLabel}}<div><i class="fa-solid fa-eye"></i> {{omenLabel}}: <b>{{omenText}}</b></div>{{/if}}{{#if isChaosUnit}}<div><i class="fa-solid fa-gem"></i> Дар Хаоса: <b>{{selectedBlessing}}</b> · Доп. HP: <b>{{extraHp}}</b></div>{{/if}}
+              <div><i class="fa-solid fa-flag"></i> Мораль: <b>{{moraleCurrent}}/{{moraleMaximum}}</b> · бегство при ≤ {{moraleThreshold}}{{#if routed}} · 🏳️ БЕЖИТ{{/if}}</div><div><i class="fa-solid fa-rotate-left"></i> Реакция: <b>{{#if reactionAvailable}}1/1 готова{{else}}0/1 потрачена{{/if}}</b></div>
+          <div><i class="fa-solid fa-crosshairs"></i> {{unit.weapon.name}} · {{visibleRange}} кл. · бронебойность {{visiblePenetration}}</div>
+          <div><i class="fa-solid fa-user-group"></i> Действия: {{ap}}/{{maxAp}} · перемещений: {{moves}}/2 · атаковал: {{attackText}}</div>
+          <div><i class="fa-solid fa-skull"></i> Потери: {{lossPercent}}% · штраф к урону: {{damagePenalty}}%</div>
+          <div><i class="fa-solid fa-star"></i> Улучшения: {{activeUpgradeText}}</div>
+          {{#if activeZones.length}}<div><i class="fa-solid fa-tree"></i> Зона: {{#each activeZones}}{{name}} {{/each}} · броня +{{bonuses.coverBonus}} · движение −{{bonuses.movePenalty}}</div>{{/if}}
+        </div>
+        <div class="gw-selected-actions">
+              {{#if orkUpgradeAvailable}}<button type="button" data-action="orkUpgrade" title="Выбрать орочье улучшение по ВАААГХ!"><i class="fa-solid fa-gears"></i> Улучшение {{orkUsedSlots}}/{{orkSlots}}</button>{{/if}}
+              {{#if blessingAvailable}}<button type="button" data-action="chaosBless" title="Выбрать одно благословение доступного уровня"><i class="fa-solid fa-gem"></i> Дар Хаоса</button>{{/if}}
+          <button type="button" data-action="attack" class="gw-primary-attack" {{#unless battleActive}}disabled{{/unless}} title="Выдели свой токен (ЛКМ), отметь врага (T), нажми 1"><i class="fa-solid fa-crosshairs"></i> 1 · АТАКОВАТЬ</button>
+          {{#if gm}}<button type="button" data-action="quality"><i class="fa-solid fa-dice-d20"></i> Проверка навыка d100</button>
+          <button type="button" data-action="setHp"><i class="fa-solid fa-heart-pulse"></i> HP</button>
+          <button type="button" data-action="setMorale" title="Вручную изменить дополнительный штраф морали"><i class="fa-solid fa-flag"></i> Мораль</button>
+          {{/if}}
+        </div>
+      </div>
+    {{else}}
+      <div class="gw-none-selected"><i class="fa-solid fa-crosshairs"></i><div><b>ВЫБЕРИ ПОДРАЗДЕЛЕНИЕ</b><span>Нажми на карточку подразделения, чтобы выбрать его. Редактор открывается отдельной кнопкой «Изменить отряд».</span></div></div>
+    {{/if}}
+      </section>
+    </div>
+  </div>
+
+  <div class="gw-lower-toolbar gw-interact">
+    <details class="gw-terrain-drawer"><summary><i class="fa-solid fa-layer-group"></i> Зоны местности ({{regionsCount}})</summary>
+      <div class="gw-terrain-rows">
+      {{#each regions}}<div><span>{{name}} · броня +{{coverBonus}} · движение −{{movePenalty}}{{#if futureTrait}} · {{futureTrait}}{{/if}}</span>{{#if ../gm}}<button type="button" data-action="zoneEdit" data-region-id="{{id}}">Изменить</button>{{/if}}</div>{{else}}<div>Ведущий может добавить зоны леса, болота, укрытия и другие.</div>{{/each}}
+      </div></details>
+    <div class="gw-help-inline">Управление: <b>ЛКМ</b> — отряд и подсветка дальности, <b>T</b> — враг, <b>1</b> — атаковать; общий огонь: два токена · подробности: кнопка <b>?</b> окна</div>
+  </div>
+</section>

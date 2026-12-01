@@ -1,0 +1,777 @@
+<div class="gwd-root">
+  <header class="gwd-header">
+    <div class="gwd-brand"><span class="gwd-crest">✠</span><div><small>GALACTIC WARFARE · FACTIONS</small><h1>Реестр фракций</h1></div></div>
+    {{#if isGM}}<button type="button" class="gwd-btn small gwd-global-turn" data-action="run" data-op="global-turn" title="Варп-переходы и ремонт всех фракций"><i class="fa-solid fa-hourglass-half"></i> Глобальный ход {{campaignTurn}} ▸</button>{{#if canUndoTurn}}<button type="button" class="gwd-btn small" data-action="run" data-op="global-turn-undo" title="Отменить последний глобальный ход"><i class="fa-solid fa-rotate-left"></i></button>{{/if}}{{/if}}
+    <div class="gwd-choose">
+      {{#each allDynasties}}
+        <button type="button" data-action="run" data-op="select" data-id="{{id}}" class="gwd-dyn-choice {{#if selected}}chosen{{/if}}">{{name}}</button>
+      {{/each}}
+    </div>
+  </header>
+  {{#unless hasDynasty}}
+    <div class="gwd-empty">
+      <div class="gwd-empty-icon">♛</div>
+      <h2>Фракции ещё не созданы или у вас нет к ним доступа</h2>
+      <p>Ведущий создаёт отдельные листы фракций и назначает игроков. Обычные игроки видят только свои фракции.</p>
+      {{#if isGM}}
+        <button type="button" class="gwd-btn primary" data-action="run" data-op="create-defaults">Создать пять фракций</button>
+        <form class="gwd-inline-form"><input name="newDynastyName" maxlength="100" placeholder="Название фракции"><select name="newFactionType"><option value="rogue-trader">Вольные торговцы</option><option value="orks">Орки</option><option value="chaos">Хаос</option></select><button type="button" class="gwd-btn" data-action="run" data-op="create-single">Создать</button></form>
+      {{/if}}
+    </div>
+  {{else}}
+    <div class="gwd-workspace">
+      <nav class="gwd-tabs">
+        {{#each tabs}}
+          <button type="button" class="gwd-tab {{#if active}}active{{/if}}" data-action="run" data-op="tab" data-tab="{{id}}"><i class="{{icon}}"></i><span>{{label}}</span></button>
+        {{/each}}
+      </nav>
+      <main class="gwd-content">
+        {{#if isMain}}
+          {{#with overview}}
+          <section class="gwd-ov gwd-ov--{{type}} gwd-ov-mood--{{mood.key}}" style="--fx:{{theme.accent}};--fx2:{{theme.accent2}};--neb:{{theme.nebula}}">
+            <div class="gwd-ov-stars"></div><div class="gwd-ov-stars far"></div>
+            <div class="gwd-ov-banner">
+              <div class="gwd-ov-crest">{{{crest}}}</div>
+              <div class="gwd-ov-title"><small>{{label}}</small><h2>{{name}}</h2>
+                <div class="gwd-ov-date"><i class="fa-solid fa-calendar-days"></i> {{now.main}} <span>{{now.sub}}</span></div>
+                <div class="gwd-ov-mood"><i class="fa-solid {{mood.icon}}"></i> <b>{{mood.label}}</b> — {{mood.text}}</div></div>
+              {{#if leader}}<div class="gwd-ov-leader">{{#if leader.img}}<img src="{{leader.img}}" alt="">{{/if}}<small>{{#if @root.isTrader}}Вольный торговец{{else}}Глава{{/if}}</small><b>{{leader.name}}</b></div>{{/if}}
+            </div>
+            <div class="gwd-ov-tiles">{{#each tiles}}<div class="gwd-ov-tile"><i class="fa-solid {{icon}}"></i><strong>{{value}}</strong><span>{{label}}</span>{{#if sub}}<small>{{sub}}</small>{{/if}}</div>{{/each}}</div>
+            {{#if special}}<div class="gwd-ov-special"><span>{{special.label}}</span><div class="gwd-ov-meter"><i style="width:calc({{special.value}} * 10%)"></i></div><b>{{special.value}} / {{special.max}}</b></div>{{/if}}
+            <div class="gwd-ov-grid">
+              <div class="gwd-ov-panel"><h3><i class="fa-solid fa-shield-halved"></i> Армии</h3>{{#each armies}}<div class="gwd-ov-bar-row"><span>{{name}}{{#if engaged}} <em>⚔</em>{{/if}}<small>{{where}} · {{size}} отр.</small></span><div class="gwd-ov-bars"><i class="hp" style="width:{{hp}}%"></i><i class="mor" style="width:{{mor}}%"></i></div></div>{{else}}<p class="gwd-muted">Армий на картах нет.</p>{{/each}}</div>
+              <div class="gwd-ov-panel"><h3><i class="fa-solid fa-rocket"></i> Флоты</h3>{{#each fleets}}<div class="gwd-ov-bar-row"><span>{{name}}<small>{{where}} · {{size}} кор.</small></span><div class="gwd-ov-bars"><i class="hull" style="width:{{hull}}%"></i><i class="crew" style="width:{{crew}}%"></i></div></div>{{else}}<p class="gwd-muted">Флотов нет.</p>{{/each}}</div>
+              <div class="gwd-ov-panel gwd-ov-worlds"><h3><i class="fa-solid fa-earth-europe"></i> Владения</h3><div>{{#each worlds}}<figure>{{{svg}}}<figcaption>{{name}}</figcaption></figure>{{else}}<p class="gwd-muted">Миров пока нет.</p>{{/each}}</div>{{#if worldsMore}}<small class="gwd-muted">и ещё {{worldsMore}}</small>{{/if}}</div>
+              <div class="gwd-ov-panel"><h3><i class="fa-solid fa-people-arrows"></i> Отношения</h3>
+                {{#each allies}}<div class="gwd-ov-rel ally"><b>{{lv}}</b> {{name}} <small>{{label}}</small></div>{{/each}}
+                {{#each enemies}}<div class="gwd-ov-rel foe"><b>{{lv}}</b> {{name}} <small>{{label}}</small></div>{{/each}}
+                {{#unless allies.length}}{{#unless enemies.length}}<p class="gwd-muted">Со всеми нейтралитет.</p>{{/unless}}{{/unless}}</div>
+              <div class="gwd-ov-panel"><h3><i class="fa-solid fa-route"></i> Путь</h3><div class="gwd-ov-route">{{#each route}}<span class="{{status}}" title="{{name}}"><i></i><small>{{name}}</small></span>{{/each}}<span class="goal {{#if arrived}}arrived{{/if}}"><i></i><small>{{#if arrived}}Цель{{else}}???{{/if}}</small></span></div></div>
+              <div class="gwd-ov-panel"><h3><i class="fa-solid fa-user-shield"></i> Герои</h3><div class="gwd-ov-heroes">{{#each heroes}}<span class="{{#if isLeader}}leader{{/if}}" title="{{name}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-user"></i>{{/if}}</span>{{else}}<p class="gwd-muted">Героев пока нет.</p>{{/each}}</div></div>
+              <div class="gwd-ov-panel gwd-ov-wide"><h3><i class="fa-solid fa-book-open"></i> Хроники</h3>
+                {{#each future}}<div class="gwd-ov-chron future"><small>Грядущее · {{date}}</small><b>{{title}}</b></div>{{/each}}
+                {{#each chronicles}}<div class="gwd-ov-chron"><small>{{date}}</small>{{#if title}}<b>{{title}}</b>{{/if}}<p>{{text}}</p></div>{{else}}<p class="gwd-muted">Летопись пуста.</p>{{/each}}</div>
+            </div>
+          </section>
+          {{/with}}
+          {{#if isGM}}
+            {{#if needsExpansion}}<div class="gwd-card gwd-inline-form"><div><strong>Добавить оставшиеся фракции</strong><p class="gwd-muted">Существующие династии и их данные останутся без изменений.</p></div><button type="button" class="gwd-btn primary" data-action="run" data-op="expand-factions">Добавить Орков и Хаос</button></div>{{/if}}
+          {{/if}}
+          {{#if canEdit}}
+          <form class="gwd-card gwd-inline-form"><label>Название фракции <input name="dynastyName" value="{{journalName}}" maxlength="110"></label><button type="button" class="gwd-btn" data-action="run" data-op="identity">Переименовать</button></form>
+          {{/if}}
+        {{/if}}
+
+        {{#if isTeam}}
+          <div class="gwd-page-heading"><div><div class="gwd-overline">ФРАКЦИЯ · {{factionLabel}}</div><h2>Участники</h2><p>Игроки, их персонажи, НПС династии и должности — кто за что отвечает на корабле и в династии.</p></div>
+            {{#if isGM}}<div class="gwd-ship-head-actions"><button type="button" class="gwd-btn {{#if team.locked}}primary{{/if}}" data-action="run" data-op="team-lock" title="Запретить игрокам менять НПС и должности"><i class="fa-solid {{#if team.locked}}fa-lock{{else}}fa-lock-open{{/if}}"></i> {{#if team.locked}}Закрыто{{else}}Открыто{{/if}}</button></div>{{else}}{{#if team.locked}}<div class="gwd-ship-head-actions"><span class="gwd-tag"><i class="fa-solid fa-lock"></i> Закрыто ведущим</span></div>{{/if}}{{/if}}</div>
+
+          <div class="gwd-card"><h3><i class="fa-solid fa-user-group"></i> Игроки фракции</h3>
+            <div class="gwd-players">{{#each team.players}}<span class="gwd-player" style="--pc:{{color}}"><i class="fa-solid fa-user"></i> {{name}}{{#if isGM}} <em>GM</em>{{/if}}<small>персонажей: {{count}}</small></span>{{else}}<p class="gwd-muted">Игроки ещё не назначены{{#if isGM}} — добавьте их ниже{{/if}}.</p>{{/each}}</div>
+          </div>
+
+          <div class="gwd-card"><h3><i class="fa-solid fa-crown"></i> Члены династии</h3>
+            <p class="gwd-muted">Сюда сразу попадают все персонажи игроков фракции.</p>
+            <div class="gwd-people">{{#each team.members}}<div class="gwd-person {{#if isLeader}}leader{{/if}}">
+              {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-user"></i>{{/if}}
+              <div><button type="button" class="gwd-link" data-action="run" data-op="open-actor" data-id="{{id}}">{{name}}</button><small>{{player}}{{#if isLeader}} · {{#if @root.isTrader}}Вольный торговец{{else}}глава{{/if}}{{/if}}</small>
+                {{#if @root.isGM}}<label class="gwd-check"><input type="checkbox" {{#if canCommand}}checked{{/if}} data-action="run" data-op="can-command" data-id="{{id}}"> командир армии</label>{{else}}{{#if canCommand}}<span class="gwd-tag">командир армии</span>{{/if}}{{/if}}</div>
+            </div>{{else}}<p class="gwd-muted">У игроков фракции пока нет персонажей (тип «персонаж», игрок — владелец).</p>{{/each}}</div>
+          </div>
+
+          <div class="gwd-card"><h3><i class="fa-solid fa-users-viewfinder"></i> НПС династии</h3>
+            <div class="gwd-people">{{#each team.crew}}<div class="gwd-person">
+              {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-user-secret"></i>{{/if}}
+              <div><button type="button" class="gwd-link" data-action="run" data-op="open-actor" data-id="{{id}}">{{name}}</button><small>лист персонажа</small>
+                {{#if @root.isGM}}<label class="gwd-check"><input type="checkbox" {{#if canCommand}}checked{{/if}} data-action="run" data-op="can-command" data-id="{{id}}"> командир армии</label>{{else}}{{#if canCommand}}<span class="gwd-tag">командир армии</span>{{/if}}{{/if}}</div>
+            </div>{{/each}}
+            {{#each team.roles.npcs}}<div class="gwd-person">
+              <i class="fa-solid fa-user-secret"></i>
+              <div><strong>{{name}}</strong>{{#if notes}}<small>{{notes}}</small>{{/if}}</div>
+              {{#if @root.canEdit}}{{#unless @root.team.locked}}<button type="button" class="gwd-icon-btn" title="Убрать" data-action="run" data-op="npc-del" data-id="{{id}}"><i class="fa-solid fa-xmark"></i></button>{{else}}{{#if @root.isGM}}<button type="button" class="gwd-icon-btn" title="Убрать" data-action="run" data-op="npc-del" data-id="{{id}}"><i class="fa-solid fa-xmark"></i></button>{{/if}}{{/unless}}{{/if}}
+            </div>{{/each}}</div>
+            {{#unless team.crew.length}}{{#unless team.roles.npcs.length}}<p class="gwd-muted">НПС пока нет.</p>{{/unless}}{{/unless}}
+            {{#if canEdit}}{{#if (or isGM (not team.locked))}}<form class="gwd-inline-form"><input name="npcName" maxlength="120" placeholder="Имя НПС"><input name="npcNotes" maxlength="500" placeholder="Кто это (необязательно)"><button type="button" class="gwd-btn small" data-action="run" data-op="npc-add"><i class="fa-solid fa-plus"></i> Добавить НПС</button></form>{{/if}}{{/if}}
+            <p class="gwd-muted">НПС с листом персонажа добавляет ведущий (форма внизу); у остальных достаточно имени.</p>
+          </div>
+
+          <form class="gwd-card"><h3><i class="fa-solid fa-shuttle-space"></i> Корабельные должности <small class="gwd-muted">· занято {{team.roles.filledShip}} из {{team.roles.ship.length}}</small></h3>
+            <p class="gwd-muted">По «Сквозь шторм»: старшие офицеры корабля. Выберите персонажа из списка или впишите имя.</p>
+            <div class="gwd-roles">{{#each team.roles.ship}}<div class="gwd-role-row"><span class="gwd-role-title {{#if benefit}}has-benefit{{/if}}" data-action="run" data-op="role-info" data-key="{{key}}" data-field="{{field}}">{{title}}{{#if benefit}} <i class="fa-solid fa-bolt" title="Есть преимущество"></i>{{/if}}
+                    <span class="gwd-role-pop">{{#if rank}}<small>{{rank}}</small>{{/if}}{{#if benefit}}<b>Преимущество.</b> {{benefit}}{{else}}{{hint}}{{/if}}{{#if skills}}<em>Важные умения: {{skills}}</em>{{/if}}</span></span>
+                  <select name="{{field}}" {{#if @root.team.locked}}{{#unless @root.isGM}}disabled{{/unless}}{{/if}}><option value="">— лист не выбран —</option>{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+                  <input name="{{nameField}}" value="{{name}}" maxlength="120" placeholder="Имя (если нет листа)" {{#if @root.team.locked}}{{#unless @root.isGM}}disabled{{/unless}}{{/if}}></div>{{/each}}</div>
+            {{#if canEdit}}{{#if (or isGM (not team.locked))}}<button type="button" class="gwd-btn primary" data-action="run" data-op="roles-save">Сохранить должности</button>{{/if}}{{/if}}
+          </form>
+
+          <form class="gwd-card"><h3><i class="fa-solid fa-chess-king"></i> Должности династии</h3>
+            <p class="gwd-muted">Нарративные роли: кто за что отвечает в доме. Можно добавить свои.</p>
+            <div class="gwd-roles">{{#each team.roles.dynasty}}<div class="gwd-role-row"><span class="gwd-role-title {{#if benefit}}has-benefit{{/if}}" data-action="run" data-op="role-info" data-key="{{key}}" data-field="{{field}}">{{title}}{{#if benefit}} <i class="fa-solid fa-bolt" title="Есть преимущество"></i>{{/if}}
+                    <span class="gwd-role-pop">{{#if rank}}<small>{{rank}}</small>{{/if}}{{#if benefit}}<b>Преимущество.</b> {{benefit}}{{else}}{{hint}}{{/if}}{{#if skills}}<em>Важные умения: {{skills}}</em>{{/if}}</span></span>
+                  <select name="{{field}}" {{#if @root.team.locked}}{{#unless @root.isGM}}disabled{{/unless}}{{/if}}><option value="">— лист не выбран —</option>{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+                  <input name="{{nameField}}" value="{{name}}" maxlength="120" placeholder="Имя (если нет листа)" {{#if @root.team.locked}}{{#unless @root.isGM}}disabled{{/unless}}{{/if}}></div>{{/each}}
+              {{#each team.roles.custom}}<div class="gwd-role-row"><span class="gwd-role-title {{#if benefit}}has-benefit{{/if}}" data-action="run" data-op="role-info" data-key="{{key}}" data-field="{{field}}">{{title}}{{#if benefit}} <i class="fa-solid fa-bolt" title="Есть преимущество"></i>{{/if}}
+                    <span class="gwd-role-pop">{{#if rank}}<small>{{rank}}</small>{{/if}}{{#if benefit}}<b>Преимущество.</b> {{benefit}}{{else}}{{hint}}{{/if}}{{#if skills}}<em>Важные умения: {{skills}}</em>{{/if}}</span></span>
+                  <select name="{{field}}" {{#if @root.team.locked}}{{#unless @root.isGM}}disabled{{/unless}}{{/if}}><option value="">— лист не выбран —</option>{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+                  <input name="{{nameField}}" value="{{name}}" maxlength="120" placeholder="Имя (если нет листа)" {{#if @root.team.locked}}{{#unless @root.isGM}}disabled{{/unless}}{{/if}}>{{#if @root.canEdit}}{{#if (or @root.isGM (not @root.team.locked))}}<button type="button" class="gwd-icon-btn" title="Удалить должность" data-action="run" data-op="role-del" data-id="{{id}}"><i class="fa-solid fa-xmark"></i></button>{{/if}}{{/if}}</div>{{/each}}</div>
+            {{#if canEdit}}{{#if (or isGM (not team.locked))}}<div class="gwd-inline-form"><input name="roleTitle" maxlength="80" placeholder="Своя должность"><button type="button" class="gwd-btn small" data-action="run" data-op="role-add"><i class="fa-solid fa-plus"></i> Добавить должность</button>
+              <button type="button" class="gwd-btn primary" data-action="run" data-op="roles-save">Сохранить должности</button></div>{{/if}}{{/if}}
+          </form>
+
+          {{#if isGM}}
+            <div class="gwd-card"><h3><i class="fa-solid fa-user-gear"></i> Назначить игроков (только GM)</h3>
+              <p class="gwd-tip">Выбери аккаунт из выпадающего списка и добавь в эту фракцию. Ведущего тоже можно назначить — даже в несколько фракций для игры за NPC. Обычный игрок состоит только в одной фракции.</p>
+              <form class="gwd-member-picker"><label>Пользователь Foundry<select name="memberToAdd"><option value="">Выбрать пользователя...</option>{{#each selectableUsers}}<option value="{{id}}">{{name}}{{#if isGM}} (GM){{/if}}</option>{{/each}}</select></label><button type="button" class="gwd-btn primary" data-action="run" data-op="member-add">Добавить</button></form>
+              <div class="gwd-members">{{#each memberList}}<div class="gwd-member-row"><span><i class="fa-solid fa-user"></i> {{name}}{{#if isGM}} <em>GM</em>{{/if}}</span><button type="button" class="gwd-icon-btn" data-action="run" data-op="member-remove" data-id="{{id}}" title="Убрать из фракции"><i class="fa-solid fa-xmark"></i></button></div>{{else}}<p class="gwd-muted">Участники ещё не назначены.</p>{{/each}}</div>
+            </div>
+            <form class="gwd-card"><h3>Глава и НПС с листами (только GM)</h3>
+              <p class="gwd-tip">Выбранным участникам открывается просмотр листов героев этой фракции. Владелец фракции не получает автоматически права управлять чужими персонажами.</p>
+              <div class="gwd-field"><label>{{#if isTrader}}Капитан{{else}}Главный герой / командующий{{/if}} — персонаж Foundry</label><select name="leaderActorId"><option value="">Не назначен</option>{{#each actors}}<option value="{{id}}" {{#if leader}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+              <section><h4>НПС династии с листами персонажей</h4><div class="gwd-checkboxes">{{#each actors}}<label><input type="checkbox" name="crewActorIds" value="{{id}}" {{#if crew}}checked{{/if}}> {{name}}</label>{{/each}}</div></section>
+              <button class="gwd-btn primary" type="button" data-action="run" data-op="members">Сохранить персонажей и доступ</button>
+            </form>
+          {{/if}}
+        {{/if}}
+
+        {{#if isHeroes}}
+          <div class="gwd-page-heading"><div><div class="gwd-overline">ГЕРОИ · {{factionLabel}}</div><h2>Герои фракции</h2><p>Персонажи игроков — герои всегда. Каждый выбирает свой стиль игры, титул и девиз, а летопись хранит его деяния. Ниже — что герой делает сейчас: командует, занимает должность, идёт по карте.</p></div></div>
+          {{#if canEdit}}{{#if heroesx.candidates.length}}<form class="gwd-card gwd-inline-form"><label>Сделать героем НПС <select name="heroNpc"><option value="">— выбрать —</option>{{#each heroesx.candidates}}<option value="{{key}}">{{name}}</option>{{/each}}</select></label><button type="button" class="gwd-btn small" data-action="run" data-op="hero-npc"><i class="fa-solid fa-plus"></i> Добавить</button></form>{{/if}}{{/if}}
+          <details class="gwd-card gwd-style-book"><summary><i class="fa-solid fa-book"></i> Стили героев и шаблоны</summary>
+            <p class="gwd-muted">Стиль — основа героя: 3 навыка на стратегической карте. Стартовые стили удалить нельзя; свои шаблоны можно создавать и удалять. Герои связей стиль не меняют.</p>
+            <div class="gwd-style-list">{{#each heroesx.styles.base}}<div class="gwd-row"><span><i class="fa-solid {{icon}}"></i> <b>{{label}}</b></span><small>{{skills}}</small><span class="gwd-tag">стартовый</span></div>{{/each}}
+              {{#each heroesx.styles.custom}}<div class="gwd-row"><span><i class="fa-solid fa-star"></i> <b>{{name}}</b></span><small>{{skills}}</small>{{#if @root.canEdit}}<button type="button" class="gwd-icon-btn" title="Удалить шаблон" data-action="run" data-op="hero-tpl-del" data-id="{{id}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</div>{{/each}}</div>
+            {{#if canEdit}}<form class="gwd-inline-form"><input name="tplName" maxlength="60" placeholder="Название шаблона">
+              <select name="tplSkill0"><option value="">навык 1</option>{{#each heroesx.styles.options}}<option value="{{key}}">{{label}}</option>{{/each}}</select>
+              <select name="tplSkill1"><option value="">навык 2</option>{{#each heroesx.styles.options}}<option value="{{key}}">{{label}}</option>{{/each}}</select>
+              <select name="tplSkill2"><option value="">навык 3</option>{{#each heroesx.styles.options}}<option value="{{key}}">{{label}}</option>{{/each}}</select>
+              <button type="button" class="gwd-btn small primary" data-action="run" data-op="hero-tpl-add">Создать новый шаблон стиля героя</button></form>{{/if}}
+          </details>
+          {{#if heroesx.isGM}}<form class="gwd-card gwd-inline-form"><label>Создать НПС-героя <input name="npcHeroName" maxlength="80" placeholder="имя (пусто — случайное)"></label>
+            <select name="npcStyle"><option value="">— стиль —</option>{{#each heroesx.styles.base}}<option value="{{key}}">{{label}}</option>{{/each}}{{#each heroesx.styles.custom}}<option value="tpl:{{id}}">{{name}} (шаблон)</option>{{/each}}</select>
+            <button type="button" class="gwd-btn small primary" data-action="run" data-op="hero-npc-create">Создать с листом персонажа</button></form>{{/if}}
+          <div class="gwd-heroes">
+          {{#each heroesx.heroes}}
+            <article class="gwd-hero {{#if isLeader}}leader{{/if}} {{#if npc}}npc{{/if}}">
+              <div class="gwd-hero-side">
+                <div class="gwd-hero-portrait">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-user"></i>{{/if}}{{#if isLeader}}<span class="gwd-hero-crown" title="Глава"><i class="fa-solid fa-crown"></i></span>{{/if}}</div>
+                {{#if styleLabel}}<span class="gwd-hero-style"><i class="fa-solid {{styleIcon}}"></i> {{styleLabel}}</span>{{else}}<span class="gwd-hero-style empty">стиль не выбран</span>{{/if}}
+                {{#if styleSkills.length}}<ul class="gwd-hero-skills">{{#each styleSkills}}<li>{{this}}</li>{{/each}}</ul>{{/if}}
+                {{#if actorId}}<div class="gwd-hero-flags">{{#if canCommand}}<span class="gwd-tag" title="Может командовать армией"><i class="fa-solid fa-flag"></i> командир</span>{{/if}}{{#if elite}}<span class="gwd-tag" title="Элитный командир"><i class="fa-solid fa-chess-king"></i> элита</span>{{/if}}
+                  {{#if @root.heroesx.isGM}}<button type="button" class="gwd-btn small" data-action="run" data-op="hero-command" data-key="{{key}}">{{#if canCommand}}Не командир{{else}}Может командовать{{/if}}</button>{{#if canCommand}}<button type="button" class="gwd-btn small" data-action="run" data-op="hero-elite" data-key="{{key}}">{{#if elite}}Не элитный{{else}}Элитный командир{{/if}}</button>{{/if}}{{/if}}</div>{{/if}}
+                {{#if res}}<div class="gwd-hero-res">
+                  {{#if res.woundsMax}}<span title="Раны"><i class="fa-solid fa-heart"></i> {{res.wounds}}/{{res.woundsMax}}</span>{{/if}}
+                  {{#if res.fate}}<span title="Очки судьбы"><i class="fa-solid fa-star"></i> {{res.fate}}</span>{{/if}}
+                  {{#if res.corruption}}<span title="Порча"><i class="fa-solid fa-biohazard"></i> {{res.corruption}}</span>{{/if}}
+                  {{#if res.insanity}}<span title="Безумие"><i class="fa-solid fa-brain"></i> {{res.insanity}}</span>{{/if}}
+                </div>{{/if}}
+              </div>
+              <div class="gwd-hero-main">
+                <div class="gwd-hero-head"><div>{{#if actorId}}<button type="button" class="gwd-link gwd-hero-name" data-action="run" data-op="open-actor" data-id="{{actorId}}">{{name}}</button>{{else}}<strong class="gwd-hero-name">{{name}}</strong>{{/if}}
+                  {{#if title}}<span class="gwd-hero-title">{{title}}</span>{{/if}}<small>{{#if npc}}НПС{{else}}{{player}}{{/if}}</small></div>
+                  {{#if npc}}{{#if @root.canEdit}}<button type="button" class="gwd-icon-btn" title="Убрать из героев" data-action="run" data-op="hero-npc-remove" data-key="{{key}}"><i class="fa-solid fa-xmark"></i></button>{{/if}}{{/if}}</div>
+                {{#if motto}}<blockquote class="gwd-hero-motto">«{{motto}}»</blockquote>{{/if}}
+                {{#if stats.length}}<div class="gwd-hero-stats">{{#each stats}}<span title="{{name}}"><small>{{short}}</small>{{value}}</span>{{/each}}</div>{{/if}}
+                {{#if duties.length}}<ul class="gwd-hero-duties">{{#each duties}}<li><i class="fa-solid {{icon}}"></i> {{text}}</li>{{/each}}</ul>{{/if}}
+                {{#if story}}<details class="gwd-hero-story"><summary>История</summary><p class="gwd-prewrap">{{story}}</p></details>{{/if}}
+                <div class="gwd-hero-deeds"><h4><i class="fa-solid fa-medal"></i> Славные деяния</h4>
+                  {{#each deeds}}<div class="gwd-hero-deed"><span class="gwd-hero-deed-date">{{dateText.main}}<small>{{dateText.sub}}</small></span><span>{{text}}</span>{{#if @root.canEdit}}<button type="button" class="gwd-icon-btn" data-action="run" data-op="hero-deed-del" data-key="{{../key}}" data-id="{{id}}"><i class="fa-solid fa-xmark"></i></button>{{/if}}</div>{{else}}<p class="gwd-muted">Пока ничего не записано.</p>{{/each}}
+                  {{#if @root.canEdit}}<form class="gwd-inline-form gwd-hero-deed-form"><input name="deedText" maxlength="500" placeholder="Что совершил герой?"><input name="y" type="number" value="{{@root.heroesx.now.y}}" title="Год"><input name="d" type="number" min="1" max="999" value="{{@root.heroesx.now.d}}" title="Доля года"><input type="hidden" name="c" value="{{@root.heroesx.now.c}}"><button type="button" class="gwd-btn small" data-action="run" data-op="hero-deed" data-key="{{key}}"><i class="fa-solid fa-plus"></i></button></form>{{/if}}
+                </div>
+                {{#if @root.canEdit}}<details class="gwd-hero-edit"><summary><i class="fa-solid fa-sliders"></i> Настроить героя</summary><form class="gwd-form-grid">
+                  {{#if styleLock}}<p class="gwd-muted gwd-wide">{{styleLock}}</p>{{else}}<label>Стиль игры <select name="heroStyle"><option value="">—</option>{{#each styles}}<option value="{{key}}" {{#if selected}}selected{{/if}} title="{{skills}}">{{label}} — {{skills}}</option>{{/each}}<option value="custom" {{#if customSelected}}selected{{/if}}>Свой…</option></select></label>{{/if}}
+                  <label>Свой стиль <input name="heroCustom" maxlength="60" value="{{customStyle}}" placeholder="Если выбран «Свой…»"></label>
+                  <label>Титул / прозвище <input name="heroTitle" maxlength="80" value="{{title}}"></label>
+                  <label>Девиз <input name="heroMotto" maxlength="200" value="{{motto}}"></label>
+                  <label class="gwd-wide">История <textarea name="heroStory" rows="3">{{story}}</textarea></label>
+                  <button type="button" class="gwd-btn small primary" data-action="run" data-op="hero-save" data-key="{{key}}">Сохранить</button></form></details>{{/if}}
+              </div>
+            </article>
+          {{else}}<div class="gwd-card"><p class="gwd-muted">Героев пока нет: у игроков фракции нет персонажей, и НПС не выбраны.</p></div>{{/each}}
+          </div>
+        {{/if}}
+
+        {{#if isFleet}}
+          <div class="gwd-page-heading"><div><div class="gwd-overline">КОСМИЧЕСКИЕ СИЛЫ · ВЕРФЬ</div><h2>Флот династии</h2><p>Проекты кораблей собираются из корпуса и узлов по правилам «Rogue Trader». Готовый проект добавляется в ростер, где учитывается число кораблей.</p></div>
+            {{#if fleetx.isTemplates}}<div class="gwd-ship-head-actions">{{#if shipyard.editor}}<button type="button" class="gwd-btn" data-action="run" data-op="ship-close"><i class="fa-solid fa-arrow-left"></i> К флоту</button>{{else}}{{#if canEdit}}<button type="button" class="gwd-btn primary" data-action="run" data-op="ship-new"><i class="fa-solid fa-plus"></i> Создать корабль</button>{{/if}}{{/if}}</div>{{/if}}</div>
+
+          <nav class="gwd-subnav">
+            <button type="button" class="gwd-btn {{#if fleetx.isFleets}}primary{{/if}}" data-action="run" data-op="fl-page" data-page="fleets"><i class="fa-solid fa-flag"></i> Флоты</button>
+            <button type="button" class="gwd-btn {{#if fleetx.isTransfer}}primary{{/if}}" data-action="run" data-op="fl-page" data-page="transfer"><i class="fa-solid fa-right-left"></i> Переброска</button>
+            <button type="button" class="gwd-btn {{#if fleetx.isTemplates}}primary{{/if}}" data-action="run" data-op="fl-page" data-page="templates"><i class="fa-solid fa-shuttle-space"></i> Шаблоны</button>
+            <button type="button" class="gwd-btn {{#if fleetx.isReserve}}primary{{/if}}" data-action="run" data-op="fl-page" data-page="reserve"><i class="fa-solid fa-warehouse"></i> Резерв</button>
+          </nav>
+
+          {{#if fleetx.isFleets}}
+          <div class="gwd-card"><h3>Флоты · {{armies.totalShips}} кораблей</h3>
+            <p class="gwd-muted">Каждый корабль хранит прочность, экипаж, боевой дух и состояние узлов. Перевод между армиями в разных системах — варп-переход на {{armies.settings.warpTurns}} глоб. ход(а). Ремонт: +{{armies.settings.repairStep}}% прочности за глобальный ход за {{armies.settings.repairCostPercent}}%{{#if armies.navy.repairDelta}} +{{armies.navy.repairDelta}}% (Линейный флот){{/if}} цены корабля; вне станции снабжения — до {{armies.settings.repairOutside}}%.</p>
+            {{#if armies.writeOff}}<div class="gwd-warning"><b>Космодесант: цена союза.</b> Нужно списать кораблей: {{armies.writeOff.need}}. Пока не списано, верфь не строит.{{#if canEdit}} <button type="button" class="gwd-btn small danger" data-action="run" data-op="fleet-writeoff">Списать корабли</button>{{/if}}</div>{{/if}}
+            {{#if armies.navy.level}}<p class="gwd-muted">Линейный флот: отношения {{armies.navy.level}}. {{armies.navy.restore}}{{#if armies.navy.loan}} Заём у флота: {{armies.navy.loanCount}} / {{armies.navy.loanLimit}}.{{/if}}</p>{{/if}}
+            {{#if isGM}}{{#if armies.navy.loan}}<form class="gwd-inline-form"><select name="loanHull">{{#each armies.navy.profiles}}<option value="{{id}}">{{name}}</option>{{/each}}</select><input name="loanPf" type="number" min="0" value="1" title="Цена в ФП"><button type="button" class="gwd-btn small" data-action="run" data-op="fleet-loan"><i class="fa-solid fa-handshake"></i> Заём у флота за ФП</button></form>{{/if}}{{/if}}
+            {{#if canEdit}}<form class="gwd-inline-form"><input name="fleetName" maxlength="80" placeholder="Название армии"><select name="fleetLocation"><option value="">— система —</option>{{#each armies.routeNodes}}<option value="{{id}}">{{name}}{{#if station}} · снабжение{{/if}}</option>{{/each}}</select><button type="button" class="gwd-btn small primary" data-action="run" data-op="army-create"><i class="fa-solid fa-plus"></i> Создать армию</button></form>{{/if}}
+          </div>
+          {{#each fleetx.fleets}}
+          <div class="gwd-army">
+            <div class="gwd-army-head">
+              <span class="gwd-army-emb">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-rocket"></i>{{/if}}</span>
+              <div class="gwd-army-title"><strong>{{name}}</strong>
+                <small><i class="fa-solid fa-location-dot"></i> {{#if transit}}в варпе → {{transitName}}, ходов: {{transit.turnsLeft}}{{else}}{{locationName}}{{#if station}} · станция снабжения{{/if}}{{/if}}</small></div>
+              <div class="gwd-army-cmd" title="{{#if commander.hero}}Командир{{else}}Командира нет — показан случайный корабль{{/if}}">
+                {{#if commander.img}}<img src="{{commander.img}}" alt="">{{/if}}<span><small>{{#if commander.hero}}Командир{{else}}Без командира{{/if}}</small>{{commander.name}}</span>
+                {{#if @root.canEdit}}{{#if commanders.length}}<select data-change-op="fl-commander" data-id="{{id}}"><option value="">— нет —</option>{{#each commanders}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>{{/if}}{{/if}}
+              </div>
+            </div>
+            <div class="gwd-army-stats">
+              <span title="Прочность флота"><i class="fa-solid fa-shield-halved"></i> {{hullPct}}%</span>
+              <span title="Экипаж"><i class="fa-solid fa-users"></i> {{crewPct}}%</span>
+              <span title="Боевой дух"><i class="fa-solid fa-flag"></i> {{moralePct}}%</span>
+              <span title="Боевая мощь"><i class="fa-solid fa-burst"></i> {{power}}</span>
+              {{#each classes}}<span title="{{label}}">{{label}} {{count}}</span>{{/each}}
+            </div>
+            {{#if @root.canEdit}}<div class="gwd-army-actions">
+              <button type="button" class="gwd-btn small primary" data-action="run" data-op="army-repair" data-id="{{id}}"><i class="fa-solid fa-wrench"></i> Ремонт</button>
+              <button type="button" class="gwd-btn small" data-action="run" data-op="army-move" data-id="{{id}}" {{#if transit}}disabled{{/if}}><i class="fa-solid fa-route"></i> Варп-переход</button>
+              <button type="button" class="gwd-btn small" data-action="run" data-op="army-rename" data-id="{{id}}"><i class="fa-solid fa-pen"></i></button>
+              <button type="button" class="gwd-btn small danger" data-action="run" data-op="army-delete" data-id="{{id}}">Распустить</button>
+            </div>{{/if}}
+            <details class="gwd-army-units"><summary>Корабли · {{size}}</summary>
+              {{#each ships}}<div class="gwd-unit-row gwd-ship-row {{#if weak}}weak{{/if}}">
+                {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-shuttle-space"></i>{{/if}}
+                <span class="gwd-unit-name">{{#if isMain}}<i class="fa-solid fa-crown"></i> {{/if}}{{name}}<small>{{designName}}{{#if status}} · {{status}}{{/if}}</small></span>
+                <span title="Прочность"><i class="fa-solid fa-shield-halved"></i> {{hull}}/{{max}}</span>
+                <span title="Экипаж"><i class="fa-solid fa-users"></i> {{crew}}%</span>
+                <span title="Боевой дух"><i class="fa-solid fa-flag"></i> {{morale}}</span>
+                <span>{{#if @root.canEdit}}{{#if canRepair}}<button type="button" class="gwd-btn small {{#if repairing}}active{{/if}}" data-action="run" data-op="ship-repair" data-ship="{{id}}" title="Ход ремонта: {{repairCost}} снабжения, предел {{repairCap}}">{{#if repairing}}Стоп{{else}}Ремонт{{/if}}</button>{{/if}}{{/if}}
+                {{#if @root.isGM}}<button type="button" class="gwd-icon-btn" title="Править корабль (ведущий)" data-action="run" data-op="ship-unit-edit" data-ship="{{id}}"><i class="fa-solid fa-gear"></i></button>{{/if}}</span>
+              </div>{{else}}<p class="gwd-muted">Кораблей нет.</p>{{/each}}
+            </details>
+          </div>
+          {{else}}<div class="gwd-card"><p class="gwd-muted">Флотов нет. Создайте флот формой выше и распределите корабли из резерва.</p></div>{{/each}}
+          {{#if isGM}}<form class="gwd-card gwd-ship-limits"><h3><i class="fa-solid fa-crown"></i> Экипаж, варп и ремонт (ведущий)</h3>
+            <label>Рейтинг экипажа фракции <input name="crewRating" type="number" min="0" max="100" value="{{armies.settings.crewRating}}"></label>
+            <label>Ходов на варп-переход <input name="warpTurns" type="number" min="1" max="20" value="{{armies.settings.warpTurns}}"></label>
+            <label>Предел ремонта вне станции, % <input name="repairOutside" type="number" min="0" max="100" value="{{armies.settings.repairOutside}}"></label>
+            <label>Ремонт за ход, % <input name="repairStep" type="number" min="1" max="100" value="{{armies.settings.repairStep}}"></label>
+            <label>Цена хода ремонта, % стоимости <input name="repairCostPercent" type="number" min="0" max="100" step="0.5" value="{{armies.settings.repairCostPercent}}"></label>
+            <button type="button" class="gwd-btn" data-action="run" data-op="fleet-settings">Сохранить</button></form>{{/if}}
+                    {{/if}}
+
+          {{#if fleetx.isTransfer}}
+            <p class="gwd-muted">Между флотами в одной системе корабли переходят сразу. В другую систему — через резерв: корабль уходит в варп и на следующий глобальный ход входит в нужный флот. В резерв — отдыхает до следующего хода.</p>
+            {{#each fleetx.locations}}
+            <div class="gwd-card gwd-transfer" data-loc-group="{{location}}">
+              <div class="gwd-list-head"><h3><i class="fa-solid fa-location-dot"></i> {{name}}{{#if station}} <span class="gwd-tag">станция снабжения</span>{{/if}}</h3><input type="search" class="gwd-list-search" data-list-filter placeholder="Поиск по названию"></div>
+              {{#if @root.canEdit}}<div class="gwd-list-bar"><label class="gwd-check"><input type="checkbox" data-check-all> все</label>
+                <label>Куда <select data-ship-to>{{#each fleets}}<option value="{{id}}">→ {{name}} (сразу)</option>{{/each}}<option value="new">→ Новый флот здесь (сразу)</option><option value="reserve">→ В резерв (отдых 1 ход)</option>{{#each warpTargets}}<option value="{{id}}">→ {{name}} · {{locationName}} (через резерв, 1 ход)</option>{{/each}}</select></label>
+                <button type="button" class="gwd-btn small primary" data-action="run" data-op="fl-transfer"><i class="fa-solid fa-right-left"></i> Перебросить отмеченные</button></div>{{/if}}
+              {{#each fleets}}<div class="gwd-list-group">{{name}} · {{ships.length}} кор.</div>
+                {{#each ships}}<div class="gwd-row {{#if weak}}weak{{/if}}" data-row-text="{{name}} {{designName}}"><input type="checkbox" data-ship-check value="{{id}}">
+                  {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-shuttle-space"></i>{{/if}}<span class="gwd-row-name">{{name}}<small>{{designName}}</small></span>
+                  <span title="Прочность"><i class="fa-solid fa-shield-halved"></i> {{hull}}/{{max}}</span><span title="Экипаж · дух"><i class="fa-solid fa-users"></i> {{crew}}% · {{morale}}</span><span></span></div>{{else}}<p class="gwd-muted">Пусто.</p>{{/each}}
+              {{/each}}
+            </div>
+            {{else}}<div class="gwd-card"><p class="gwd-muted">Флотов нет.</p></div>{{/each}}
+          {{/if}}
+
+          {{#if fleetx.isReserve}}
+            <div class="gwd-card gwd-transfer" data-loc-group="reserve">
+              <div class="gwd-list-head"><h3><i class="fa-solid fa-warehouse"></i> Резерв флота · {{fleetx.reserve.length}}</h3><input type="search" class="gwd-list-search" data-list-filter placeholder="Поиск по названию"></div>
+              {{#if @root.canEdit}}{{#if fleetx.fleetTargets.length}}<div class="gwd-list-bar"><label class="gwd-check"><input type="checkbox" data-check-all> все готовые</label>
+                <label>Куда <select data-ship-to>{{#each fleetx.fleetTargets}}<option value="{{id}}">→ {{name}} · {{locationName}}</option>{{/each}}</select></label>
+                <button type="button" class="gwd-btn small primary" data-action="run" data-op="fl-assign"><i class="fa-solid fa-plane-arrival"></i> Отдать флоту</button></div>{{/if}}{{/if}}
+              <p class="gwd-muted">Купленные корабли свежие — их можно сразу отдать любому флоту. Отправленные в резерв отдыхают до следующего глобального хода. За глобальный ход в резерве восстанавливается 1% прочности, экипажа и духа — бесплатно.</p>
+              {{#each fleetx.reserve}}<div class="gwd-row {{#if weak}}weak{{/if}}" data-row-text="{{name}} {{designName}}"><input type="checkbox" data-ship-check value="{{id}}" {{#unless ready}}disabled{{/unless}}>
+                {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-shuttle-space"></i>{{/if}}<span class="gwd-row-name">{{name}}<small>{{designName}}</small></span>
+                <span title="Прочность"><i class="fa-solid fa-shield-halved"></i> {{hull}}/{{max}}</span><span title="Экипаж · дух"><i class="fa-solid fa-users"></i> {{crew}}% · {{morale}}</span>
+                <span class="gwd-tag {{#unless ready}}muted{{/unless}}">{{stateLabel}}</span>
+                {{#if @root.canEdit}}<button type="button" class="gwd-icon-btn" title="Переименовать" data-action="run" data-op="ship-rename" data-ship="{{id}}"><i class="fa-solid fa-pen"></i></button>{{/if}}</div>{{else}}<p class="gwd-muted">Резерв пуст. Купите корабли на странице «Шаблоны».</p>{{/each}}
+            </div>
+          {{/if}}
+
+          {{#if fleetx.isTemplates}}
+          {{#if shipyard.picking}}
+          <div class="gwd-card"><h3>Шаблон корпуса</h3><p class="gwd-muted">Корпус задаёт пространство, броню, прочность и орудийные позиции. Обязательные узлы подставятся автоматически — их можно заменить.</p>
+            <input type="search" class="gwd-hull-search" data-hull-search placeholder="Поиск корпуса: название, класс, фракция…">
+            <p class="gwd-muted gwd-hull-empty" data-hull-empty hidden>Ничего не найдено.</p>
+            {{#each shipyard.hullGroups}}<details class="gwd-ship-group gwd-hull-group" data-hull-group><summary>{{label}} <small>({{count}})</small></summary>
+            <div class="gwd-hull-grid">{{#each items}}
+              <button type="button" class="gwd-hull-card" data-action="run" data-op="ship-create" data-hull="{{id}}" data-hull-text="{{search}}" title="{{description}}">
+                {{#if img}}<img class="gwd-hull-img" src="{{img}}" alt="" loading="lazy">{{/if}}
+                <span class="gwd-ship-class">{{#if npc}}Противник · {{faction}} · {{/if}}{{classLabel}} · {{shipPoints}} ОК{{#if source}} · {{source}}{{/if}}</span><strong>{{name}}</strong>
+                <span class="gwd-ship-chips">{{#each stats}}<span><small>{{label}}</small>{{value}}</span>{{/each}}<span><small>Пространство</small>{{space}}</span></span>
+                <small>Орудия: {{slotText}}</small></button>
+            {{/each}}</div></details>{{/each}}
+            <button type="button" class="gwd-btn" data-action="run" data-op="ship-close">Отмена</button></div>
+          {{/if}}
+
+          {{#with shipyard.editor}}
+          <div class="gwd-ship-editor">
+            <form class="gwd-card gwd-ship-info">
+              <div class="gwd-ship-avatar">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-shuttle-space"></i>{{/if}}
+                {{#if (or @root.isGM editable)}}<button type="button" class="gwd-btn small" data-action="run" data-op="ship-img" data-id="{{id}}">Аватар</button>{{/if}}</div>
+              <div class="gwd-ship-info-fields">
+                <label>Название <input name="shipName" value="{{name}}" maxlength="120" {{#unless (or @root.isGM editable)}}readonly{{/unless}}></label>
+                <div class="gwd-ship-class">{{hull.name}} · {{hull.classLabel}} · экипаж ≈ {{hull.crew}}</div>
+                <label>Заметки <textarea name="shipNotes" rows="2" {{#unless @root.canEdit}}readonly{{/unless}}>{{notes}}</textarea></label>
+                {{#if @root.canEdit}}<button type="button" class="gwd-btn small" data-action="run" data-op="ship-info" data-id="{{id}}">Сохранить описание</button>{{/if}}
+                {{#if locked}}<p class="gwd-muted"><i class="fa-solid fa-lock"></i> Проект в ростере и закреплён. Чтобы изменить узлы, скопируйте его.</p>{{/if}}
+              </div>
+            </form>
+
+            <div class="gwd-card"><h3>Характеристики · боевая мощь {{combatPower}}</h3>
+              <div class="gwd-ship-chips big">{{#each stats}}<span><small>{{label}}</small>{{value}}</span>{{/each}}</div>
+              <div class="gwd-ship-bars">
+                <div><span>Пространство {{space.used}} / {{space.total}}</span><i class="{{#if spaceOver}}over{{/if}}" style="width:{{spacePct}}%"></i></div>
+                <div><span>Энергия {{power.used}} / {{power.total}}</span><i class="{{#if powerOver}}over{{/if}}" style="width:{{powerPct}}%"></i></div>
+              </div>
+              <p class="gwd-ship-cost">Очки корабля: <b>{{shipPoints}}</b> · стоимость постройки: <b>{{supplyCost}}</b> оч. снабжения · орудия: {{#each weaponSlots}}{{label}} {{used}}/{{total}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+              {{#each errors}}<p class="gwd-ship-error"><i class="fa-solid fa-triangle-exclamation"></i> {{this}}</p>{{/each}}
+              {{#each warnings}}<p class="gwd-ship-warn"><i class="fa-solid fa-circle-info"></i> {{this}}</p>{{/each}}
+            </div>
+
+            <div class="gwd-ship-columns">
+              <div class="gwd-card"><h3>Установленные узлы</h3>
+                {{#each installed}}<div class="gwd-ship-part {{#if essential}}essential{{/if}}" title="{{title}}">
+                  <div><strong>{{name}}</strong><small>{{category}}{{#if builtIn}} · встроен в корпус{{/if}}</small><small>{{summary}}</small>{{#if features}}<small class="gwd-ship-feat">{{features}}</small>{{/if}}
+                    {{#if canQuality}}<small class="gwd-ship-quality">{{#if ../editable}}<button type="button" class="gwd-link-btn" data-action="run" data-op="ship-quality" data-row="{{uid}}"><i class="fa-solid fa-gem"></i> {{qualityText}}</button>{{else}}{{qualityText}}{{/if}}</small>{{/if}}
+                    {{#if bay}}<label class="gwd-ship-craft">Авиация: <select data-change-op="ship-craft" data-row="{{uid}}" {{#unless ../editable}}disabled{{/unless}}>{{#each crafts}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+                    {{#if slots.length}}<span class="gwd-slot-pick">{{#each slots}}<button type="button" class="{{#if active}}active{{/if}}" {{#if ../../editable}}data-action="run" data-op="ship-slot" data-row="{{../uid}}" data-slot="{{id}}"{{else}}disabled{{/if}}>{{label}}</button>{{/each}}</span>{{/if}}</div>
+                  {{#if ../editable}}{{#unless builtIn}}<button type="button" class="gwd-icon-btn" title="Снять узел" data-action="run" data-op="ship-remove" data-row="{{uid}}"><i class="fa-solid fa-xmark"></i></button>{{/unless}}{{/if}}
+                </div>{{/each}}
+              </div>
+              {{#if editable}}<div class="gwd-card"><h3>Доступные узлы</h3><p class="gwd-muted">Обязательный узел заменяет прежний той же категории. Наведите курсор, чтобы увидеть особенности.</p>
+                {{#each groups}}<details class="gwd-ship-group" {{#if @first}}open{{/if}}><summary>{{label}} · {{items.length}}</summary>
+                  {{#each items}}<div class="gwd-ship-part" title="{{title}}"><div><strong>{{name}}</strong>{{#if unique}}<small>один на корабль</small>{{/if}}<small>{{summary}}</small>{{#if features}}<small class="gwd-ship-feat">{{features}}</small>{{/if}}</div>
+                    <button type="button" class="gwd-icon-btn" title="Установить" data-action="run" data-op="ship-add-part" data-component="{{id}}"><i class="fa-solid fa-plus"></i></button></div>{{/each}}
+                </details>{{/each}}
+              </div>{{/if}}
+            </div>
+
+            <div class="gwd-card"><h3>Особенности и способности</h3>
+              <div class="gwd-ship-traits">{{#each features}}<span class="{{status}}" title="{{text}} — {{source}}{{#if note}} [{{note}}]{{/if}}"><b>{{name}}</b>{{#if tag}} <em class="gwd-manual-tag">{{tag}}</em>{{/if}} {{text}}{{#if note}}<small class="gwd-manual-note">{{note}}</small>{{/if}}</span>{{else}}<p class="gwd-muted">Особенностей пока нет.</p>{{/each}}</div>
+              {{#if abilities.length}}<h4>Способности</h4>{{#each abilities}}<div class="gwd-ship-ability"><i class="fa-solid {{#if weapon}}fa-burst{{else}}fa-bolt{{/if}}"></i> <b>{{name}}</b> — {{text}}</div>{{/each}}{{/if}}
+            </div>
+
+            {{#if @root.isGM}}<form class="gwd-card gwd-ship-limits"><h3><i class="fa-solid fa-crown"></i> Лимиты проекта (ведущий)</h3>
+              <label>Пространство ± <input name="limSpace" type="number" value="{{limits.space}}"></label>
+              <label>Энергия ± <input name="limPower" type="number" value="{{limits.power}}"></label>
+              <label>Прочность ± <input name="limHull" type="number" value="{{limits.hull}}"></label>
+              {{#each limitSlots}}<label>{{label}} <input name="limSlot-{{id}}" type="number" min="0" max="9" value="{{value}}"></label>{{/each}}
+              <button type="button" class="gwd-btn" data-action="run" data-op="ship-limits" data-id="{{id}}">Сохранить лимиты</button></form>{{/if}}
+
+            <div class="gwd-ship-actions">
+              {{#if @root.canEdit}}{{#unless inRoster}}<button type="button" class="gwd-btn primary" data-action="run" data-op="ship-roster" data-id="{{id}}" {{#unless valid}}disabled title="Исправьте ошибки проекта"{{/unless}}><i class="fa-solid fa-flag"></i> Добавить в ростер</button>{{/unless}}
+              <button type="button" class="gwd-btn" data-action="run" data-op="ship-copy" data-id="{{id}}"><i class="fa-solid fa-copy"></i> Копировать</button>
+              {{#if (or @root.isGM (not inRoster))}}<button type="button" class="gwd-btn danger" data-action="run" data-op="ship-delete" data-id="{{id}}"><i class="fa-solid fa-trash"></i> Удалить проект</button>{{/if}}{{/if}}
+            </div>
+          </div>
+          {{/with}}
+
+          {{#unless shipyard.editor}}{{#unless shipyard.picking}}
+          <div class="gwd-card"><h3>Ростер флота · {{shipyard.totalShips}} кораблей</h3>
+            {{#each shipyard.roster}}
+            <div class="gwd-ship-card">
+              <div class="gwd-ship-avatar">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-shuttle-space"></i>{{/if}}{{#if @root.isGM}}<button type="button" class="gwd-btn small" data-action="run" data-op="ship-img" data-id="{{id}}">Аватар</button>{{/if}}</div>
+              <div class="gwd-ship-body">
+                <div class="gwd-ship-title"><div><strong>{{name}}</strong><span class="gwd-ship-class">{{hullName}} · мощь {{combatPower}}</span></div><span class="gwd-ship-count">× {{count}}</span></div>
+                <div class="gwd-ship-chips">{{#each stats}}<span><small>{{label}}</small>{{value}}</span>{{/each}}</div>
+                <div class="gwd-ship-traits small">{{#each features}}<span class="{{status}}" title="{{text}}{{#if note}} [{{note}}]{{/if}}"><b>{{name}}</b>{{#if tag}} <em class="gwd-manual-tag">{{tag}}</em>{{/if}}</span>{{/each}}</div>
+                {{#if abilities.length}}<div class="gwd-ship-abilities">{{#each abilities}}<button type="button" class="gwd-ability-chip" title="{{text}}" data-action="run" data-op="ship-ability" data-id="{{../id}}" data-index="{{@index}}"><i class="fa-solid {{#if weapon}}fa-burst{{else}}fa-bolt{{/if}}"></i> {{name}}</button>{{/each}}</div>{{/if}}
+                <div class="gwd-ship-roster-actions">
+                  <span class="gwd-ship-price {{#if free}}free{{/if}}">{{#if free}}Бесплатно{{else}}{{supplyCost}} оч. снабжения за корабль{{/if}}</span>
+                  {{#if @root.canEdit}}<button type="button" class="gwd-btn small" data-action="run" data-op="ship-count" data-entry="{{entryId}}" data-delta="1">{{buildLabel}}</button><button type="button" class="gwd-btn small" data-action="run" data-op="ship-count" data-entry="{{entryId}}" data-delta="-1">Потеря</button>{{/if}}
+                  <button type="button" class="gwd-btn small" data-action="run" data-op="ship-open" data-id="{{id}}">Проект</button>
+                  {{#if @root.isGM}}<form class="gwd-inline-form"><input name="shipCountSet" type="number" min="0" max="99999" value="{{count}}"><button type="button" class="gwd-btn small" data-action="run" data-op="ship-count-set" data-entry="{{entryId}}">Задать</button>
+                    <label class="gwd-check"><input type="checkbox" {{#if free}}checked{{/if}} data-action="run" data-op="ship-free" data-entry="{{entryId}}"> бесплатно</label></form>{{/if}}
+                </div>
+                {{#if log.length}}<details class="gwd-ship-log"><summary>История изменений</summary>{{#each log}}<div>{{when}} · <b>{{deltaText}}</b> · {{reason}}{{#if cost}} · −{{cost}} снаб.{{/if}} · {{by}}</div>{{/each}}</details>{{/if}}
+              </div>
+            </div>
+            {{else}}<p class="gwd-muted">В ростере пока нет кораблей. Создайте проект и добавьте его в ростер, затем купите корабли — они встанут в резерв.</p>{{/each}}
+          </div>
+
+          <div class="gwd-card"><h3>Проекты кораблей · {{shipyard.designs.length}}</h3>
+            {{#each shipyard.designs}}<div class="gwd-list-item"><div><strong>{{name}}</strong><p>{{hullName}} · мощь {{combatPower}} · {{shipPoints}} ОК · {{#if inRoster}}в ростере{{else}}{{#if valid}}готов{{else}}черновик: {{errors.[0]}}{{/if}}{{/if}}</p></div>
+              <div class="gwd-item-right"><button type="button" class="gwd-btn small" data-action="run" data-op="ship-open" data-id="{{id}}">Открыть</button></div></div>
+            {{else}}<p class="gwd-muted">Проектов нет. Нажмите «Создать корабль».</p>{{/each}}
+          </div>
+
+          {{#if isGM}}<details class="gwd-card gwd-ship-gm"><summary><i class="fa-solid fa-crown"></i> Верфь: доступность узлов и цены (ведущий)</summary>
+            <form class="gwd-inline-form"><label>Снабжение за 1 очко корабля <input name="supplyPerShipPoint" type="number" min="0" step="0.5" value="{{shipyard.settings.supplyPerShipPoint}}"></label><label>Надбавка за корабль <input name="supplyBase" type="number" min="0" value="{{shipyard.settings.supplyBase}}"></label><button type="button" class="gwd-btn small" data-action="run" data-op="ship-settings">Сохранить цены</button></form>
+            <p class="gwd-muted">Стоимость постройки = надбавка + очки корабля (корпус + узлы) × цена. Археотех и ксенотех скрыты, пока их не включить.</p>
+            {{#each shipyard.availability}}<details class="gwd-ship-group"><summary>{{label}}</summary>{{#each items}}<label class="gwd-check gwd-avail"><input type="checkbox" {{#if on}}checked{{/if}} data-action="run" data-op="ship-avail" data-component="{{id}}"> {{name}} <small>{{hulls}}</small></label>{{/each}}</details>{{/each}}
+          </details>{{/if}}
+
+          {{#if data.fleet.length}}<div class="gwd-card"><h3>Старые записи флота · {{legacyFleetCount}} ед.</h3><p class="gwd-muted">Записи прежнего формата сохранены. Перенесите их в ростер через проекты.</p>
+            {{#each data.fleet}}<div class="gwd-list-item"><div><strong><i class="fa-solid fa-shuttle-space"></i> {{type}}</strong><p>{{notes}}</p></div><div class="gwd-item-right"><span class="gwd-count">× {{count}}</span>{{#if @root.canEdit}}<button class="gwd-icon-btn" title="Удалить" type="button" data-action="run" data-op="fleet-del" data-id="{{id}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</div></div>{{/each}}
+          </div>{{/if}}
+                    {{/unless}}{{/unless}}
+          {{/if}}
+        {{/if}}
+
+        {{#if isForces}}
+          <div class="gwd-page-heading"><div><div class="gwd-overline">НАЗЕМНЫЕ СИЛЫ</div><h2>Армия фракции</h2><p>«Армии» — состояние армий на картах, «Переброска» — обмен отрядами и высадка из резерва, «Шаблоны» — проекты отрядов и покупка в резерв, «Резерв» — купленные и отдыхающие отряды.</p></div>
+            {{#if forces.isTemplates}}<div class="gwd-ship-head-actions">{{#if ground.editor}}<button type="button" class="gwd-btn" data-action="run" data-op="ground-close"><i class="fa-solid fa-arrow-left"></i> К армии</button>{{else}}{{#if ground.picking}}<button type="button" class="gwd-btn" data-action="run" data-op="ground-close"><i class="fa-solid fa-arrow-left"></i> Назад</button>{{else}}{{#if canEdit}}<button type="button" class="gwd-btn primary" data-action="run" data-op="ground-new"><i class="fa-solid fa-plus"></i> Создать отряд</button>{{/if}}{{/if}}{{/if}}</div>{{/if}}</div>
+
+          <nav class="gwd-subnav">
+            <button type="button" class="gwd-btn {{#if forces.isArmies}}primary{{/if}}" data-action="run" data-op="forces-page" data-page="armies"><i class="fa-solid fa-flag"></i> Армии</button>
+            <button type="button" class="gwd-btn {{#if forces.isTransfer}}primary{{/if}}" data-action="run" data-op="forces-page" data-page="transfer"><i class="fa-solid fa-right-left"></i> Переброска</button>
+            <button type="button" class="gwd-btn {{#if forces.isTemplates}}primary{{/if}}" data-action="run" data-op="forces-page" data-page="templates"><i class="fa-solid fa-person-rifle"></i> Шаблоны</button>
+            <button type="button" class="gwd-btn {{#if forces.isReserve}}primary{{/if}}" data-action="run" data-op="forces-page" data-page="reserve"><i class="fa-solid fa-warehouse"></i> Резерв</button>
+          </nav>
+
+          {{#if forces.isArmies}}
+            {{#unless forces.hasMaps}}<div class="gwd-card"><p class="gwd-muted">Нет ни одной стратегической карты. Армии стоят на карте: создайте её на отдельной сцене.</p></div>{{/unless}}
+            {{#each forces.groups}}
+            <div class="gwd-card"><div class="gwd-army-group-head"><h3><i class="fa-solid fa-map"></i> {{scene}}</h3>{{#if @root.forces.canEdit}}<button type="button" class="gwd-btn small" data-action="run" data-op="ga-create" data-scene="{{sceneId}}"><i class="fa-solid fa-plus"></i> Новая армия</button>{{/if}}</div>
+              {{#each armies}}
+              <div class="gwd-army">
+                <div class="gwd-army-head">
+                  <span class="gwd-army-emb">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-flag"></i>{{/if}}</span>
+                  <div class="gwd-army-title"><strong>{{name}}</strong>{{#if @root.forces.canEdit}} <button type="button" class="gwd-icon-btn" title="Переименовать" data-action="run" data-op="ga-rename" data-scene="{{../sceneId}}" data-army="{{id}}" data-name="{{name}}"><i class="fa-solid fa-pen"></i></button>{{/if}}
+                    <small>{{region}}{{#if engaged}} · <em>⚔ в бою</em>{{/if}}{{#if moving}} · в пути, ещё {{moving}} гекс.{{/if}}</small></div>
+                  <div class="gwd-army-cmd" title="{{#if commander.hero}}Командир{{else}}Командира нет — показан случайный отряд{{/if}}">
+                    {{#if commander.img}}<img src="{{commander.img}}" alt="">{{/if}}<span><small>{{#if commander.hero}}Командир{{else}}Без командира{{/if}}</small>{{commander.name}}</span>
+                    {{#if @root.forces.canEdit}}{{#if commanders.length}}<select data-change-op="ga-commander" data-scene="{{../sceneId}}" data-army="{{id}}"><option value="">— нет —</option>{{#each commanders}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>{{/if}}{{/if}}
+                  </div>
+                </div>
+                <div class="gwd-army-stats">
+                  <span title="Здоровье армии"><i class="fa-solid fa-heart"></i> {{hpPct}}%</span>
+                  <span title="Мораль армии"><i class="fa-solid fa-flag"></i> {{moralePct}}%</span>
+                  <span title="Очки хода за ход"><i class="fa-solid fa-shoe-prints"></i> {{mp}}</span>
+                  <span title="Пехота"><i class="fa-solid fa-person-rifle"></i> {{counts.infantry}}</span>
+                  <span title="Техника"><i class="fa-solid fa-truck-monster"></i> {{counts.vehicles}}</span>
+                  <span title="Артиллерия"><i class="fa-solid fa-bullseye"></i> {{counts.artillery}}</span>
+                  <span title="Авиация"><i class="fa-solid fa-jet-fighter"></i> {{counts.air}}</span>
+                </div>
+                <details class="gwd-army-units"><summary>Состав армии · {{size}} отр.</summary>
+                  {{#each units}}<div class="gwd-unit-row {{#if destroyed}}destroyed{{/if}} {{#if weak}}weak{{/if}}">
+                    {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-person-rifle"></i>{{/if}}
+                    <span class="gwd-unit-name">{{name}}<small>{{branchLabel}}{{#if routed}} · бежит{{/if}}</small></span>
+                    <span title="ХП"><i class="fa-solid fa-heart"></i> {{hp}}/{{maxHp}}</span>
+                    <span title="Мораль"><i class="fa-solid fa-flag"></i> {{morale}}/{{maxMorale}}</span>
+                    {{#if @root.forces.isOrks}}{{#if @root.forces.canEdit}}<button type="button" class="gwd-icon-btn" title="Прокачка: эволюция, улучшения, снаряжение" data-action="run" data-op="ga-unit-up" data-scene="{{../../sceneId}}" data-army="{{../id}}" data-unit="{{id}}"><i class="fa-solid fa-arrow-up"></i></button>{{/if}}{{/if}}
+                    <button type="button" class="gwd-icon-btn" title="Изменить" data-action="run" data-op="ga-unit-gear" data-scene="{{../../sceneId}}" data-army="{{../id}}" data-unit="{{id}}"><i class="fa-solid fa-gear"></i></button>
+                  </div>{{else}}<p class="gwd-muted">Отрядов нет.</p>{{/each}}
+                </details>
+                <div class="gwd-army-actions">
+                  <button type="button" class="gwd-btn small" data-action="run" data-op="ground-map" data-scene="{{../sceneId}}" data-army="{{id}}"><i class="fa-solid fa-map-location-dot"></i> На карте</button>
+                  {{#unless units.length}}{{#if @root.forces.canEdit}}<button type="button" class="gwd-btn small danger" data-action="run" data-op="ga-disband" data-scene="{{../sceneId}}" data-army="{{id}}">Распустить</button>{{/if}}{{/unless}}
+                </div>
+              </div>
+              {{else}}<p class="gwd-muted">Армий на этой карте нет.{{#if @root.forces.canEdit}} Нажмите «Новая армия» — она соберётся на вашей базе или посадочной площадке.{{/if}}</p>{{/each}}
+            </div>
+            {{/each}}
+          {{/if}}
+
+          {{#if forces.isTransfer}}
+            {{#if forces.transferScenes.length}}
+            {{#if forces.transferScenes.[1]}}<div class="gwd-card gwd-inline-form"><label>Карта <select data-change-op="transfer-scene">{{#each forces.transferScenes}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label></div>{{/if}}
+            <p class="gwd-muted">Перебрасывать можно между армиями, стоящими в одном гексе. В резерв и из резерва — в регионе со своей главной базой или посадочной площадкой. Отряды с ХП или моралью ниже половины подсвечены.</p>
+            {{#each forces.hexGroups}}
+            <div class="gwd-card gwd-transfer" data-hex-group="{{hex}}">
+              <div class="gwd-list-head"><h3><i class="fa-solid fa-location-dot"></i> {{region}}{{#if base}} <span class="gwd-tag">база / площадка</span>{{/if}}{{#if engaged}} <span class="gwd-tag">⚔ бой</span>{{/if}}</h3><input type="search" class="gwd-list-search" data-list-filter placeholder="Поиск по названию"></div>
+              {{#if @root.forces.canEdit}}<div class="gwd-list-bar"><label class="gwd-check"><input type="checkbox" data-check-all> все</label>
+                <label>Куда <select data-transfer-to>{{#each armies}}<option value="{{id}}">→ {{name}}</option>{{/each}}<option value="new">→ Новая армия здесь</option>{{#if canReserve}}<option value="reserve">→ В резерв фракции</option>{{/if}}</select></label>
+                <button type="button" class="gwd-btn small primary" data-action="run" data-op="ga-transfer"><i class="fa-solid fa-right-left"></i> Перебросить отмеченные</button></div>{{/if}}
+              {{#each armies}}<div class="gwd-list-group">{{name}}{{#if engaged}} · в бою{{/if}} · {{units.length}} отр.</div>
+                {{#each units}}<div class="gwd-row {{#if weak}}weak{{/if}}" data-row-text="{{name}} {{designName}}"><input type="checkbox" data-unit-check value="{{id}}" {{#if ../engaged}}disabled{{/if}}>
+                  {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-person-rifle"></i>{{/if}}<span class="gwd-row-name">{{name}}<small>{{branchLabel}}</small></span>
+                  <span title="ХП"><i class="fa-solid fa-heart"></i> {{hp}}/{{maxHp}}</span><span title="Мораль"><i class="fa-solid fa-flag"></i> {{morale}}/{{maxMorale}}</span><span></span></div>{{else}}<p class="gwd-muted">Пусто.</p>{{/each}}
+              {{/each}}
+              {{#if reserve.length}}<details class="gwd-reserve" open><summary>Резерв фракции · высадить сюда</summary>
+                {{#each reserve}}<div class="gwd-unit-row">{{#if img}}<img src="{{img}}" alt="">{{/if}}<span class="gwd-unit-name">{{name}}<small>готовы: {{count}}</small></span>
+                  <input type="number" min="0" max="{{count}}" value="0" data-reserve-count data-design="{{designId}}"></div>{{/each}}
+                {{#if @root.forces.canEdit}}<div class="gwd-inline-form"><label>В армию <select data-deploy-to>{{#each armies}}<option value="{{id}}">{{name}}</option>{{/each}}</select></label>
+                  <button type="button" class="gwd-btn small" data-action="run" data-op="ga-deploy"><i class="fa-solid fa-plane-arrival"></i> Высадить</button></div>{{/if}}
+              </details>{{/if}}
+            </div>
+            {{/each}}
+            {{else}}<div class="gwd-card"><p class="gwd-muted">У фракции нет армий на стратегических картах. Создайте армию на странице «Армии».</p></div>{{/if}}
+          {{/if}}
+
+          {{#if forces.isReserve}}
+            <div class="gwd-card gwd-transfer" data-reserve-group>
+              <div class="gwd-list-head"><h3><i class="fa-solid fa-warehouse"></i> Резерв армии · готовы {{forces.reserveReady}}{{#if forces.reserveResting}} · отдыхают {{forces.reserveResting}}{{/if}}</h3><input type="search" class="gwd-list-search" data-list-filter placeholder="Поиск по названию"></div>
+              {{#if forces.canEdit}}<div class="gwd-list-bar"><label class="gwd-check"><input type="checkbox" data-check-all> все готовые</label>
+                {{#if forces.deployTargets.length}}<label>Куда <select data-deploy-target>{{#each forces.deployTargets}}<option value="{{value}}">→ {{name}} · {{where}}</option>{{/each}}</select></label>
+                <button type="button" class="gwd-btn small primary" data-action="run" data-op="ga-reserve-deploy"><i class="fa-solid fa-plane-arrival"></i> Высадить отмеченных</button>{{else}}<span class="gwd-muted">Нет армий в регионах со своей базой или площадкой.</span>{{/if}}</div>{{/if}}
+              <p class="gwd-muted">Купленные отряды свежие — высаживаются в тот же ход. Отправленные сюда из армий отдыхают до следующего глобального хода. За глобальный ход в резерве восстанавливается 5% ХП и морали.</p>
+              {{#each forces.reserve}}<div class="gwd-row {{#if weak}}weak{{/if}}" data-row-text="{{name}} {{designName}}"><input type="checkbox" data-unit-check value="{{id}}" {{#if resting}}disabled{{/if}}>
+                {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-person-rifle"></i>{{/if}}<span class="gwd-row-name">{{name}}<small>{{designName}} · {{branchLabel}}</small></span>
+                <span title="ХП"><i class="fa-solid fa-heart"></i> {{hp}}/{{maxHp}}</span><span title="Мораль"><i class="fa-solid fa-flag"></i> {{morale}}/{{maxMorale}}</span>
+                <span class="gwd-tag {{#if resting}}muted{{/if}}">{{#if resting}}отдыхает{{else}}готов{{/if}}</span></div>{{else}}<p class="gwd-muted">Резерв пуст. Купите отряды на странице «Шаблоны».</p>{{/each}}
+            </div>
+          {{/if}}
+
+          {{#if forces.isTemplates}}
+          {{#if ground.picking}}
+          <div class="gwd-card"><h3>Выберите шаблон отряда</h3>
+            {{#each ground.groups}}<h4 class="gwd-ground-group">{{label}}</h4><div class="gwd-ground-grid">{{#each items}}
+              <button type="button" class="gwd-ground-tpl" data-action="run" data-op="ground-create" data-template="{{id}}"><img src="{{img}}" alt=""><strong>{{name}}</strong><small>{{kind}} · {{price}} снаб.</small>
+                <span class="gwd-ground-mini">{{#each chips}}<i>{{label}} <b>{{value}}</b></i>{{/each}}</span></button>{{/each}}</div>
+            {{else}}<p class="gwd-muted">Ведущий пока не открыл ни одного шаблона.</p>{{/each}}
+          </div>
+          {{/if}}
+
+          {{#with ground.editor}}
+          <div class="gwd-card gwd-ship-card">
+            <div class="gwd-ship-avatar">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-person-rifle"></i>{{/if}}{{#if @root.canEdit}}{{#unless locked}}<button type="button" class="gwd-btn small" data-action="run" data-op="ground-img" data-id="{{id}}">Изображение</button>{{/unless}}{{/if}}</div>
+            <div class="gwd-ship-body">
+              <div class="gwd-ship-title"><div><strong>{{name}}</strong><span class="gwd-ship-class">{{templateName}} · {{kind}} · {{price}} {{#if @root.ground.chaos}}крови/металла{{else}}снаб.{{/if}} за отряд</span></div>{{#if inRoster}}<span class="gwd-ship-count">в ростере</span>{{/if}}</div>
+              <div class="gwd-ship-chips">{{#each chips}}<span><small>{{label}}</small>{{value}}</span>{{/each}}</div>
+              {{#if @root.canEdit}}<form class="gwd-inline-form"><label>Название <input name="groundName" maxlength="120" value="{{name}}" {{#if locked}}disabled{{/if}}></label><label>Заметки <input name="groundNotes" maxlength="3000" value="{{notes}}"></label>
+                {{#if @root.ground.chaos}}<label>Благословение (бог) <select name="groundBlessing"><option value="">— без благословения —</option>{{#each blessingOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label><label>Особенности (по одной на строку) <textarea name="groundFeatures" rows="2" {{#if locked}}disabled{{/if}}>{{featuresText}}</textarea></label><p class="kor-gear-summary"><small>Снаряжение, качество оружия и модификации Хаос получает гарантированно по скверне: до 2000 — голый отряд, 2000 — 1 дешёвый случайный предмет, с 3000 каждая тысяча — комплект дороже прошлого (10 000 — полный). Стоимость даров входит в цену призыва и растёт вместе со скверной. Уровень благословения — по милости бога у фракции.</small></p>{{else}}<label>Статус (ставит ведущий) <select name="groundElite" {{#unless @root.isGM}}disabled{{/unless}}><option value="0" {{#unless elite}}selected{{/unless}}>Обычный</option><option value="1" {{#if elite}}selected{{/if}}>Элитный — без лимита снаряжения, реликтовое оружие</option></select></label>{{#if models.length}}<label>Модель (с разрешения ведущего) <select name="groundModel" {{#unless @root.isGM}}disabled{{/unless}}>{{#each models}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}{{#if note}} · {{note}}{{/if}}</option>{{/each}}</select></label>{{/if}}{{#each secondarySlots}}<label>{{label}} <select name="groundSecondary{{i}}" {{#if ../locked}}{{#unless @root.ground.orks}}disabled{{/unless}}{{/if}}>{{#each options}}<option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}} · {{info}}</option>{{/each}}</select></label>{{/each}}{{#if secondarySlots.length}}<p class="kor-gear-summary"><small>Основное оружие техники — 2 ОД, второстепенное — 1 ОД, каждое стреляет раз за ход. Урон второстепенного: d10 + треть мощи + бонус; сила — в особенностях.</small></p>{{/if}}<label>Улучшения (по одному на строку) <textarea name="groundImprovements" rows="2" {{#if locked}}disabled{{/if}}>{{improvementsText}}</textarea></label><label>Особенности (по одной на строку) <textarea name="groundFeatures" rows="2" {{#if locked}}disabled{{/if}}>{{featuresText}}</textarea></label><label>Снаряжение (по одному на строку) <textarea name="groundGear" rows="2" {{#if locked}}disabled{{/if}}>{{gearText}}</textarea></label>{{#if gearFeatures.length}}<p class="kor-gear-summary"><b>Даёт отряду:</b> {{#each gearFeatures}}{{this}}{{#unless @last}} · {{/unless}}{{/each}} <small>(снаряжение и улучшения: +{{gearPrice}} снаб.)</small></p>{{/if}}<details class="kor-gear-catalog"><summary>Каталог снаряжения и улучшений армии</summary>{{#each ../ground.gearCatalog}}<p><b>{{label}}:</b> {{#each items}}{{name}} <small>({{kind}}, {{price}})</small>{{#unless @last}}; {{/unless}}{{/each}}</p>{{/each}}<p><small>Пишите названия как в каталоге: снаряжение — в поле «Снаряжение», улучшения — в «Улучшения». Повторы нельзя, защита от газа — один вариант, у отряда династии — одно улучшение.</small></p></details>{{/if}}
+                <button type="button" class="gwd-btn small" data-action="run" data-op="ground-info" data-id="{{id}}">Сохранить</button></form>
+              <div class="gwd-ship-roster-actions">{{#unless inRoster}}<button type="button" class="gwd-btn small primary" data-action="run" data-op="ground-roster" data-id="{{id}}"><i class="fa-solid fa-list-check"></i> В ростер</button>{{/unless}}
+                <button type="button" class="gwd-btn small" data-action="run" data-op="ground-copy" data-id="{{id}}">Копия</button>
+                <button type="button" class="gwd-btn small danger" data-action="run" data-op="ground-delete" data-id="{{id}}">Удалить</button></div>{{/if}}
+              <div class="gwd-design-lists">
+                <div><h4>Улучшения</h4>{{#each improvements}}<span class="gwd-tag">{{this}}</span>{{else}}<p class="gwd-muted">Нет. Доктрины и выучка — в каталоге ниже.</p>{{/each}}</div>
+                <div><h4>Особенности</h4>{{#each features}}<span class="gwd-tag">{{this}}</span>{{else}}<p class="gwd-muted">Нет.</p>{{/each}}</div>
+                <div><h4>Снаряжение</h4>{{#each gear}}<span class="gwd-tag">{{this}}</span>{{else}}<p class="gwd-muted">Нет.</p>{{/each}}</div></div>
+              <p class="gwd-muted">Новые отряды получают эти списки из проекта; у каждого отряда их можно поправить шестерёнкой в армии.</p>
+            </div>
+          </div>
+          {{#unless inRoster}}{{#if @root.canEdit}}<div class="gwd-card"><h3>Сменить шаблон</h3>{{#each @root.ground.groups}}<h4 class="gwd-ground-group">{{label}}</h4><div class="gwd-ground-grid">{{#each items}}
+            <button type="button" class="gwd-ground-tpl {{#if current}}on{{/if}}" data-action="run" data-op="ground-template" data-id="{{../../id}}" data-template="{{id}}"><img src="{{img}}" alt=""><strong>{{name}}</strong><small>{{kind}} · {{price}} снаб.</small></button>{{/each}}</div>{{/each}}</div>{{/if}}{{/unless}}
+          {{/with}}
+
+          {{#unless ground.editor}}{{#unless ground.picking}}
+          <div class="gwd-card"><h3>Ростер армии · резерв {{ground.totalReserve}} · на картах {{ground.totalField}}</h3>
+            {{#each ground.roster}}
+            <div class="gwd-ship-card">
+              <div class="gwd-ship-avatar">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-person-rifle"></i>{{/if}}{{#if @root.isGM}}<button type="button" class="gwd-btn small" data-action="run" data-op="ground-img" data-id="{{id}}">Изображение</button>{{/if}}</div>
+              <div class="gwd-ship-body">
+                <div class="gwd-ship-title"><div><strong>{{name}}</strong><span class="gwd-ship-class">{{templateName}} · {{kind}}</span></div><span class="gwd-ship-count" title="резерв + на картах">× {{total}}</span></div>
+                <div class="gwd-ship-chips">{{#each chips}}<span><small>{{label}}</small>{{value}}</span>{{/each}}</div>
+                <p class="gwd-muted">В резерве: <b>{{reserve}}</b> · в армиях на картах: <b>{{field}}</b>. Высадка из резерва — на стратегической карте, в армии на своей базе или посадочной площадке.</p>
+                {{#unless free}}{{#if priceHint}}<p class="gwd-muted"><small>Цена: {{priceHint}}</small></p>{{/if}}{{/unless}}
+                <div class="gwd-ship-roster-actions">
+                  <span class="gwd-ship-price {{#if free}}free{{/if}}" title="{{priceHint}}">{{#if free}}Бесплатно{{else}}{{price}} {{currency}} за отряд{{/if}}</span>
+                  {{#if @root.canEdit}}<form class="gwd-inline-form"><input name="groundCount" type="number" min="1" max="200" value="1"><button type="button" class="gwd-btn small" data-action="run" data-op="ground-add" data-entry="{{entryId}}">{{addLabel}}</button><button type="button" class="gwd-btn small" data-action="run" data-op="ground-remove" data-entry="{{entryId}}" {{#unless reserve}}disabled{{/unless}}>Списать из резерва</button></form>{{/if}}
+                  <button type="button" class="gwd-btn small" data-action="run" data-op="ground-open" data-id="{{id}}">Проект</button>
+                  {{#if @root.isGM}}<label class="gwd-check"><input type="checkbox" {{#if free}}checked{{/if}} data-action="run" data-op="ground-free" data-entry="{{entryId}}"> бесплатно</label>{{/if}}
+                </div>
+                {{#if log.length}}<details class="gwd-ship-log"><summary>История изменений</summary>{{#each log}}<div>{{when}} · <b>{{deltaText}}</b> · {{reason}}{{#if cost}} · −{{cost}} снаб.{{/if}} · {{by}}</div>{{/each}}</details>{{/if}}
+              </div>
+            </div>
+            {{else}}<p class="gwd-muted">Ростер пуст. Нажмите «Создать отряд», выберите шаблон и добавьте проект в ростер.</p>{{/each}}
+          </div>
+          {{#if isGM}}<details class="gwd-card gwd-ship-gm"><summary><i class="fa-solid fa-crown"></i> Казармы: доступность шаблонов и цены (ведущий)</summary>
+            <p class="gwd-muted">Пустая цена — стартовая по типу отряда. Цена берётся при наборе в платном ростере и при покупке на стратегической карте. Тиры Хаоса открываются скверной.</p>
+            <form class="gwd-ground-prices">{{#each ground.availability}}<div class="gwd-ground-price"><label class="gwd-check"><input type="checkbox" {{#if on}}checked{{/if}} data-action="run" data-op="ground-avail" data-template="{{id}}"> {{name}}</label><small>{{kind}}{{#if locked}} · тир закрыт скверной{{/if}}</small><input name="price-{{id}}" type="number" min="0" step="0.5" value="{{price}}" placeholder="{{defaultPrice}}"></div>{{/each}}
+              <button type="button" class="gwd-btn small" data-action="run" data-op="ground-prices">Сохранить цены</button></form>
+          </details>{{/if}}
+          {{/unless}}{{/unless}}
+          <form class="gwd-card"><h3>Заметки о вооружённых силах</h3><textarea name="forcesNotes" rows="5" {{#unless canEdit}}readonly{{/unless}}>{{data.forcesNotes}}</textarea>{{#if canEdit}}<button type="button" class="gwd-btn" data-action="run" data-op="forces-save">Сохранить заметки</button>{{/if}}</form>
+          {{/if}}
+        {{/if}}
+
+        {{#if isWorlds}}
+          <div class="gwd-page-heading"><div><div class="gwd-overline">ВЛАДЕНИЯ</div><h2>Миры и владения</h2><p>Голограммы миров династии. Картинка собирается из параметров: класс, тип планеты, опасность, население, кольца, спутники и власть. На игру не влияет.</p></div>
+            {{#if canEdit}}<div class="gwd-ship-head-actions"><button type="button" class="gwd-btn primary" data-action="run" data-op="world-new"><i class="fa-solid fa-plus"></i> Новый мир</button></div>{{/if}}</div>
+          <div class="gwd-worlds">
+          {{#each worldCards}}
+            <div class="gwd-world">
+              <div class="gwd-world-holo">{{{svg}}}</div>
+              <div class="gwd-world-body">
+                <div class="gwd-world-title"><strong>{{name}}</strong>
+                  <span class="gwd-world-tools">
+                    {{#if @root.isGM}}<button type="button" class="gwd-icon-btn {{#if locked}}on{{/if}}" title="{{#if locked}}Снять замок{{else}}Запретить игрокам менять{{/if}}" data-action="run" data-op="world-lock" data-id="{{id}}"><i class="fa-solid {{#if locked}}fa-lock{{else}}fa-lock-open{{/if}}"></i></button>{{else}}{{#if locked}}<i class="fa-solid fa-lock" title="Закрыто ведущим"></i>{{/if}}{{/if}}
+                    {{#if editable}}<button type="button" class="gwd-icon-btn" title="Изменить" data-action="run" data-op="world-edit" data-id="{{id}}"><i class="fa-solid fa-pen"></i></button>
+                    <button type="button" class="gwd-icon-btn" title="Удалить" data-action="run" data-op="world-del" data-id="{{id}}"><i class="fa-solid fa-trash"></i></button>{{/if}}
+                  </span></div>
+                <div class="gwd-world-danger" title="Опасность">{{#each dangerPips}}<i class="fa-solid fa-skull {{#if on}}on{{/if}}"></i>{{/each}}</div>
+                <div class="gwd-world-chips">{{#each chips}}<span title="{{label}}"><i class="fa-solid {{icon}}"></i> {{value}}</span>{{/each}}</div>
+                {{#if description}}<p class="gwd-prewrap gwd-world-desc">{{description}}</p>{{/if}}
+              </div>
+            </div>
+          {{else}}<div class="gwd-card"><p class="gwd-muted">Миров пока нет.{{#if canEdit}} Нажмите «Новый мир».{{/if}}</p></div>{{/each}}
+          </div>
+        {{/if}}
+
+        {{#if isRoute}}
+          <div class="gwd-page-heading"><div><div class="gwd-overline">ПУТЬ ДИНАСТИИ</div><h2>Путешествие и снабжение</h2><p>Визуальная история прыжков от стартовой системы до неизвестной цели. Нажми на систему, чтобы посмотреть и изменить её состояние.</p></div><div class="gwd-page-stat">{{routeCount}}<small>прыжков</small></div></div>
+          <div class="gwd-path"><ol class="gwd-path-track">
+              {{#each routeNodes}}<li class="gwd-path-node {{status}} {{#if selected}}on{{/if}}" data-action="run" data-op="pick-route" data-id="{{id}}" title="{{name}}{{#if statusLabel}} — {{statusLabel}}{{/if}}">
+                <span class="gwd-path-dot"><i class="fa-solid {{icon}}"></i></span><span class="gwd-path-num">{{label}}</span><span class="gwd-path-name">{{name}}</span></li>{{/each}}
+              <li class="gwd-path-node goal {{#if goalArrived}}arrived{{/if}}" title="Цель кампании"><span class="gwd-path-dot"><i class="fa-solid fa-star"></i></span><span class="gwd-path-num">Цель</span><span class="gwd-path-name">{{#if goalArrived}}Достигнута{{else}}???{{/if}}</span></li>
+            </ol></div>
+          <div class="gwd-status-key"><span><i class="dot current"></i> Текущая</span><span><i class="dot supply"></i> Снабжение</span><span><i class="dot raided"></i> Налёт</span><span><i class="dot captured"></i> Захвачена</span><span><i class="dot start"></i> Старт</span></div>
+          {{#if routeEditing}}<form class="gwd-card"><h3>Система «{{routeEditing.name}}»</h3><input type="hidden" name="nodeId" value="{{routeEditing.id}}">
+            <div class="gwd-form-grid"><label>Название <input name="routeName" value="{{routeEditing.name}}" maxlength="140" {{#unless canEdit}}readonly{{/unless}}></label>
+              {{#unless routeEditingStart}}<label>Состояние <select name="routeStatus" {{#unless canEdit}}disabled{{/unless}}>{{#each statuses}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/unless}}
+              <label class="wide">Примечания <textarea name="routeNotes" rows="3" {{#unless canEdit}}readonly{{/unless}}>{{routeEditing.notes}}</textarea></label></div>
+            {{#if canEdit}}<div class="gwd-inline-form"><button class="gwd-btn primary" type="button" data-action="run" data-op="route-save">Сохранить</button>
+              {{#unless routeEditingStart}}<button class="gwd-btn" type="button" data-action="run" data-op="route-move" data-id="{{routeEditing.id}}" data-dir="-1" title="Сдвинуть раньше"><i class="fa-solid fa-arrow-left"></i></button>
+              <button class="gwd-btn" type="button" data-action="run" data-op="route-move" data-id="{{routeEditing.id}}" data-dir="1" title="Сдвинуть позже"><i class="fa-solid fa-arrow-right"></i></button>
+              <button class="gwd-btn danger" type="button" data-action="run" data-op="route-del" data-id="{{routeEditing.id}}"><i class="fa-solid fa-trash"></i> Удалить систему</button>{{/unless}}</div>{{/if}}</form>{{/if}}
+          {{#if canEdit}}
+            {{#unless goalArrived}}<form class="gwd-card"><h3>Следующий прыжок</h3><div class="gwd-form-grid"><label>Название новой системы <input name="systemName" placeholder="Введите систему после прибытия" required maxlength="140"></label><label>Комментарий <input name="systemNotes" placeholder="Событие, открытие, сюжет..."></label></div><p class="gwd-tip">При добавлении новая система становится синей. Предыдущая текущая система переходит в зелёный статус снабжения. Захваченные и разграбленные системы сохраняют свои статусы.</p><button type="button" class="gwd-btn primary" data-action="run" data-op="route-add">Добавить посещённую систему</button></form>{{/unless}}
+            <div class="gwd-card gwd-inline-form"><span>Цель кампании: <strong>{{#if goalArrived}}Цель достигнута{{else}}Путь продолжается{{/if}}</strong></span><button type="button" class="gwd-btn" data-action="run" data-op="arrive">{{#if goalArrived}}Снять отметку прибытия{{else}}Отметить прибытие к цели{{/if}}</button></div>
+          {{/if}}
+        {{/if}}
+
+        {{#if isResources}}
+          <div class="gwd-page-heading"><div><div class="gwd-overline">ЭКОНОМИКА</div><h2>Ресурсы фракции</h2><p>Запасы учитываются отдельно для каждой фракции.</p></div></div>
+          <form class="gwd-card"><div class="gwd-resource-grid">
+            {{#if isTrader}}
+              <button type="button" data-action="run" data-op="acquire">Проверка приобретения</button><label><span>Базовый фактор прибыли</span><input type="number" name="profitFactor" min="0" max="1000000000" step="0.01" value="{{resourceValues.profitFactor}}" {{#unless canEdit}}readonly{{/unless}}></label><small>Происхождения участников: {{originProfit}}. Итог для приобретений: {{profitTotal}}.</small>{{#if originShips.points}}<small>Дополнительные начальные очки корабля от происхождений: +{{originShips.points}}.</small>{{/if}}{{#if originShips.noConversion}}<small>Фамильный патент: неиспользованные очки корабля не обмениваются на доход и сгорают.</small>{{/if}}
+              <label><span>Очки снабжения</span><input type="number" name="supplyPoints" min="0" max="1000000000" step="0.01" value="{{resourceValues.supplyPoints}}" {{#unless canEdit}}readonly{{/unless}}></label>
+            {{/if}}
+            {{#if isOrks}}
+              <label><span><i class="fa-solid fa-tooth"></i> Зубы</span><input type="number" name="teeth" min="0" max="1000000000" step="1" value="{{resourceValues.teeth}}" {{#unless canEdit}}readonly{{/unless}}></label>
+              <label><span><i class="fa-solid fa-gear"></i> Металл</span><input type="number" name="orkMetal" min="0" max="1000000000" step="1" value="{{resourceValues.orkMetal}}" {{#unless canEdit}}readonly{{/unless}}></label>
+            {{/if}}
+            {{#if isChaos}}
+              <label><span><i class="fa-solid fa-droplet"></i> Жертвы</span><input type="number" name="sacrifices" min="0" max="1000000000" step="1" value="{{resourceValues.sacrifices}}" {{#unless canEdit}}readonly{{/unless}}></label>
+              <label><span><i class="fa-solid fa-gear"></i> Металл</span><input type="number" name="chaosMetal" min="0" max="1000000000" step="1" value="{{resourceValues.chaosMetal}}" {{#unless canEdit}}readonly{{/unless}}></label>
+            {{/if}}
+          </div>{{#if isChaos}}{{#if isGM}}<p class="gwd-tip">Старт Хаоса (своё правило по симуляции): скверна 1000 — 2000 жертв; скверна 2000 — 1500; скверна 3000 — 1000. Каждые +1000 стартовой скверны — минус 500 жертв.</p>{{/if}}{{/if}}{{#if canEdit}}<button type="button" class="gwd-btn primary" data-action="run" data-op="resources">Сохранить ресурсы</button>{{/if}}</form>
+          {{#if orkExchange}}<form class="gwd-card"><h3><i class="fa-solid fa-hand-fist"></i> Хорошая драка</h3>
+            <p class="gwd-tip">Вся армия бьёт друг другу морды: хиты −50% от максимума, за каждый отряд (кроме низшей касты) 1d4 × 5 зубов. Только полностью здоровая армия вне боя, раз в 10 ходов.</p>
+            {{#if orkBrawl.length}}{{#if canEdit}}<div class="gwd-inline-form"><label>Армия <select name="brawlArmy">{{#each orkBrawl}}<option value="{{value}}" {{#unless ready}}disabled{{/unless}}>{{label}}</option>{{/each}}</select></label>
+              <button type="button" class="gwd-btn" data-action="run" data-op="ork-brawl"><i class="fa-solid fa-hand-fist"></i> Драка!</button></div>{{/if}}
+            {{else}}<p class="gwd-muted">Нет армий на стратегических картах.</p>{{/if}}
+          </form>{{/if}}
+          {{#if orkExchange}}<form class="gwd-card"><h3><i class="fa-solid fa-scale-balanced"></i> Обменник</h3>
+            <p class="gwd-tip">Курс сейчас: 1 металл → {{orkExchange.metalToTeeth}} зуб.; {{orkExchange.teethToMetal}} зуб. → 1 металл. Настроение барыги ×{{orkExchange.mood}} (0.5–1.5): каждая единица металла в сделке −0.01, каждый ход без обменов +0.05. Базовый курс задаёт ведущий.</p>
+            {{#if canEdit}}<div class="gwd-inline-form"><label>Сколько отдать <input type="number" name="exchangeAmount" min="1" step="1" value="10"></label>
+              <button type="button" class="gwd-btn" data-action="run" data-op="ork-exchange" data-give="metal"><i class="fa-solid fa-gear"></i> Металл → зубы</button>
+              <button type="button" class="gwd-btn" data-action="run" data-op="ork-exchange" data-give="teeth"><i class="fa-solid fa-tooth"></i> Зубы → металл</button></div>{{/if}}
+            {{#if isGM}}<div class="gwd-inline-form"><label>База, продажа: зубов за 1 металл <input type="number" name="metalToTeeth" min="0.01" step="0.01" value="{{orkExchange.base.metalToTeeth}}"></label>
+              <label>База, покупка: зубов за 1 металл <input type="number" name="teethToMetal" min="0.01" step="0.01" value="{{orkExchange.base.teethToMetal}}"></label>
+              <button type="button" class="gwd-btn primary" data-action="run" data-op="ork-rates">Сохранить курс</button></div>{{/if}}
+          </form>{{/if}}
+        {{/if}}
+
+        {{#if isSpecials}}
+          <div class="gwd-page-heading"><div><div class="gwd-overline">ОСОБЕННОСТИ</div><h2>Особенности фракции</h2><p>Сюда можно записывать индивидуальные способности и ограничения. Они не передаются другим фракциям.</p></div></div>
+          {{#if isTrader}}
+            {{#if dynastyTraits}}<div class="gwd-card"><h3>Особенности династии: {{dynastyTraits.name}}</h3><ul>{{#each dynastyTraits.lines}}<li>{{this}}</li>{{/each}}</ul><p class="gwd-tip">Своё правило; применяется автоматически к новым отрядам, закупке и поставке.</p></div>{{/if}}
+            <form class="gwd-card"><textarea name="specialRules" rows="17" placeholder="Особенности, преимущества, история происхождения..." {{#unless canEdit}}readonly{{/unless}}>{{data.specialRules}}</textarea>{{#if canEdit}}<button class="gwd-btn primary" type="button" data-action="run" data-op="specials-save">Сохранить особенности</button>{{/if}}</form>
+          {{/if}}
+          {{#unless isTrader}}
+            <form class="gwd-card"><textarea name="specialRules" rows="7" placeholder="Общие особенности фракции..." {{#unless canEdit}}readonly{{/unless}}>{{data.specialRules}}</textarea>{{#if canEdit}}<button class="gwd-btn" type="button" data-action="run" data-op="specials-save">Сохранить описание фракции</button>{{/if}}</form>
+          {{/unless}}
+          {{#if isOrks}}
+            <div class="gwd-waaagh-shell">
+              <div class="gwd-waaagh-head"><div><div class="gwd-overline">ВАААГХ!</div><h2>Шкала силы орочьей орды</h2><p>Орочья фракционная механика на 10 уровней. Пока реализована как удобный трекер для кампании.</p></div><div class="gwd-page-stat"><small>Уровень</small>{{orkWaaaghLevel}}</div></div>
+              <div class="gwd-waaagh-meter">{{#each orkWaaaghTiers}}<div class="gwd-waaagh-cell {{#if active}}active{{/if}} {{#if current}}current{{/if}}" title="{{title}}">{{level}}</div>{{/each}}</div>
+              {{#if isGM}}<form class="gwd-inline-form"><label>Текущий уровень ВАААГХ!<input type="number" name="waaaghLevel" min="1" max="10" value="{{orkWaaaghLevel}}"></label><button class="gwd-btn primary" type="button" data-action="run" data-op="ork-waaagh">Сохранить уровень</button></form>{{/if}}
+              <div class="gwd-waaagh-cards">
+                <section class="gwd-card"><h3><i class="fa-solid fa-gears"></i> Улучшения отрядов и техники</h3><p>Доступные ячейки: <b>{{orkUpgradeSlots}} из 3</b>. I уровень ВАААГХ! — 1 ячейка, IV — 2, VII — 3. Подбор улучшений — в Battle.</p></section>
+                <section class="gwd-card"><h3><i class="fa-solid fa-bolt"></i> Сила орочьих псайкеров</h3><p>Чудилы (Weirdboyz) становятся сильнее по мере роста ВАААГХ!.</p></section>
+                <section class="gwd-card"><h3><i class="fa-solid fa-crown"></i> Орочье мастерство</h3><p>ВАААГХ! даёт бонусы за уникальные тактические действия и нестандартные решения.</p></section>
+              </div>
+              <div class="gwd-tier-grid">{{#each orkWaaaghTiers}}<article class="gwd-tier-card {{#if active}}active{{/if}}"><div class="gwd-tier-num">{{level}}</div><div><strong>{{title}}</strong><p>{{effect}}</p></div></article>{{/each}}</div>
+            </div>
+          {{/if}}
+          {{#if isChaos}}
+            <div class="gwd-chaos-shell">
+              <div class="gwd-chaos-layout">
+                <section class="gwd-chaos-gauge-wrap gwd-card"><div class="gwd-overline">СКВЕРНА</div><h3>Уровень скверны</h3><div class="gwd-chaos-gauge"><div class="gwd-chaos-fill" style="height: {{chaosFillPercent}}%;"></div><div class="gwd-chaos-scale">{{#each chaosTaintTiers}}<span>{{threshold}}</span>{{/each}}<span>0</span></div></div><div class="gwd-chaos-current">Текущее значение: <strong>{{chaosTaintLevel}}</strong> / 10000</div>{{#if isGM}}<form class="gwd-inline-form"><label>Скверна<input type="number" name="taintLevel" min="0" max="10000" step="1" value="{{chaosTaintLevel}}"></label><button class="gwd-btn primary" type="button" data-action="run" data-op="chaos-taint">Сохранить скверну</button></form>{{/if}}</section>
+                <section class="gwd-card"><div class="gwd-overline">10 ТИРОВ</div><h3>Этапы возвышения Хаоса</h3><p>Каждые полные 1000 скверны открывают следующий тир для найма в Battle. Ниже 1000 не открыт ни один тир.</p><div class="gwd-tier-list">{{#each chaosTaintTiers}}<article class="gwd-tier-card {{#if active}}active{{/if}} {{#if current}}current{{/if}}"><div class="gwd-tier-num">{{tier}}</div><div><strong>{{threshold}} · {{title}}</strong><p>{{effect}}</p></div></article>{{/each}}</div></section>
+              </div>
+              <section class="gwd-card gwd-god-favors">
+                <div class="gwd-overline">БЛАГОСКЛОННОСТЬ БОГОВ</div>
+                <h3>Дары Хаоса</h3>
+                <p>У каждого из четырёх богов отдельный уровень благосклонности от 0 до 3. Достижения пока задаёт ведущий. Один отряд может иметь только одно благословение.</p>
+                <form class="gwd-favor-grid">
+                  {{#each chaosGodFavors}}
+                    <label class="gwd-favor-card"><strong>{{name}}</strong><span>{{effect}}</span>
+                      {{#if @root.isGM}}<input name="favor-{{id}}" type="number" min="0" max="3" step="1" value="{{level}}">{{else}}<b>{{level}} / 3</b>{{/if}}
+                    </label>
+                  {{/each}}
+                  {{#if isGM}}<button class="gwd-btn primary" type="button" data-action="run" data-op="chaos-favor">Сохранить благосклонность</button>{{/if}}
+                </form>
+                <p class="gwd-muted">Определены 12 даров из запрошенных 16 (по три уровня каждого бога). Ещё 4 ждут правил от ведущего.</p>
+              </section>
+            </div>
+          {{/if}}
+        {{/if}}
+
+        {{#if isChronicles}}
+          <div class="gwd-page-heading"><div><div class="gwd-overline">ХРОНИКИ · {{chron.calendar.label}}</div><h2>Летопись</h2><p>{{chron.calendar.hint}}</p></div>
+            <div class="gwd-chron-now"><small>Сейчас</small><strong>{{chron.nowText.main}}</strong><span>{{chron.nowText.sub}}</span>
+              {{#if canEdit}}<div><button type="button" class="gwd-btn small" data-action="run" data-op="calendar-step" data-n="1">+1</button><button type="button" class="gwd-btn small" data-action="run" data-op="calendar-step" data-n="10">+10</button><button type="button" class="gwd-btn small" data-action="run" data-op="calendar-step" data-n="100">+100</button><button type="button" class="gwd-btn small" data-action="run" data-op="calendar-now"><i class="fa-solid fa-pen"></i> Дата</button></div>{{/if}}</div></div>
+          {{#if canEdit}}<form class="gwd-card"><h3>Новая запись</h3><div class="gwd-form-grid gwd-chron-form"><label>Заголовок <input name="chronicleTitle" maxlength="120" placeholder="Например, Битва у Дамара"></label>
+              <label>Вид <select name="chronicleKind"><option value="event">Событие</option><option value="plan">Замысел (будущее)</option><option value="legend">Легенда</option></select></label>
+              <label>Год <input name="y" type="number" min="1" max="99999" value="{{chron.now.y}}"></label><label>Доля года (1–999) <input name="d" type="number" min="1" max="999" value="{{chron.now.d}}"></label>
+              <label>Проверочная цифра <input name="c" type="number" min="0" max="9" value="{{chron.now.c}}"></label></div>
+            <textarea name="chronicleText" rows="4" placeholder="Что произошло или что задумано?"></textarea><button class="gwd-btn primary" type="button" data-action="run" data-op="chronicle-add">Добавить в хроники</button></form>{{/if}}
+          {{#if chron.future.length}}<div class="gwd-card"><h3><i class="fa-solid fa-hourglass-half"></i> Грядущее</h3>{{#each chron.future}}<article class="gwd-chronicle {{kind}} {{#if future}}future{{/if}} {{#if today}}today{{/if}}">
+                <div class="gwd-chron-date">{{#if hasDate}}<strong>{{dateText.main}}</strong><small>{{dateText.sub}}</small>{{else}}<small>без даты · {{at}}</small>{{/if}}</div>
+                <div class="gwd-chron-body"><div class="gwd-chronicle-meta"><span><span class="gwd-tag">{{kindLabel}}</span> {{#if title}}<b>{{title}}</b>{{/if}} <small>{{author}}</small></span>
+                  {{#if @root.canEdit}}<span><button type="button" class="gwd-icon-btn" title="Изменить" data-action="run" data-op="chronicle-edit" data-id="{{id}}"><i class="fa-solid fa-pen"></i></button><button type="button" class="gwd-icon-btn" title="Удалить" data-action="run" data-op="chronicle-del" data-id="{{id}}"><i class="fa-solid fa-trash"></i></button></span>{{/if}}</div>
+                  <p class="gwd-prewrap">{{text}}</p></div></article>{{/each}}</div>{{/if}}
+          <div class="gwd-card"><h3><i class="fa-solid fa-book-open"></i> Летопись</h3>{{#each chron.past}}<article class="gwd-chronicle {{kind}} {{#if future}}future{{/if}} {{#if today}}today{{/if}}">
+                <div class="gwd-chron-date">{{#if hasDate}}<strong>{{dateText.main}}</strong><small>{{dateText.sub}}</small>{{else}}<small>без даты · {{at}}</small>{{/if}}</div>
+                <div class="gwd-chron-body"><div class="gwd-chronicle-meta"><span><span class="gwd-tag">{{kindLabel}}</span> {{#if title}}<b>{{title}}</b>{{/if}} <small>{{author}}</small></span>
+                  {{#if @root.canEdit}}<span><button type="button" class="gwd-icon-btn" title="Изменить" data-action="run" data-op="chronicle-edit" data-id="{{id}}"><i class="fa-solid fa-pen"></i></button><button type="button" class="gwd-icon-btn" title="Удалить" data-action="run" data-op="chronicle-del" data-id="{{id}}"><i class="fa-solid fa-trash"></i></button></span>{{/if}}</div>
+                  <p class="gwd-prewrap">{{text}}</p></div></article>{{else}}<p class="gwd-muted">Хроники ещё не заполнены.</p>{{/each}}</div>
+        {{/if}}
+
+        {{#if isDiplomacy}}
+          <div class="gwd-page-heading"><div><div class="gwd-overline">ДИПЛОМАТИЯ</div><h2>Дипломатические отношения</h2><p>Репутация и договорённости с Империумом, ксеносами и другими силами.</p></div></div>
+          <div class="gwd-card">{{#each data.diplomacy}}<div class="gwd-list-item"><div><strong>{{faction}}</strong> <span class="gwd-tag">{{relationship}}</span><p class="gwd-prewrap">{{notes}}</p></div>{{#if @root.canManageDiplomacy}}<button class="gwd-icon-btn" type="button" data-action="run" data-op="diplomacy-del" data-id="{{id}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</div>{{else}}<p class="gwd-muted">Контактов пока нет.</p>{{/each}}</div>
+          {{#if canManageDiplomacy}}<form class="gwd-card gwd-form-grid"><label>Фракция <input name="factionName" maxlength="150" required placeholder="Например, Адептус Механикус"></label><label>Отношение <input name="relationship" placeholder="Нейтральные / союз / вражда"></label><label class="wide">Заметки <textarea name="relationNotes" rows="3"></textarea></label><button class="gwd-btn primary wide" type="button" data-action="run" data-op="diplomacy-add">Добавить контакт</button></form>{{else}}<div class="gwd-card"><p class="gwd-muted">Редактировать дипломатию может только ведущий. Участники фракции видят дипломатические записи только для чтения.</p></div>{{/if}}
+        {{/if}}
+
+        {{#if isRelations}}
+          <div class="gwd-page-heading"><div><div class="gwd-overline">ОТНОШЕНИЯ</div><h2>Связи с силами Простора</h2><p>Сюжетные отношения династии от −3 (Ненависть) до +3 (Союз). Эффекты уровня действуют сами; галочка «связь» — нарративное преимущество: фракция может предлагать варианты в событиях. Меняет ведущий.</p></div></div>
+          {{#if relations.chaosGains}}<div class="gwd-card"><strong>Выгода Хаоса от отношений династий</strong><p>{{relations.chaosGains.discountText}}</p><ul class="gwd-rel-reminders">{{#each relations.chaosGains.rows}}<li><b>{{name}}</b>: {{levels}}</li>{{else}}<li>Династий нет.</li>{{/each}}</ul><p class="gwd-muted">Подкрепления Астартес (−1, −2) и Осквернители (−2 Тёмного Механикума) приходят в резерв один раз, когда ведущий опускает отношения династии.</p></div>{{/if}}
+          {{#if relations.supplyText}}<div class="gwd-card"><strong>Снабжение:</strong> {{relations.supplyText}}</div>{{/if}}
+          {{#with relations.church}}<div class="gwd-church-grid">
+            <form class="gwd-card gwd-church">
+              <h3><i class="fa-solid fa-church"></i> Экклезиархия — вера</h3>
+              {{#if excommunicated}}<p class="gwd-warn">Отлучение: вера не копится, храмы не дают веры.</p>{{/if}}
+              <div class="gwd-faith"><div class="gwd-faith-bar"><span style="width:{{faithPct}}%"></span></div>
+                <strong>{{faith}}</strong> / {{limit}} <small class="gwd-muted">· храмов {{temples}} (+1 веры за храм в цикл)</small></div>
+              {{#if moralePct}}<p class="gwd-muted">Мораль армий {{moralePct}}% (холодность Церкви, пока веры меньше 10).</p>{{/if}}
+              {{#if rerolls}}<p>Акт веры: переброс в запасе — {{rerolls}}.</p>{{/if}}
+              {{#if @root.isGM}}<div class="gwd-row-actions"><button type="button" class="gwd-btn" data-action="run" data-op="church-faith" data-delta="-1">−1</button><button type="button" class="gwd-btn" data-action="run" data-op="church-faith" data-delta="1">+1</button>
+                <input name="church-faith" type="number" min="0" max="30" value="{{faith}}" style="width:5em"><button type="button" class="gwd-btn" data-action="run" data-op="church-faith-set">Задать</button></div>{{/if}}
+              <div class="gwd-miracles">{{#each miracles}}<div class="gwd-miracle {{#unless open}}gwd-rel-closed{{/unless}}"><div><b>{{name}}</b> <span class="gwd-tag">{{tierLabel}} · {{cost}}</span><p class="gwd-muted">{{text}}</p></div>
+                {{#if ../canSpend}}<button type="button" class="gwd-btn" data-action="run" data-op="church-miracle" data-id="{{id}}" {{#if block}}disabled title="{{block}}"{{/if}}>Чудо</button>{{/if}}</div>{{/each}}</div>
+              {{#if victories}}<p><b>Побед над Хаосом для посвящения: {{victories}}</b></p>{{#if canSpend}}<div class="gwd-row-actions"><button type="button" class="gwd-btn" data-action="run" data-op="church-dedicate" data-to="ecclesiarchy">Экклезиархии (+2 веры)</button><button type="button" class="gwd-btn" data-action="run" data-op="church-dedicate" data-to="inquisition">Инквизиции (подозрение −1)</button></div>{{/if}}{{/if}}
+            </form>
+            <form class="gwd-card gwd-church">
+              <h3><i class="fa-solid fa-eye"></i> Инквизиция — подозрение</h3>
+              {{#if inq.enabled}}
+                <div class="gwd-susp"><div class="gwd-susp-scale"><span class="gwd-susp-mark" style="left:{{suspPct}}%"></span></div>
+                  <strong>П {{inq.suspicion}}</strong> · сила эффектов С {{inq.strength}}{{#if inq.marked}} · <span class="gwd-tag">связь с Инквизицией</span>{{/if}}</div>
+                <ul class="gwd-rel-reminders">{{#if inq.morale}}<li>Мораль армий {{inq.morale}}%.</li>{{/if}}{{#if inq.terror}}<li>+{{inq.terror}} к «Устрашению» героев.</li>{{/if}}{{#if inq.initiative}}<li>Инициатива армий {{inq.initiative}}.</li>{{/if}}{{#if inq.exposed}}<li>Другие фракции видят размер армий.</li>{{/if}}{{#if inq.confiscation}}<li>Конфискация: снабжение цикла {{inq.confiscation}}%.</li>{{/if}}
+                  {{#if inq.protectedName}}<li>Под защитой: {{inq.protectedName}}{{#if inq.floor}} (не ниже +{{inq.floor}}){{/if}}.</li>{{/if}}</ul>
+                {{#if canSpend}}<div class="gwd-row-actions"><button type="button" class="gwd-btn" data-action="run" data-op="church-donate" {{#if donated}}disabled title="Уже было в этом цикле"{{/if}}>Пожертвование Экклезиархии (50 снабжения, П −1)</button></div>{{/if}}
+                {{#if @root.isGM}}<div class="gwd-row-actions"><button type="button" class="gwd-btn" data-action="run" data-op="inq-susp" data-delta="-1">−1</button><button type="button" class="gwd-btn" data-action="run" data-op="inq-susp" data-delta="1">+1</button>
+                  <input name="inq-suspicion" type="number" min="-10" max="10" value="{{inq.suspicion}}" style="width:5em"><button type="button" class="gwd-btn" data-action="run" data-op="inq-susp-set">Задать</button></div>
+                  <div class="gwd-row-actions"><button type="button" class="gwd-btn" data-action="run" data-op="inq-susp" data-delta="1" data-why="поручение провалено или отказ">П6 провал поручения +1</button><button type="button" class="gwd-btn" data-action="run" data-op="inq-susp" data-delta="1" data-why="карательная экспедиция или крестовый поход">П11 поход +1</button>
+                    <button type="button" class="gwd-btn" data-action="run" data-op="inq-susp" data-delta="-1" data-why="изгнан герой-ксенос или герой Хаоса">Н3 изгнание −1</button><button type="button" class="gwd-btn" data-action="run" data-op="inq-susp" data-delta="-1" data-why="артефакт или ксенотех передан Инквизиции">Н8 артефакт −1</button></div>
+                  {{#unless inq.protected}}<div class="gwd-row-actions"><select name="inq-protected"><option value="">— фракция под защитой (+3) —</option>{{#each inq.imperial}}<option value="{{key}}">{{name}}</option>{{/each}}</select><button type="button" class="gwd-btn" data-action="run" data-op="inq-protect">Выбрать (один раз)</button></div>{{/unless}}{{/if}}
+              {{else}}<p class="gwd-muted">Подозрение у этой фракции выключено.</p>{{/if}}
+              {{#if @root.isGM}}<button type="button" class="gwd-btn" data-action="run" data-op="inq-toggle">{{#if inq.enabled}}Выключить подозрение{{else}}Включить подозрение{{/if}}</button>{{/if}}
+            </form></div>{{/with}}
+          <div class="gwd-card"><strong>Напоминания</strong><ul class="gwd-rel-reminders">{{#each relations.reminders}}<li>{{this}}</li>{{/each}}</ul></div>
+          {{#each relations.groups}}<h3 class="gwd-rel-group">{{label}}</h3>
+          <div class="gwd-rel-list">{{#each rows}}<form class="gwd-card gwd-rel gwd-rel-{{tone}}">
+            <div class="gwd-rel-head"><strong>{{name}}</strong>{{#if link}} <span class="gwd-tag gwd-rel-link" title="Связь: фракция может предлагать варианты в событиях"><i class="fa-solid fa-link"></i> связь</span>{{/if}} <span class="gwd-rel-level">{{levelText}} · {{levelLabel}}</span></div>
+            {{#if spec}}<p class="gwd-muted gwd-rel-spec">{{spec}}</p>{{/if}}
+            {{#if hasEffects}}{{#each effects}}<div class="gwd-rel-effect"><b>{{levelText}} · {{title}}</b> — {{text}}{{#if serviceKey}} <button class="gwd-btn" type="button" data-action="run" data-op="relation-service" data-key="{{serviceKey}}" data-level="{{level}}" {{#if used}}disabled{{/if}} title="Объявить в чате; последствия определяет ведущий">{{#if used}}применено{{else}}Применить{{/if}}</button>{{#if used}}{{#if resettable}} <button class="gwd-btn" type="button" data-action="run" data-op="relation-expedition-reset" data-key="{{serviceKey}}">Новая экспедиция</button>{{/if}}{{/if}}{{#if onceText}} <small class="gwd-muted">{{onceText}}</small>{{/if}}{{/if}}</div>{{else}}<p class="gwd-muted">Нейтралитет: без эффектов.</p>{{/each}}{{else}}<p class="gwd-muted">Эффекты этой фракции ещё не заданы.</p>{{/if}}
+            {{#if hasExtras}}<div class="gwd-rel-extras">{{#each heroes}}<span class="gwd-tag {{#unless open}}gwd-rel-closed{{/unless}}">Герой: {{label}} (с +{{level}}) · {{have}}/{{limitText}}{{#if canHire}} <button class="gwd-btn" type="button" data-action="run" data-op="relation-hero" data-type="{{type}}">Нанять</button>{{/if}}</span>{{/each}}{{#each units}}<span class="gwd-tag {{#unless open}}gwd-rel-closed{{/unless}}">Отряд: {{name}} (с +{{level}}){{#if open}} — в казарме{{/if}}</span>{{/each}}</div>{{/if}}
+            {{#if notes}}<p class="gwd-prewrap gwd-rel-notes">{{notes}}</p>{{/if}}
+            {{#if isGM}}<div class="gwd-rel-edit"><select name="level-{{key}}">{{#each levels}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{text}}</option>{{/each}}</select><label><input type="checkbox" name="link-{{key}}" {{#if link}}checked{{/if}}> связь</label><input name="notes-{{key}}" value="{{notes}}" placeholder="Заметки ведущего"><button class="gwd-btn primary" type="button" data-action="run" data-op="relation-save" data-key="{{key}}">Сохранить</button></div>{{/if}}
+          </form>{{/each}}</div>{{/each}}
+        {{/if}}
+
+        {{#if isTree}}
+          <div class="gwd-page-heading"><div><div class="gwd-overline">ДРЕВО РАЗВИТИЯ</div><h2>Технологии и достижения</h2><p>Заготовка для будущего дерева. Пока здесь отмечаются названия, условия и факт открытия.</p></div></div>
+          <div class="gwd-development-grid">{{#each data.development}}<div class="gwd-dev-node {{#if unlocked}}unlocked{{/if}}"><div class="gwd-dev-top"><i class="fa-solid {{#if unlocked}}fa-unlock{{else}}fa-lock{{/if}}"></i><strong>{{title}}</strong></div><p class="gwd-prewrap">{{description}}</p><span class="gwd-tag">{{#if unlocked}}Открыто{{else}}Не открыто{{/if}}</span>{{#if @root.canEdit}}<div class="gwd-dev-actions"><button class="gwd-btn tiny" type="button" data-action="run" data-op="tree-toggle" data-id="{{id}}">Сменить статус</button><button class="gwd-icon-btn" type="button" data-action="run" data-op="tree-del" data-id="{{id}}"><i class="fa-solid fa-trash"></i></button></div>{{/if}}</div>{{else}}<p class="gwd-muted">Пока нет добавленных улучшений.</p>{{/each}}</div>
+          {{#if canEdit}}<form class="gwd-card"><div class="gwd-field"><label>Название улучшения</label><input name="devTitle" maxlength="150" required></div><div class="gwd-field"><label>Условия / описание</label><textarea name="devNotes" rows="3"></textarea></div><button class="gwd-btn primary" type="button" data-action="run" data-op="tree-add">Добавить улучшение</button></form>{{/if}}
+        {{/if}}
+      </main>
+    </div>
+  {{/unless}}
+  <footer class="gwd-footer"><span><i class="fa-solid fa-shield-halved"></i> Данные сохраняются в отдельном журнале фракции</span><span>Коронус {{systemVersion}} · Foundry v14</span></footer>
+</div>

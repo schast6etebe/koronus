@@ -1,0 +1,12 @@
+Простор Коронус 0.11.0 — изменённые относительно 0.8.0 файлы
+
+IMPLEMENTATION-0.11.0.md
+README.md
+USAGE-0.11.0.md
+VALIDATION-0.11.0.txt
+character/scripts/main.mjs
+character/templates/sheet.hbs
+system.json
+weapons/quick-attack.mjs
+weapons/runtime.mjs
+weapons/ui.mjs

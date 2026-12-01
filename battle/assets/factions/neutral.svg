@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 112" role="img" aria-label="Армия">
+<defs><radialGradient id="g"><stop stop-color="#35423f"/><stop offset="1" stop-color="#08130f"/></radialGradient></defs>
+<path d="M4 5 H86 L84 78 L45 109 L6 78Z" fill="url(#g)" stroke="#adbbb2" stroke-width="2"/>
+<path d="M17 19 H73 M15 84 L45 100 L75 84" fill="none" stroke="#adbbb2" opacity=".6"/>
+<path d="M44 36 L30 51 L15 47 L31 67 L43 57 L43 80 L47 80 L47 57 L59 67 L75 47 L60 51Z" fill="#adbbb2" stroke="#e7d6a4" stroke-width="1.5"/><circle cx="45" cy="27" r="7" fill="#e4d8b6"/>
+</svg>

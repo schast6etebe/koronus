@@ -1,0 +1,14 @@
+./IMPLEMENTATION-0.95.0.md
+./system.json
+./README.md
+./CHANGED-FILES-0.95.0.txt
+./tests/weapon-properties.test.mjs
+./weapons/ui.mjs
+./weapons/runtime.mjs
+./weapons/rules.mjs
+./weapons/quick-attack.mjs
+./weapons/registry.mjs
+./character/scripts/combat.mjs
+./character/scripts/main.mjs
+./character/styles/sheet.css
+./character/templates/sheet.hbs

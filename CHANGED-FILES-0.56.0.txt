@@ -1,0 +1,11 @@
+CHANGED-FILES-0.56.0.txt
+IMPLEMENTATION-0.56.0.md
+README.md
+factions/scripts/ground.mjs
+factions/scripts/main.mjs
+factions/scripts/relations.mjs
+factions/templates/sheet.hbs
+factions/tests/relations.test.mjs
+strategy/heroes.mjs
+strategy/runtime.mjs
+system.json

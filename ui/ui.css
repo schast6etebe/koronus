@@ -1,0 +1,50 @@
+/* Полоса инициативы сверху (0.52) */
+#kor-initiative{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:70;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:min(92vw,1100px);pointer-events:none;font-family:Signika,Georgia,serif}
+#kor-initiative>*{pointer-events:auto}
+#kor-initiative .kor-ini-row{display:flex;align-items:center;gap:8px;background:linear-gradient(#20211d,#0e1110);border:2px ridge #8a7150;border-radius:8px;padding:4px 8px;box-shadow:0 3px 12px #000a;max-width:100%}
+#kor-initiative .kor-ini-round{color:#e6cd94;font-size:12px;white-space:nowrap}
+#kor-initiative .kor-ini-list{display:flex;gap:5px;list-style:none;margin:0;padding:0;overflow-x:auto;scrollbar-width:thin}
+#kor-initiative li{position:relative;width:50px;flex:none;cursor:pointer;border:2px solid #4a4334;border-radius:6px;background:#141614;overflow:hidden;transition:transform .15s}
+#kor-initiative li img{display:block;width:100%;height:46px;object-fit:cover;object-position:top;border:0}
+#kor-initiative li .kor-ini-name{display:block;font-size:9px;color:#d8c9a4;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+#kor-initiative li .kor-ini-value{position:absolute;top:1px;right:2px;font-size:10px;font-weight:bold;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+#kor-initiative li .kor-ini-hp{position:absolute;left:0;bottom:0;height:3px;background:#5fae6e}
+#kor-initiative li.own{border-color:#5f8f6a}
+#kor-initiative li.current{border-color:#ffd166;box-shadow:0 0 10px #ffd166;transform:translateY(2px) scale(1.12);z-index:1}
+#kor-initiative li.hurt{box-shadow:inset 0 -3px 0 #c99a3c}#kor-initiative li.bad{box-shadow:inset 0 -3px 0 #c0392b}
+#kor-initiative li.current.hurt,#kor-initiative li.current.bad{box-shadow:0 0 10px #ffd166}
+#kor-initiative li.defeated{filter:grayscale(1) brightness(.5)}#kor-initiative li.hidden{opacity:.45;border-style:dashed}
+#kor-initiative .kor-ini-player{display:flex;gap:10px;align-items:center;background:#3a2a0c;border:2px solid #ffd166;border-radius:6px;padding:4px 10px;color:#ffe9b0;box-shadow:0 0 14px #ffd16688}
+#kor-initiative .kor-ini-player button{width:auto;height:auto;line-height:1.2;padding:4px 10px;background:#7a4f12;color:#fff2cf;border:1px solid #ffd166}
+#kor-initiative .kor-ini-gm{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+#kor-initiative .kor-ini-gm button{width:auto;height:auto;line-height:1.2;padding:3px 8px;font-size:11px;background:#1d1f1c;color:#e3d2aa;border:1px solid #7b6a4c;border-radius:4px}
+#kor-initiative .kor-ini-gm button:disabled{opacity:.4}
+#kor-turn-banner{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%);z-index:80;font:bold 34px Signika,Georgia,serif;color:#ffe2a6;text-shadow:0 0 18px #ffb300,0 2px 4px #000;letter-spacing:2px;pointer-events:none;transition:opacity .8s}
+#kor-turn-banner.fade{opacity:0}
+.kor-env-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0}.kor-env-row span{flex:1}.kor-env-row select{width:90px}.kor-env fieldset{margin:4px 0}.kor-env-open{margin-right:6px}
+
+/* Окно «Коронус» в нижнем левом углу (0.60) */
+#kor-dock{position:fixed;left:8px;bottom:8px;z-index:65;width:250px;max-height:min(60vh,520px);display:flex;flex-direction:column;font-family:Signika,Georgia,serif;font-size:12px;color:#e3d2aa;background:linear-gradient(#20211d,#0e1110);border:2px ridge #8a7150;border-radius:8px;box-shadow:0 3px 14px #000b}
+#kor-dock .kor-dock-head{display:flex;align-items:center;gap:6px;padding:4px 6px;cursor:move;user-select:none;border-bottom:1px solid #4a4334;color:#e6cd94}
+#kor-dock .kor-dock-head b{flex:1;letter-spacing:.5px}
+#kor-dock button{width:auto;height:auto;line-height:1.2;padding:3px 7px;font-size:11px;background:#1d1f1c;color:#e3d2aa;border:1px solid #7b6a4c;border-radius:4px;cursor:pointer}
+#kor-dock button:hover{background:#3a2f1c;border-color:#ffd166}
+#kor-dock .kor-dock-head button{padding:1px 6px}
+#kor-dock .kor-dock-content{overflow-y:auto;scrollbar-width:thin;padding:4px 6px 6px}
+#kor-dock.collapsed{width:auto;max-height:none}
+#kor-dock.collapsed .kor-dock-content{display:none}
+#kor-dock.collapsed .kor-dock-head{border-bottom:0}
+#kor-dock .kor-dock-sec h4{margin:6px 0 3px;font-size:12px;color:#d8b86a;cursor:pointer;border-bottom:1px dotted #4a4334}
+#kor-dock .kor-dock-sec.closed .kor-dock-body{display:none}
+#kor-dock .kor-dock-body{display:flex;flex-direction:column;gap:3px}
+#kor-dock .kor-dock-btn{text-align:left}
+#kor-dock .kor-dock-btn i{width:16px;text-align:center}
+#kor-dock .kor-dock-battles{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+#kor-dock .kor-dock-battles li{display:flex;align-items:center;gap:5px;padding:2px 4px;border:1px solid #3a3528;border-radius:4px;background:#141614}
+#kor-dock .kor-dock-battles li.live{border-color:#a5552c}
+#kor-dock .kor-dock-battles li.viewed{border-color:#ffd166}
+#kor-dock .kor-dock-battles .name{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#kor-dock .kor-dock-battles .st{color:#9c8f72;font-size:10px;white-space:nowrap}
+#kor-dock .kor-dock-battles li.live .st{color:#ff9a5c}
+#kor-dock .kor-dock-battles .here{color:#ffd166;padding:0 6px}
+#kor-dock .kor-dock-empty{margin:2px 0;color:#9c8f72;font-style:italic}

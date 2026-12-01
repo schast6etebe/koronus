@@ -1,0 +1,14 @@
+./system.json
+./README.md
+./CHANGED-FILES-0.101.0.txt
+./IMPLEMENTATION-0.101.0.md
+./factions/templates/sheet.hbs
+./battle/scripts/chaos-roulette.mjs
+./tools/sim-campaign.mjs
+./tools/sim-sweep.sh
+./strategy/signal.mjs
+./factions/scripts/ground-view.mjs
+./factions/scripts/ground.mjs
+./factions/tests/relations.test.mjs
+./battle/tests/chaos-roulette.test.mjs
+./strategy/tests/heroes-signal.test.mjs

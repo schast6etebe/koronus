@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 112" role="img" aria-label="Орки">
+<defs><radialGradient id="g"><stop stop-color="#315f34"/><stop offset="1" stop-color="#08130f"/></radialGradient></defs>
+<path d="M4 5 H86 L84 78 L45 109 L6 78Z" fill="url(#g)" stroke="#a7d17c" stroke-width="2"/>
+<path d="M17 19 H73 M15 84 L45 100 L75 84" fill="none" stroke="#a7d17c" opacity=".6"/>
+<path d="M29 39 Q27 18 45 17 Q63 18 61 39 L57 55 L53 55 L53 67 L37 67 L37 55 L33 55 Z" fill="#d7d8a8" stroke="#111d13" stroke-width="3"/><path d="M32 38 L43 40 L39 47 L31 46 Z M58 38 L47 40 L51 47 L59 46 Z" fill="#14251b"/><path d="M37 60 V67 M42 60 V67 M48 60 V67 M53 60 V67" stroke="#152219" stroke-width="2"/>
+</svg>

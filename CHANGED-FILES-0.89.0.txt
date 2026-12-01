@@ -1,0 +1,15 @@
+./system.json
+./README.md
+./CHANGED-FILES-0.89.0.txt
+./IMPLEMENTATION-0.89.0.md
+./factions/templates/sheet.hbs
+./battle/scripts/army-gear.mjs
+./battle/scripts/rules.mjs
+./battle/scripts/chaos-roulette.mjs
+./battle/scripts/main.mjs
+./factions/scripts/ground-view.mjs
+./factions/scripts/ground.mjs
+./factions/scripts/main.mjs
+./factions/tests/ground.test.mjs
+./battle/tests/battle-sim.test.mjs
+./battle/tests/chaos-roulette.test.mjs

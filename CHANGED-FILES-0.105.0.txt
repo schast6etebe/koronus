@@ -1,0 +1,8 @@
+./IMPLEMENTATION-0.105.0.md
+./CHANGED-FILES-0.105.0.txt
+./system.json
+./README.md
+./tools/sim-campaign.mjs
+./tools/campaign-research-0.105.0.json
+./strategy/spoils.mjs
+./strategy/runtime.mjs

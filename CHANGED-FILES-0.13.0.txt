@@ -1,0 +1,14 @@
+combat/state.mjs — единый счётчик ЧД, реакции, история последнего списания и привязка к собственному ходу.
+combat/traits.mjs — Быстрое выхватывание, Быстрая перезарядка, дополнительные реакции.
+combat/actions.mjs — авторизованные боевые команды и возврат ГМом.
+combat/hud.mjs, combat/hud.css — компактное окно, выбор участника/оружия, динамические способности, синхронизация.
+character/scripts/initiative.mjs — вступление из листа без токена, авторизация, последовательная обработка запросов.
+character/templates/sheet.hbs — подсказка о присоединении.
+features/action-economy.mjs, weapons/runtime.mjs — общие ЧД и реакции, история, перезарядка с талантом.
+weapons/ui.mjs, weapons/quick-attack.mjs — общие атака/урон для HUD и листа, НББ и СИЛ для холодного оружия, сохранённое прицеливание, стоимость очереди и проверка боезапаса Шквального/Спаренного.
+core/catalog.mjs, core/sheets.mjs, core/talents.mjs — активация пользовательских талантов/черт и четыре таланта стоимости/реакций.
+main.mjs, system.json, README.md — подключение и версия 0.13.0.
+tools/check-modules.mjs — проверка связей ES-модулей до сборки.
+tests/combat-hud.test.mjs, tests/combat-ui.html — проверки инициативы, ЧД, реакций, прав и UI.
+tests/quick-attack.test.mjs, tests/weapon-runtime.test.mjs — актуальный контракт раздельных атаки и урона.
+USAGE-0.13.0.md, VALIDATION-0.13.0.txt — инструкция и проверка.

@@ -1,0 +1,12 @@
+Простор Коронус 0.12.1 — изменения относительно 0.12.0
+
+CHANGED-FILES-0.12.1.txt
+IMPLEMENTATION-0.12.1.md
+README.md
+USAGE-0.12.0.md
+USAGE-0.12.1.md
+VALIDATION-0.12.1.txt
+character/scripts/initiative.mjs
+character/scripts/main.mjs
+core/talents.mjs
+system.json

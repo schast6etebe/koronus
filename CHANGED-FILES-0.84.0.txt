@@ -1,0 +1,12 @@
+./IMPLEMENTATION-0.84.0.md
+./system.json
+./README.md
+./CHANGED-FILES-0.84.0.txt
+./strategy/tactical.mjs
+./factions/scripts/ground-view.mjs
+./battle/templates/panel.hbs
+./battle/scripts/army-gear.mjs
+./battle/scripts/rules.mjs
+./battle/scripts/battlefield.mjs
+./battle/scripts/main.mjs
+./battle/tests/battlefield.test.mjs

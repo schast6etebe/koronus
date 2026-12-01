@@ -1,0 +1,383 @@
+/* Galactic Warfare Character Sheet — fully namespaced; no global RPG system overrides. */
+.gwcs{--gw-gold:#c99d4e;--gw-gold-light:#f1d99a;--gw-ink:#140f0a;--gw-linen:#dec79b;--gw-border:#7d5f2d;--gw-teal:#5da39b;--gw-muted:#d0b98f}
+.gwcs .window-content{padding:0!important;overflow:hidden!important;background:#080d0d!important}
+.gwcs-root{display:flex;flex-direction:column;width:100%;height:100%;min-width:0;color:#f1ddb2;background:radial-gradient(circle at 50% 1%,#57421c46,transparent 42%),linear-gradient(130deg,#141a1b,#090c0f 60%,#161a19);font-family:Georgia,'Times New Roman',serif;font-size:13px;line-height:1.35;box-sizing:border-box}
+.gwcs-root *{box-sizing:border-box}
+.kor-weapon-catalog-list{display:flex;flex-direction:column;gap:4px;max-height:min(590px,65vh);overflow-y:auto;padding:4px;scrollbar-color:#9e7139 #16120c}.kor-weapon-catalog-list button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:8px;text-align:left}.kor-weapon-catalog-list button:first-child{position:sticky;top:0;z-index:1;border:2px solid #b9924e;background:#35302a}.kor-weapon-catalog-list button[hidden]{display:none}.kor-weapon-catalog-list small{opacity:.75}.kor-weapon-catalog [data-book-search]{width:100%;margin:7px 0}
+.gwcs-journal-fold>summary,.gwcs-xp-rank>summary{cursor:pointer;font-weight:bold;padding:9px 12px}.gwcs-journal-fold-body{padding:0 12px 12px}.gwcs-xp-rank{margin:7px 0;border:1px solid #a7864e;background:#e1c99c}.gwcs-xp-rank>div{padding:4px 12px 10px}.gwcs-xp-entry{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #a7864e}.gwcs-xp-entry>div{display:flex;flex-direction:column}.gwcs-xp-tools{display:flex;gap:4px;flex:none}.gwcs-xp-tools button{width:26px;height:26px;padding:0;line-height:24px}.gwcs-xp-entry small{color:#715532}
+.kor-navigator-library{display:flex;flex-direction:column;gap:10px;max-height:min(590px,70vh)}.kor-navigator-library>[data-navigator-search]{width:100%;padding:8px}.kor-navigator-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:9px;overflow-y:auto;padding:4px}.kor-navigator-list button{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0;text-align:left;white-space:normal;padding:12px;border:1px solid #9e7645;background:#202322;color:#efe2c2}.kor-navigator-list button strong{font-size:15px}.kor-navigator-list button small{font-size:12px;color:#c8a86f}.kor-navigator-list button span{font-size:12px;line-height:1.35;overflow-wrap:anywhere}.kor-navigator-list button[hidden]{display:none}
+.gwcs-root button{border-radius:0;cursor:pointer;color:inherit;font-family:inherit;line-height:1.15;white-space:normal}
+.gwcs-root button:disabled{cursor:default;opacity:.6}
+.gwcs-root button:not(:disabled):hover{filter:brightness(1.16)}
+.gwcs-root h2,.gwcs-root h3,.gwcs-root h4,.gwcs-root p{margin:0}
+.gwcs-masthead{min-height:70px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:9px 17px;background:linear-gradient(180deg,#101519,#1c1a12 53%,#080d0d);border-bottom:3px double #96723b;gap:12px;box-shadow:inset 0 0 15px #ca962524}
+.gwcs-mast-side{font-size:12px;letter-spacing:1.5px;color:#eed39a;white-space:nowrap}.gwcs-mast-side i{color:var(--gw-gold);margin-right:5px}.gwcs-mast-side small{display:block;font-size:8px;letter-spacing:2px;color:#baa27b;margin-left:20px;margin-top:3px}
+.gwcs-mast-title{font-size:24px;text-align:center;letter-spacing:1.5px;font-weight:bold;text-shadow:0 1px 6px #000;color:#eed59e}.gwcs-mast-title span{color:var(--gw-gold);font-size:17px;padding:0 5px}
+.gwcs-base-button{font-size:11px!important;background:#202622!important;border:1px solid #96723b!important;padding:9px 12px!important;white-space:nowrap!important;color:#dfca9e!important}
+.gwcs-tabs{display:flex;flex:none;align-items:center;justify-content:space-between;padding:6px 9px;background:linear-gradient(#141c1c,#0b100f);border-bottom:1px solid #866331;gap:4px;min-height:51px}
+.gwcs-tab{flex:1 1 0;min-width:0;padding:8px 4px!important;background:linear-gradient(180deg,#332d22,#161913)!important;border:1px solid #8d6b36!important;outline:1px solid #17150d;box-shadow:inset 0 1px #cfa75233!important;font-size:12px!important;text-align:center;color:#e9d5b3!important;text-shadow:0 1px 2px #000}
+.gwcs-tab.active{background:linear-gradient(180deg,#a17627,#5c3514)!important;color:#fff8de!important;border-color:#ebc87b!important;box-shadow:inset 0 2px #ffe6a566,0 0 14px #c9974838!important}
+.gwcs-tab[aria-disabled="true"]{opacity:.42;cursor:not-allowed!important;filter:grayscale(.8)}
+.gwcs-tab i{font-size:12px;margin-right:4px}
+.gwcs-body{display:grid;grid-template-columns:minmax(195px,224px) minmax(0,1fr) minmax(188px,215px);flex:1;min-height:0;overflow:hidden;gap:8px;padding:9px}
+.gwcs-identity,.gwcs-status,.gwcs-main{min-height:0;min-width:0}
+.gwcs-identity{overflow-y:auto;background:linear-gradient(175deg,#1c201e,#111512);border:2px double #9b783f;box-shadow:inset 0 0 20px #000;padding:8px 9px;scrollbar-color:#8f6e3c #161713}
+.gwcs-photo-frame{border:4px ridge #a48147;padding:4px;background:#080b0c;box-shadow:0 3px 17px #000;position:relative}
+.gwcs-photo{width:100%;height:206px;object-fit:cover;object-position:top;display:block;background:#131b1b}
+.gwcs-photo-pick{display:block;position:relative;width:100%;padding:0!important;margin:0!important;border:0!important;background:transparent!important;color:#fff!important;cursor:pointer;overflow:hidden}
+.gwcs-photo-pick .gwcs-photo{transition:filter .2s ease,transform .2s ease}
+.gwcs-photo-pick:hover .gwcs-photo,.gwcs-photo-pick:focus-visible .gwcs-photo{filter:brightness(.7);transform:scale(1.03)}
+.gwcs-photo-pick-label{position:absolute;right:0;bottom:0;left:0;padding:7px 4px;background:linear-gradient(transparent,#111b1de8);font-size:11px;font-weight:700;text-align:center;opacity:0;transition:opacity .2s ease;pointer-events:none}
+.gwcs-photo-pick:hover .gwcs-photo-pick-label,.gwcs-photo-pick:focus-visible .gwcs-photo-pick-label{opacity:1}
+.gwcs-photo-caption{text-align:center;background:linear-gradient(#261e15,#0c1110);padding:8px 3px;border-top:1px solid #9d7742}
+.gwcs-photo-caption small{display:block;font-size:9px;letter-spacing:2px;color:#d2aa63;margin-bottom:5px}
+.gwcs-photo-caption strong{font-size:15px;letter-spacing:.5px;overflow-wrap:anywhere;text-transform:uppercase}
+.gwcs-death-panel{margin-top:7px;border:1px solid #956e38;background:#181b18;padding:5px;color:#eed7a3;font-size:11px}.gwcs-death-panel summary{cursor:pointer;font-weight:bold}.gwcs-death-panel p{margin:6px 0!important}.gwcs-death-panel button{display:block;width:100%;margin:5px 0;padding:6px;background:#382a19;border:1px solid #aa8246}.gwcs-personal-state{padding:5px;background:#171d1a;border:1px solid #977446}.gwcs-personal-state button{width:100%;padding:8px;background:#2b3028;border:1px solid #9b7945;text-align:left}.gwcs-personal-state strong{display:block;margin:7px;color:#ffbd5b;text-shadow:0 0 8px #ff5a00}.gwcs-vital-button{width:calc(100% - 4px);text-align:left;background:transparent;border:0;color:inherit}.gwcs-condition-dialog{display:grid;gap:8px}.gwcs-condition-dialog label{display:grid;gap:3px}.gwcs-condition-dialog input{width:100%;padding:5px}
+.gwcs-tagline{text-align:center;font-size:11px;letter-spacing:.5px;background:linear-gradient(90deg,transparent,#6a5028 20%,#6a5028 80%,transparent);padding:7px;margin-top:8px;color:#f4d99e}
+.gwcs-identity-details{margin-top:7px;background:linear-gradient(105deg,#ebd5a8,#cdb98e);color:#282014;border:2px solid #987444;padding:4px 7px}
+.gwcs-identity-details>div{display:flex;justify-content:space-between;gap:5px;border-bottom:1px solid #604f3f4d;padding:6px 2px;font-size:11px}
+.gwcs-identity-details>div:last-child{border-bottom:0}.gwcs-identity-details span{color:#63503b}.gwcs-identity-details b{max-width:60%;text-align:right;overflow-wrap:anywhere}
+.gwcs-dynasty-button{border:1px solid #c0964d!important;background:linear-gradient(180deg,#654b24,#332411)!important;padding:10px!important;width:100%;margin-top:8px!important;font-weight:700!important;color:#fff1d0!important}
+.gwcs-aside-note{font-size:10px;color:#b9aa91;margin:11px 4px 2px!important;line-height:1.5}.gwcs-ornament{text-align:center;color:#8d7244;letter-spacing:7px;margin:16px 0}
+.gwcs-main{overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:9px;scrollbar-color:#9e7139 #16120c;padding:0 1px 6px}
+.gwcs-main-top{padding:0 5px;background:#111513;border:2px ridge #957038;box-shadow:inset 0 0 20px #000}
+.gwcs-characteristics h2{color:#ead09a;font-size:15px;text-align:center;padding:7px 0 5px;text-shadow:0 2px 2px #000;letter-spacing:1.4px}
+.gwcs-characteristics h2 span{font-size:10px;color:#ab7c2e}
+.gwcs-stats{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;padding:3px 4px 8px}
+.gwcs-stat{display:flex;flex-direction:column;align-items:center;padding:5px 1px 2px!important;min-height:100px!important;border:1px solid #a57f40!important;background:linear-gradient(180deg,#25231d 0%,#453421 37%,#e9d0a1 38%,#d1b685 96%)!important;color:#20180c!important;box-shadow:inset 0 0 0 2px #d4a95155,0 3px 3px #0004!important}
+.gwcs-stat-title{display:block;height:30px;min-height:30px;text-align:center;font-size:9px;line-height:1.04;font-weight:bold;color:#efd8a3}
+.gwcs-stat-id{height:15px;min-height:15px;font-size:10px;color:#d5b574;text-transform:uppercase}
+.gwcs-stat-value{font-family:Georgia,serif;font-size:25px;color:#21170b;line-height:1.2;min-height:28px}
+.gwcs-stat-footer{font-size:9px;margin-top:auto;color:#664827}
+.gwcs-summary-strip{display:flex;gap:6px;padding:6px 2px 7px;border-top:1px solid #9c793b}
+.gwcs-summary-strip div{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 6px;min-width:0;flex:1;background:linear-gradient(180deg,#27291e,#1b211d);border:1px solid #6d5d37;font-size:10px}
+.gwcs-summary-strip span{color:#baa780}.gwcs-summary-strip b{color:#f3dda8;font-size:15px}
+.gwcs-section-title{text-align:center;color:#edd4a0;font-weight:bold;letter-spacing:1px;font-size:14px;padding:6px;background:linear-gradient(90deg,transparent,#614c25 25%,#614c25 75%,transparent)}
+.gwcs-overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.gwcs-panel.parchment{background:linear-gradient(110deg,#f2e1be,#dbc39a 80%,#f4e2bb);color:#241c11;box-shadow:inset 0 0 10px #8a66333c;border:2px ridge #a07d43}
+.gwcs-panel h3{background:linear-gradient(180deg,#1c241c,#37301f);color:#f5e2b5!important;font-size:13px!important;padding:9px;text-align:center;letter-spacing:.6px;display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:36px;border-bottom:1px solid #aa8143}
+.gwcs-panel h3 small{font-weight:normal;letter-spacing:0;font-size:10px}
+.gwcs-panel h3>button{background:transparent!important;border:none!important;color:#e8c67d!important;font-size:13px}
+.gwcs-skill-rows{padding:3px}
+.gwcs-skill-row{display:flex;justify-content:space-between;gap:6px;align-items:center;min-height:25px;border-bottom:1px solid #735a3d40;padding:5px 6px;font-size:11px}
+.gwcs-skill-row:last-child{border-bottom:0}
+.gwcs-skill-row b{min-width:35px;text-align:center;background:#ead4ac;color:#2d2313;border:1px solid #9c7d4d;padding:3px 5px;font-size:12px}
+.gwcs-skill-row em{margin-left:auto;font-size:10px;font-weight:normal;color:#88714b}
+.gwcs-skill-wide{padding:7px 9px;font-size:12px}
+.gwcs-quick-panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gwcs-quick{background:linear-gradient(#1f2823,#101816);border:2px ridge #94723a;padding:9px;min-height:134px}
+.gwcs-quick h3{font-size:12px;text-align:center;padding-bottom:8px;border-bottom:1px solid #805f30;color:#e6c789}
+.gwcs-quick h3 i{margin-right:3px}.gwcs-quick div{display:flex;justify-content:space-between;font-size:11px;margin-top:7px}.gwcs-quick div span{color:#b4a789}
+.gwcs-quick p{font-size:11px;color:#c4b38e;margin-top:10px!important}
+.gwcs-quick button,.gwcs-inline-button{display:block;background:linear-gradient(#64451e,#3c2917)!important;border:1px solid #b98d49!important;padding:7px 12px!important;color:#f2dcab!important;font-size:11px!important;font-weight:bold!important;margin:10px 0 0 auto!important}
+.gwcs-full{padding-bottom:12px}.gwcs-full>p{padding:12px!important}.gwcs-full>.gwcs-skill-rows{padding:5px 8px}.gwcs-muted{color:#675239!important;font-size:12px!important;line-height:1.5!important}
+.gwcs-search{display:block;width:calc(100% - 24px);margin:12px!important;padding:9px!important;color:#262014!important;background:#f9ebcb!important;border:1px solid #927243!important}
+.gwcs-item{display:flex!important;text-align:left!important;align-items:center!important;gap:11px!important;width:calc(100% - 18px)!important;margin:8px 9px!important;padding:8px!important;color:#302412!important;background:#f7e8c7!important;border:1px solid #91734a!important;box-shadow:0 2px 0 #ffffff50 inset!important}
+.gwcs-item img{flex:none;object-fit:cover;width:42px;height:42px;border:1px solid #99805b;background:#39332a}
+.gwcs-item span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.gwcs-item b{font-size:12px}.gwcs-item small{font-size:10px;color:#856e4c}.gwcs-item em{font-style:normal;color:#5c4b34;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.gwcs-psy-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px}.gwcs-psy-metrics span{display:flex;flex-direction:column;border:1px solid #9d7845;align-items:center;padding:7px}.gwcs-psy-metrics b{font-size:20px}
+.gwcs-notes{display:block;width:calc(100% - 22px);min-height:290px;margin:10px 11px!important;padding:13px!important;background:#faeacc!important;color:#2c2115!important;border:1px solid #80643b!important;font-size:13px!important;resize:vertical}
+.gwcs-status{overflow-y:auto;scrollbar-color:#8b733b #181915}
+.gwcs-status-card{border:2px ridge #98713e;background:linear-gradient(170deg,#191c17,#0d1413);margin-bottom:8px;padding:7px;box-shadow:inset 0 0 14px #000}
+.gwcs-status-card h3{text-align:center;color:#e6cd94;font-size:12px;padding:8px 2px;border-bottom:1px solid #876a3b;letter-spacing:.35px}
+.gwcs-hit-silhouette{display:flex;justify-content:center;min-height:215px;margin:4px}.gwcs-hit-desc{font-size:9px;text-align:center;color:#a8946e;letter-spacing:1px;padding:3px 0 7px}
+.gwcs-vital{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:7px 2px;border-bottom:1px solid #755b304e;padding:5px 2px;font-size:11px}
+.gwcs-vital span{color:#dbcba4}.gwcs-vital span i{color:#d4a65b;width:17px}.gwcs-vital b{background:#e4c88b;color:#281c0a;min-width:45px;text-align:center;padding:4px;font-size:12px}
+.gwcs-carry-box{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;margin:7px 0;padding:5px 9px;border:1px solid #8b7044;background:#1b211f;color:#e6d2a8;font-size:12px}.gwcs-carry-box b{color:#f2e0b8}.gwcs-carry-box small{color:#e8ac77}
+.gwcs-health-track{height:9px;background:#35241b;border:1px solid #79512f;margin:5px 4px 12px;overflow:hidden}.gwcs-health-track>div{height:100%;background:linear-gradient(90deg,#a73f40,#e0a15d);max-width:100%}
+.gwcs-status-help{font-size:11px;color:#a9a28c;line-height:1.5}.gwcs-status-help p{padding:8px 2px!important}
+.gwcs-footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(#1e1c14,#0d1313);border-top:2px ridge #987640;min-height:27px;padding:4px 12px;font-size:9px;letter-spacing:.3px;color:#b7a279}
+.gwcs-open-button{border:1px solid #896f41!important;color:#efce83!important;background:#27271f!important;margin:0 4px!important;min-width:28px}
+.gwcs-chat{border-left:3px solid #be9a54;padding:6px 9px;background:#22211b;color:#ead9b5}.gwcs-chat p{margin:6px 0}.gwcs-chat small{font-size:10px;color:#c0ad8c}
+@media(max-width:1050px){.gwcs-body{grid-template-columns:minmax(160px,180px) minmax(0,1fr) 170px;gap:5px}.gwcs-tab{font-size:10px!important}.gwcs-tab i{display:none}.gwcs-mast-title{font-size:18px}.gwcs-identity{padding:5px}.gwcs-stat-title{font-size:8px}.gwcs-stat-value{font-size:21px}.gwcs-stat{min-height:95px!important}}
+
+/* v0.2.0 - in-place updates to native Rogue Trader fields */
+.gwcs-name-editor{margin:8px 1px;display:flex;align-items:end;gap:4px;font-size:10px;color:#e8d09e}
+.gwcs-name-editor label{display:flex;flex-direction:column;min-width:0;flex:1;gap:4px}
+.gwcs-name-editor input,.gwcs-stat-edit input,.gwcs-skill-edit input,.gwcs-resource-edit input,.gwcs-origin-editor input{width:100%;min-width:0;background:#fff0ca!important;color:#261d13!important;border:1px solid #997746!important;border-radius:2px;padding:4px!important;font-size:12px!important}
+.gwcs-name-editor button,.gwcs-stat-edit button,.gwcs-skill-edit button,.gwcs-resource-edit button,.gwcs-origin-editor button{background:#6c512e!important;color:#fff4d1!important;border:1px solid #ae8c4c!important;padding:5px!important;font-size:10px!important}
+.gwcs-stat{padding:0 1px 2px!important;min-height:119px!important}
+.gwcs-stat-roll{display:flex;flex-direction:column;align-items:center;width:100%;background:transparent!important;border:0!important;box-shadow:none!important;min-height:89px;padding:4px 1px!important;color:inherit!important}
+.gwcs-stat-edit{display:flex;align-items:center;gap:2px;width:100%;padding:1px 3px}
+.gwcs-stat-edit label{display:flex;flex:1;align-items:center;gap:2px;font-size:8px;min-width:0}
+.gwcs-stat-edit input{font-size:10px!important;padding:2px!important;height:22px!important;max-width:48px}
+.gwcs-stat-edit button{padding:3px!important;min-height:22px;font-size:10px!important}
+.gwcs-skill-edit{display:flex;gap:3px;align-items:center;margin-left:auto}
+.gwcs-skill-edit label{font-size:10px;display:flex;align-items:center;gap:4px}
+.gwcs-skill-edit input{width:52px;padding:3px!important}
+.gwcs-skill-edit button{padding:4px 8px!important}
+.gwcs-origin-row{padding:11px 12px;border-bottom:1px solid #9b7c4e;display:flex;gap:8px;align-items:center}
+.gwcs-origin-row>label{width:130px;flex:none;font-weight:700}
+.gwcs-origin-row>span{color:#4c3925}
+.gwcs-origin-editor{flex:1;display:flex;gap:7px;align-items:center;min-width:0}
+.gwcs-origin-editor input{flex:1}
+.gwcs-origin-editor select{flex:1;min-width:0;max-width:100%;padding:5px;background:#fff0ca;color:#261d13;border:1px solid #997746}
+.gwcs-origin-editor{flex-wrap:wrap}
+.gwcs-origin-editor>label{display:flex;align-items:center;gap:7px;width:100%;font-size:11px}
+.gwcs-origin-editor>label select{max-width:270px}
+.gwcs-origin-pending{display:block;width:100%;font-size:10px;color:#785b38}
+.gwcs-origin-die{display:flex;align-items:center;gap:8px;padding:12px;flex-wrap:wrap}
+.gwcs-origin-die>label{font-weight:700}
+.gwcs-origin-die input{width:65px;background:#fff0ca;color:#261d13;border:1px solid #997746;padding:5px}
+.gwcs-origin-die button{background:#6c512e;color:#fff4d1;border:1px solid #ae8c4c;padding:5px 9px}
+.gwcs-origin-die span{flex-basis:100%;font-size:11px;color:#604b2f}
+.gwcs-edit-resources{display:grid;gap:5px;margin:7px 0}
+.gwcs-resource-edit{display:flex;gap:5px;align-items:end}
+.gwcs-resource-edit label{flex:1;display:flex;flex-direction:column;gap:3px;font-size:10px;color:#e3c99a}
+.gwcs-resource-edit button{min-width:28px;min-height:27px}
+@media(max-width:1050px){.gwcs-stat{min-height:118px!important}.gwcs-stat-edit label{font-size:7px}}
+
+/* Gothic Character Sheet 0.3.0 — progression, bonuses, skills and specialisations */
+.gwcs-stats{gap:5px}
+.gwcs-stat{min-height:158px!important;padding:0 3px 3px!important;justify-content:space-between}
+.gwcs-stat-top{display:flex;flex-direction:column;align-items:center;width:100%;height:49px;padding:6px 0 2px;background:linear-gradient(#1c211e,#3a3326);border-bottom:1px solid #a08353}
+.gwcs-stat-title{height:29px;min-height:29px;font-size:10px;line-height:1.08;color:#f7ddaa}
+.gwcs-stat-id{height:14px;min-height:14px;font-size:10px;line-height:1.1;color:#d5b574}
+.gwcs-stat-roll{height:72px;min-height:72px!important;padding:3px 1px!important;background:linear-gradient(180deg,#e6cc98,#f5e1b9)!important;border:0!important;color:#261e14!important;box-shadow:none!important}
+.gwcs-stat-roll:hover{background:#fff0c4!important}
+.gwcs-stat-bonus{display:block;background:#554d3b;color:#f9e2af;border:1px solid #b5965b;border-radius:4px;padding:0px 6px;min-height:17px;font-size:10px;font-weight:700;letter-spacing:.3px}
+.gwcs-stat-value{font-size:29px;line-height:1.08;min-height:32px}
+.gwcs-stat-footer{font-size:9px;color:#6a5236}
+.gwcs-stat-bottom{display:flex;width:100%;gap:2px;justify-content:space-between;align-items:center;border-top:1px solid #af8757;padding:4px 2px 0}
+.gwcs-pips{display:flex;gap:4px;align-items:center}
+.gwcs-pip{display:block!important;flex:none!important;width:12px!important;min-width:12px!important;height:12px!important;min-height:12px!important;padding:0!important;margin:0!important;background:#f9f5e9!important;border:1.5px solid #6e5f49!important;border-radius:50%!important;box-shadow:inset 0 0 1px #0004!important;cursor:pointer!important}
+.gwcs-pip.active{background:#b18a47!important;border-color:#5d451f!important;box-shadow:0 0 0 1px #eec878 inset,0 0 5px #99662666!important}
+.gwcs-pip:hover:not(:disabled){border-color:#000!important;transform:scale(1.08)}
+.gwcs-pip:disabled{cursor:default!important;opacity:.7!important}
+.gwcs-stat-gear,.gwcs-skill-gear{width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;padding:1px!important;margin:0!important;line-height:1!important;font-size:12px!important;color:#f3d392!important;border:1px solid #a17d42!important;background:#40331c!important}
+.gwcs-stat-gear:hover:not(:disabled),.gwcs-skill-gear:hover:not(:disabled){background:#805927!important;color:white!important}
+.gwcs-skill-row{min-height:30px;align-items:center}
+.gwcs-skill-row span{min-width:0}
+.gwcs-skill-row span small{font-size:10px;color:#6d4c2b;white-space:nowrap}
+.gwcs-skill-roll{margin:0!important;flex:none;min-width:64px!important;min-height:28px!important;width:auto!important;padding:2px 8px!important;border:1px solid #9e7848!important;border-radius:3px!important;background:#f4e2b8!important;color:#3a2817!important;font-size:12px!important;font-weight:700!important}
+.gwcs-skill-roll i{font-size:11px;color:#85633a}
+.gwcs-skill-roll:hover{color:#211203!important;background:#ffecc5!important}
+.gwcs-skill-rows.gwcs-skills-complete{padding:6px!important}
+.gwcs-skill-entry{border:1px solid #ad8d5e;background:#e7d5b3;margin-bottom:5px;min-width:0}
+.gwcs-skill-mainline,.gwcs-skill-subline{display:flex;gap:7px;align-items:center;min-height:39px;padding:4px 8px}
+.gwcs-skill-label{font-size:12px;font-weight:700;min-width:140px;flex:1}
+.gwcs-skill-label small{color:#735d3d;font-size:10px}
+.gwcs-skill-level{display:flex;align-items:center;justify-content:center;gap:6px;flex:0 0 68px}
+.gwcs-skill-attributes{font-size:11px;font-weight:bold;text-align:center;flex:0 0 35px;border:1px solid #ae8b4b;background:#f4e4c3;padding:4px}
+.gwcs-skill-specialities{background:#f2e6cd;border-top:1px dashed #ad8d5e;font-size:11px}
+.gwcs-skill-specialities summary{padding:5px 12px;cursor:pointer;color:#604a30}
+.gwcs-skill-subline{padding-left:20px;border-top:1px solid #a68c5b44;gap:10px}
+.gwcs-skill-subline>span:first-child{flex:1}
+.gwcs-skill-subline .gwcs-skill-roll{min-width:58px!important}
+.gwcs-skill-gear{font-size:11px!important;height:27px!important}
+.gwcs-formula-dialog{display:grid;gap:8px;max-width:520px}
+.gwcs-formula-dialog label{display:flex;flex-direction:column;gap:4px;font-weight:bold}
+.gwcs-formula-dialog input,.gwcs-formula-dialog select{padding:6px;min-height:30px;background:#f8edce;color:#2b2216;border:1px solid #a08452}
+.gwcs-formula-dialog p{margin:3px 0;font-size:12px;line-height:1.45}
+.gwcs-formula-dialog small{font-size:11px;color:#948b7f}
+@media(max-width:1150px){.gwcs-stat-title{font-size:8.5px}.gwcs-stat-bonus{font-size:9px}.gwcs-pips{gap:2px}.gwcs-pip{width:10px!important;min-width:10px!important;height:10px!important;min-height:10px!important}.gwcs-skill-label{min-width:110px}}
+.gwcs-characteristics h2{position:relative;min-height:33px;display:flex;gap:5px;align-items:center;justify-content:center;padding-right:96px}
+.gwcs-all-stats-gear{position:absolute;right:5px;top:4px;height:27px!important;width:92px!important;min-width:92px!important;margin:0!important;padding:3px 6px!important;background:linear-gradient(#655130,#322519)!important;border:1px solid #b69859!important;border-radius:3px!important;color:#efd5a1!important;font-size:10px!important}
+.gwcs-all-stats{max-width:840px;width:min(840px,95vw)}
+.gwcs-formula-scroll{overflow-x:auto;max-height:440px;overflow-y:auto}
+.gwcs-formula-scroll table{width:100%;border-collapse:collapse;font-size:11px}
+.gwcs-formula-scroll th,.gwcs-formula-scroll td{border:1px solid #9b7744;padding:6px;text-align:center}
+.gwcs-formula-scroll th{font-weight:700}
+.gwcs-formula-scroll td input{width:75px;max-width:100%}
+
+/* Galactic Warfare Gothic Sheet v0.4.0: readable stat formula dialog & four-step advanced training */
+.gwcs-stats{grid-template-columns:repeat(9,minmax(77px,1fr));gap:5px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin}
+.gwcs-stat{min-height:158px!important;min-width:0!important;overflow:hidden}
+.gwcs-stat-bottom{justify-content:center!important;min-height:27px;padding:4px 0 3px}
+.gwcs-stat-bonus{white-space:nowrap;font-size:10px;line-height:1.4;padding:2px 3px}
+.gwcs-stat-roll{min-height:72px!important}
+.gwcs-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.gwcs-overview-grid>.gwcs-panel{height:100%;min-width:0}
+.gwcs-skill-rows:not(.gwcs-skills-complete){padding:7px}
+.gwcs-skill-row{min-height:33px;line-height:1.35}
+.gwcs-skill-mainline{flex-wrap:wrap;gap:6px}
+.gwcs-skill-label{flex:1 1 165px;min-width:145px}
+.gwcs-skill-level{flex:0 0 88px;gap:6px}
+.gwcs-skill-level .gwcs-pip{min-width:12px!important;width:12px!important;height:12px!important;min-height:12px!important}
+.gwcs-skill-attributes{flex:0 0 42px}
+.gwcs-skill-specialities{padding-bottom:7px}
+.gwcs-skill-subline{flex-wrap:wrap;min-height:42px}
+.gwcs-skill-subline>span:first-child{min-width:135px}
+.gwcs-group-heading{background:#3d3220;color:#f7ddad;padding:9px 12px;margin:6px 10px 0;font-size:12px;text-align:center;letter-spacing:1px;border:1px solid #a68246}
+.gwcs-known-panel h3{min-height:38px}
+.gwcs-known-entry{display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid #97744c66}
+.gwcs-known-entry:last-child{border-bottom:0}
+.gwcs-known-entry>span{flex:1;font-size:12px;min-width:0}
+.gwcs-known-entry small{color:#755b38;font-size:10px}
+.gwcs-known-entry button,.gwcs-known-show,.gwcs-known-remove{flex:none;border:1px solid #aa8c59!important;background:#f5e5c3!important;color:#4b3318!important;padding:5px!important;min-height:26px;min-width:26px;font-size:11px}
+.gwcs-known-remove{background:#ecd2b2!important}
+.gwcs-known-empty{margin:0!important;font-size:11px!important;padding:12px!important}
+.gwcs-add-custom{margin:9px 12px!important;font-size:11px!important;display:inline-flex!important}
+.gwcs-wide-modal,.gwcs-formula-window .window-content{min-width:min(900px,calc(100vw - 100px));max-width:calc(100vw - 75px)}
+.gwcs-all-stats{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;display:block!important}
+.gwcs-all-stats>.gwcs-formula-scroll{max-height:475px;max-width:100%;width:100%;overflow:auto;display:block;border:1px solid #806642}
+.gwcs-all-stats table{table-layout:fixed;width:100%;min-width:800px;line-height:1.2}
+.gwcs-all-stats th,.gwcs-all-stats td{padding:6px 4px!important;white-space:normal;overflow:visible}
+.gwcs-all-stats th:first-child,.gwcs-all-stats td:first-child{width:180px;text-align:left}
+.gwcs-all-stats td input{width:100%!important;min-width:55px;max-width:88px!important;box-sizing:border-box}
+.gwcs-all-stats th:nth-child(5){width:95px}
+.gwcs-all-stats th:nth-child(6),.gwcs-all-stats th:nth-child(7){width:70px}
+@media(max-width:1100px){
+  .gwcs-stats{grid-template-columns:repeat(9,minmax(70px,1fr))}
+  .gwcs-stat-title{font-size:9px}
+  .gwcs-skill-label{min-width:130px}
+  .gwcs-skill-mainline{flex-wrap:wrap}
+  .gwcs-skill-level{flex-basis:84px;gap:4px}
+}
+
+.gwcs-skill-legend{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;background:#f2dfbc;color:#3d2b15;padding:8px 13px;font-size:10px;border-bottom:1px solid #a6804b}.gwcs-skill-legend b{font-weight:700}
+
+/* v0.5.0 — modular combat tab. Dense black-metal panels, no image assets required. */
+.gwcs-combat-root{display:flex;flex-direction:column;gap:8px;min-width:0;padding-bottom:24px}
+.gwcs-combat-title{margin:0;color:#e9c88c;background:linear-gradient(90deg,#131817,#42351f,#131817);border:1px solid #a07b44;text-align:center;font-size:15px;padding:10px}
+.gwcs-combat-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.gwcs-combat-tabs button{font-size:11px!important;color:#cbb58b!important;min-width:0!important;min-height:36px!important;padding:5px 2px!important;white-space:normal!important;background:linear-gradient(#292b27,#121717)!important;border:1px solid #665437!important}
+.gwcs-combat-tabs button.active{color:#fff1be!important;border-color:#d5ae61!important;background:linear-gradient(#69502c,#241e14)!important}
+.gwcs-combat-tabs button i{margin-right:4px}
+.gwcs-combat-toolbar{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#171d1b;padding:9px 12px;border:1px solid #6d5a36;color:#e3cd9c;font-size:13px;letter-spacing:1px}
+.gwcs-combat-toolbar button,.gwcs-combat-card-footer button{font-size:11px!important;color:#f1dbab!important;background:#382f22!important;border:1px solid #a47e46!important;padding:6px 9px!important;min-height:28px!important}
+.gwcs-combat-help{font-size:11px!important;color:#b6aa8e!important;line-height:1.5!important;margin:4px 9px!important}
+.gwcs-weapon-card,.gwcs-simple-item{background:linear-gradient(170deg,#1c2220,#151816);color:#e1ceb0;border:2px ridge #8d7348;padding:9px;min-width:0;box-shadow:inset 0 0 14px #0009;margin-bottom:6px}
+.gwcs-weapon-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:1px solid #8d7348;padding:3px 3px 10px}
+.gwcs-weapon-name{display:flex;gap:9px;align-items:center;min-width:0}.gwcs-weapon-name>i{font-size:25px;color:#c6a56e}.gwcs-weapon-name>span{display:flex;flex-direction:column;min-width:0}.gwcs-weapon-name small{font-size:10px;color:#ab996f}.gwcs-weapon-name strong{font-family:Georgia,serif;font-size:20px;overflow-wrap:anywhere;color:#f3da9d}
+.gwcs-weapon-actions{display:flex;flex-wrap:wrap;gap:5px}.gwcs-weapon-actions button{color:#efd4a2!important;background:linear-gradient(#624929,#241b16)!important;border:2px ridge #b18b4d!important;padding:6px 10px!important;font-size:12px!important;min-height:36px!important}
+.gwcs-weapon-actions button[data-roll="damage"]{background:linear-gradient(#7d3430,#2d1618)!important}
+.gwcs-weapon-actions button i{margin-right:5px}
+.gwcs-weapon-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 0}
+.gwcs-weapon-stats>div{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid #504e3e;padding:6px 3px;background:#202525}
+.gwcs-weapon-stats small{color:#b6aa88;font-size:9px;text-align:center;min-height:19px}.gwcs-weapon-stats b{border:1px solid #927046;border-radius:3px;background:#101313;font-size:13px;padding:5px 4px;color:#eed5a0;text-align:center;overflow-wrap:anywhere;width:100%}
+.gwcs-weapon-traits{display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-top:1px solid #6d6046;padding:8px 4px}.gwcs-weapon-traits>b{font-size:10px;color:#c3a16a;margin-right:5px}.gwcs-weapon-traits>span{font-size:11px;padding:5px 8px;border:1px solid #a17840;background:#4b3721;color:#ffe0a5;border-radius:4px}.gwcs-weapon-traits em{font-size:11px;font-style:normal;color:#9f9c90}
+.gwcs-combat-notes{font-size:11px;padding:4px 9px;color:#c7bca0;white-space:pre-wrap}
+.gwcs-combat-card-footer{display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-top:1px solid #6d5f42;padding-top:9px}.gwcs-combat-card-footer .gwcs-equip{margin-right:auto!important}.gwcs-combat-card-footer .gwcs-equip.equipped{background:#385341!important;color:#c8ffd7!important}
+.gwcs-combat-empty{padding:25px;margin:4px;border:1px dashed #88774b;color:#aa9b7c;text-align:center}
+.gwcs-native-items{border:1px solid #6e6046;color:#d7c398;margin:9px 0}.gwcs-native-items summary{cursor:pointer;padding:10px;background:#202421}.gwcs-native-items .gwcs-item{width:calc(100% - 18px)!important}
+.gwcs-simple-item>strong{font-family:Georgia,serif;font-size:16px;color:#edd29a}.gwcs-simple-item p{font-size:12px;margin:6px 0;white-space:pre-wrap}
+.gwcs-armor-layout{display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr);gap:14px;padding:8px;min-width:0}
+.gwcs-armor-doll{border:2px ridge #a4824d;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(#293129,#111714);padding:12px 5px}
+.gwcs-armor-doll svg{width:100%;max-width:180px;height:auto;filter:drop-shadow(0 2px 3px black)}
+.gwcs-armor-doll small{font-size:10px;color:#b1a285;text-align:center;padding:7px}
+.gwcs-armor-zones{display:grid;gap:7px}.gwcs-armor-zone{border:1px solid #968052!important;background:#222923!important;color:#ead5a6!important;display:flex!important;gap:7px!important;align-items:center!important;justify-content:space-between!important;text-align:left!important;padding:8px!important;min-width:0!important;min-height:52px!important}
+.gwcs-armor-zone.protected{background:linear-gradient(#384235,#1c2521)!important}.gwcs-armor-zone span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.gwcs-armor-zone small{font-size:10px;overflow-wrap:anywhere;color:#b6a583}.gwcs-armor-zone strong{font-size:13px;color:#f2ca87;white-space:nowrap}.gwcs-armor-zone i{color:#a98b55;font-size:10px}
+.gwcs-combat-form{display:flex;flex-direction:column;gap:11px;min-width:0;max-height:70vh;overflow-y:auto;padding:10px 15px;color:var(--color-text-primary,#e7d4b1)}
+.gwcs-combat-form p{margin:0;font-size:12px;line-height:1.5}
+.gwcs-combat-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;flex:1;min-width:130px}
+.gwcs-combat-form input,.gwcs-combat-form select,.gwcs-combat-form textarea{min-width:0;max-width:100%;min-height:33px;background:#e7d2a5;color:#242019;border:1px solid #907344;padding:6px;border-radius:3px;font-size:12px}
+.gwcs-combat-form textarea{resize:vertical}
+.gwcs-form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;border:1px solid #756145;padding:9px}
+.gwcs-weapon-dialog .gwcs-melee-fields{display:none}
+.gwcs-weapon-dialog:has(select[name="kind"] option[value="melee"]:checked) .gwcs-melee-fields{display:grid}
+.gwcs-weapon-dialog:has(select[name="kind"] option[value="melee"]:checked) .gwcs-ranged-fields{display:none}
+.gwcs-trait-pick{max-height:min(65vh,600px);overflow-y:auto;display:grid;gap:7px;padding:10px;color:var(--color-text-primary,#e8d6b6)}
+.gwcs-trait-pick>p{font-size:12px;line-height:1.5}
+.gwcs-trait-pick label{display:grid;grid-template-columns:25px 1fr;column-gap:9px;row-gap:3px;padding:9px;border:1px solid #8c774e;background:#232922;align-items:center;cursor:pointer}
+.gwcs-trait-pick label small{grid-column:2;color:#bdaf95;font-size:11px}.gwcs-trait-pick label input{width:15px;height:15px}
+@media(max-width:980px){.gwcs-combat-tabs{grid-template-columns:repeat(3,1fr)}.gwcs-weapon-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.gwcs-armor-layout{grid-template-columns:1fr}.gwcs-armor-doll svg{max-width:140px}}
+
+/* Weapon properties: dark steel and brass, autosaving one-click controls. */
+.kor-weapon-properties { color:#ddd5c3; background:#171d20; padding:14px; }
+.kor-property-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin:12px 0; }
+.kor-property-grid button { text-align:left; white-space:normal; background:#22292b; color:#bbb; border:1px solid #4e5050; padding:8px; min-height:40px; }
+.kor-property-grid button[aria-pressed="true"] { color:#ffe6a1; border-color:#d9af5c; background:#504126; box-shadow:inset 0 0 7px #bd914744; }
+.kor-property-grid button:disabled { opacity:.4; cursor:not-allowed; }
+.kor-weapon-properties label { display:grid; gap:4px; margin:8px 0; }
+.gwcs-weapon-traits span { border:1px solid #a88a50; color:#ddbd7e; }
+.gwcs-weapon-traits>strong{font-size:10px;color:#d5b574;letter-spacing:.08em;margin-right:6px}
+.gwcs-combat-card-footer .gwcs-weapon-possession{display:inline-flex;gap:5px;align-items:center;margin-right:auto;flex-wrap:wrap}
+.gwcs-combat-card-footer .gwcs-weapon-possession .gwcs-equip{margin-right:0!important}
+.gwcs-hit-silhouette .gwcs-protection-figure{width:min(100%,178px);height:auto;filter:drop-shadow(0 4px 8px #050b0bcc)}
+.gwcs-protection-legend{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:3px 6px 10px;font-size:10px;color:#d8c9a6}
+.gwcs-protection-legend span{display:flex;align-items:center;gap:5px;min-width:0}
+.gwcs-legend-mark{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.gwcs-legend-body{background:#ae8551}.gwcs-legend-armor{background:#899ca9}.gwcs-legend-toughness{background:#85ab86}.gwcs-legend-field{background:#80d9f4}
+
+/* Foundry's dialog footer stays visible; the full feature panel scrolls. */
+.kor-feature-dialog { max-width:calc(100vw - 24px); max-height:calc(100vh - 24px); min-width:min(420px,calc(100vw - 24px)); }
+.kor-feature-dialog .window-content { display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+.kor-feature-dialog form { display:flex; flex-direction:column; min-height:0; flex:1; overflow:hidden; }
+.kor-feature-dialog .dialog-content { min-height:0; flex:1 1 auto; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-gutter:stable; padding-right:10px; }
+.kor-feature-dialog .dialog-buttons,.kor-feature-dialog footer { flex:0 0 auto; }
+.kor-feature-dialog .kor-weapon-properties,.kor-feature-dialog .kor-gear-properties { min-width:0; }
+.kor-property-grid button { height:auto; overflow-wrap:anywhere; }
+@media(max-width:600px){.kor-property-grid{grid-template-columns:1fr;}}
+.kor-gear-properties{padding:12px;color:#ddd5c3;background:#171d20;min-width:0}
+.kor-gear-properties label{display:grid;gap:5px;margin:9px 0}
+.kor-gear-properties fieldset{border:1px solid #75613a;margin:12px 0;padding:10px}
+.kor-gear-properties .kor-property-grid>span{display:block;min-width:0}
+.kor-gear-properties .kor-property-grid button{width:100%;height:100%}
+.kor-gear-properties button small{display:block;font-size:11px;color:#a99876}
+.kor-feature-reason{color:#cdb584;font-size:12px}
+.kor-gear-toolbar{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
+.kor-property-grid>span{display:block;min-width:0}.kor-property-grid>span>button{width:100%;height:100%}
+/* Character equipment categories: intentionally different action surfaces. */
+.kor-category-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.kor-category-tabs button[aria-pressed=true]{background:#725a2b;color:#ffe2a1;border-color:#d3ac57}.kor-catalog-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}.kor-catalog-list button{text-align:left;white-space:normal;height:auto;padding:12px}.kor-catalog-list small{display:block;font-size:12px;font-weight:normal;line-height:1.45;margin-top:5px}.kor-category-panel{display:grid;gap:12px}.kor-category-panel article,.kor-cyber-card{border:1px solid #596068;background:#1c252a;border-radius:6px;padding:14px;color:#e0d8c7}.kor-category-panel h4,.kor-cyber-card h4{margin:0 0 8px;font-size:17px}.kor-drug-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}.kor-drug-card h4,.kor-drug-card p{grid-column:1/-1}.kor-drug-card button{font-weight:bold;min-width:160px;border-color:#b59754}.kor-tool-card{border-left:4px solid #6599a5!important}.kor-wearable-card.is-worn{border-color:#b99a51}.kor-feature-chip{display:inline-block;padding:4px 6px;border:1px solid #5b6265;border-radius:3px;font-size:12px;margin:3px}.kor-item-maintenance{margin-top:10px;padding-top:6px;border-top:1px solid #414b50}.kor-category-panel details>summary,.kor-cyber-card summary{cursor:pointer;color:#c2ae80}.kor-cyber-list{display:grid;gap:12px}.kor-cyber-actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.gwcs-armor-doll svg{width:100%;max-height:460px;filter:drop-shadow(0 0 10px #42819433)}.kor-armor-part[role=button]{cursor:pointer}.kor-armor-part:hover,.kor-armor-part:focus{filter:brightness(1.45)}.gwcs-armor-zone small{white-space:normal;line-height:1.4}.armor-level-3{filter:drop-shadow(0 0 3px #9ec9df88)}
+.kor-category-ammunition .kor-armor-item{display:flex;align-items:center;flex-wrap:wrap;gap:7px}.kor-category-ammunition .kor-armor-item span{margin-right:auto}.kor-category-ammunition .kor-armor-item button{background:#242b2b;color:#ead6aa;border:1px solid #806d4b;padding:6px 9px;border-radius:3px}
+@media(max-width:600px){.kor-drug-card{grid-template-columns:1fr}.kor-drug-card h4,.kor-drug-card p{grid-column:auto}.kor-category-tabs button{flex:1 1 45%}}
+.kor-category-tabs button{background:#1c292d;color:#d9c492;border:1px solid #776442;padding:8px 12px;line-height:1.25;height:auto;cursor:pointer}.kor-category-tabs button:hover{border-color:#d1b56b;background:#283b41}
+
+/* One encounter toolbar for both ways of playing. */
+.kor-play-summary {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.5rem 1rem;background:#20282a;color:#e6d8b9;border-bottom:1px solid #8d6e38}
+.kor-play-summary button {width:auto;min-width:8rem;color:inherit}
+.kor-status-badge {display:inline-block;border:1px solid #b28a44;border-radius:.3rem;padding:.15rem .45rem;color:#ffd789}
+.kor-encounter {display:grid;gap:.8rem;min-width:0}
+.kor-encounter fieldset,.kor-encounter details {display:grid;gap:.5rem;min-width:0}
+.kor-encounter table {width:100%;table-layout:fixed;overflow-wrap:anywhere}
+.kor-encounter label {display:grid;gap:.25rem}
+.kor-encounter button {min-height:2.2rem;white-space:normal}
+.kor-encounter select,.kor-encounter input {width:100%;min-width:0}
+.kor-encounter input[type=checkbox] {width:auto}
+.kor-gm-panel,.kor-psy-panel{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:10px;max-height:100%;padding:8px}.kor-gm-panel pre{white-space:pre-wrap;overflow-wrap:anywhere}.kor-gm-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.kor-gm-active{background:#85431f!important;color:#fff!important;border:2px solid #ffd66f!important}.kor-psy-card{display:flex;gap:8px;align-items:center;border-bottom:1px solid #8a7549;padding:8px}.kor-psy-card>div{flex:1}.kor-psy-card small{display:block}.kor-psy-card button{flex:0 0 auto;width:auto}.kor-psy-card[data-inactive]{opacity:.65}
+.gwcs-initiative-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;margin:6px 0;background:#20282a;border:1px solid #8d6e38;border-radius:5px;color:#e6d8b9}.gwcs-initiative-actions strong{margin-right:auto}.gwcs-initiative-actions button{width:auto;min-height:32px}.kor-initiative-order-controls{display:inline-flex;gap:2px;margin-left:5px;vertical-align:middle}.kor-initiative-order-controls button{min-width:22px;min-height:22px;padding:0 4px;line-height:1}
+.kor-manual-hit{max-height:min(70vh,680px);overflow-y:auto;padding:8px;scrollbar-gutter:stable;color:#e8d9bd}.kor-manual-hit-layout{display:grid;grid-template-columns:minmax(145px,190px) minmax(0,1fr);gap:15px;align-items:start}.kor-manual-hit-fields{display:grid;gap:8px;min-width:0}.kor-manual-hit-fields label{display:grid;gap:3px}.kor-manual-hit-fields input,.kor-manual-hit-fields select{width:100%;min-width:0}.kor-manual-hit-fields input[type=checkbox]{width:auto}.kor-health-figure{width:100%;max-height:300px}.kor-health-figure [data-hit-zone]{cursor:pointer}.kor-health-figure [data-hit-zone]:hover path,.kor-health-figure [data-hit-zone].selected path{stroke:#fff0a9;stroke-width:5;filter:drop-shadow(0 0 6px #e6a84d)}@media(max-width:570px){.kor-manual-hit-layout{grid-template-columns:1fr}.kor-health-figure{max-height:220px}}
+.gwcs-ability-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin:6px 0 12px}
+.gwcs-ability-list button{text-align:left;white-space:normal;line-height:1.25;padding:6px 8px}
+/* 0.51: эффекты снаряжения на фигурке */
+.kor-mark-host{position:relative;width:min(100%,178px);aspect-ratio:200/280}
+.kor-mark-host .gwcs-protection-figure{width:100%!important;height:100%!important}
+.kor-mark{position:absolute;transform:translate(-50%,-50%);width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;cursor:help;border:1px solid #d9c38c;background:#2b2412;color:#f2dc9a;box-shadow:0 0 4px #000}
+.kor-mark.off{border-color:#5d594d;background:#1c1c19;color:#7a7668}
+.kor-mark.more{font-size:8px;color:#d9c38c;cursor:default}
+.kor-mark-legend{margin-top:4px;font-size:11px;color:#d8cba9}
+.kor-mark-legend summary{cursor:pointer;color:#e6cd94;font-weight:bold;text-align:center;padding:3px}
+.kor-mark-legend h5{margin:6px 0 2px;color:#c7a96a;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid #4a3d24}
+.kor-mark-legend ul{list-style:none;margin:0;padding:0}
+.kor-mark-legend li{display:flex;gap:6px;align-items:flex-start;padding:2px 0}
+.kor-mark-legend li>i{width:14px;text-align:center;margin-top:2px;color:#f2dc9a}
+.kor-mark-legend li span{display:flex;flex-direction:column;min-width:0}
+.kor-mark-legend li small{color:#a99f86;font-size:10px;overflow-wrap:anywhere}
+.kor-mark-legend li.off{opacity:.55}.kor-mark-legend li.off>i{color:#7a7668}
+.kor-mark-hint{font-size:10px;color:#8f8770;margin:4px 0 0}
+.kor-stat-damage{margin-top:6px;font-size:11px;color:#f0a090;display:flex;gap:4px;align-items:center;flex-wrap:wrap}.kor-stat-damage button{width:22px;height:22px;padding:0;line-height:20px}
+.kor-talent-legend{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0;font-size:11px}
+.kor-ts{padding:2px 6px;border-radius:3px;border:1px solid currentColor}
+.kor-ts-auto{color:#2f7d3a}.kor-ts-partial{color:#a86d00}.kor-ts-pending{color:#8a3b2e}
+.kor-talent-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;margin:6px 0;align-items:start}
+.kor-talent-card{border:1px solid currentColor;border-left-width:5px;border-radius:3px;padding:4px 6px;background:rgba(255,255,255,.35);color:inherit}
+.kor-talent-card.kor-ts-auto{border-color:#2f7d3a}.kor-talent-card.kor-ts-partial{border-color:#d08a00;background:rgba(240,190,80,.15)}.kor-talent-card.kor-ts-pending{border-color:#b04a38;background:rgba(200,80,60,.12)}
+.kor-talent-card summary{cursor:pointer;color:#2a1d12}.kor-talent-card summary>i{width:14px}
+.kor-talent-card.kor-ts-auto summary>i{color:#2f7d3a}.kor-talent-card.kor-ts-partial summary>i{color:#a86d00}.kor-talent-card.kor-ts-pending summary>i{color:#b04a38}
+.kor-ts-label{float:right;font-size:10px;opacity:.8}
+.kor-talent-card p{margin:3px 0;font-size:11px;color:#2a1d12}.kor-ts-hint{font-style:italic;opacity:.85}.kor-ts-notes{opacity:.75}
+.kor-heal-row button{font-size:11px;padding:0 6px;line-height:20px;height:22px;width:auto}
+.kor-companions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;padding:4px 6px;border:1px dashed #7a6a4a;border-radius:3px}
+.kor-companions h4{margin:0 6px 0 0;font-size:12px;width:100%}
+.kor-companion{display:flex;align-items:center;gap:4px;font-size:11px;width:auto}
+.kor-companion img{width:22px;height:22px;border:0}
+.gwcs-damage-button{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:0 0 6px;padding:6px 8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:#fff;background:linear-gradient(180deg,#9b2a22,#6e1712);border:1px solid #c9503f;border-radius:4px;cursor:pointer;box-shadow:0 0 8px rgba(201,80,63,.35)}
+.gwcs-damage-button:hover{filter:brightness(1.15)}
+.kor-range-info{margin:0 0 6px;padding:4px 6px;border-left:3px solid #c9a24a;background:rgba(201,162,74,.08)}
+.kor-critical-row{display:flex;align-items:center;gap:4px}
+.kor-critical-row span{flex:1}
+.kor-critical-row button{width:22px;height:20px;line-height:1;padding:0}
+.kor-critical-row.active b{color:#e0533c}
+.kor-critical-track>div{background:#a8281c}
+.kor-critical-last{margin:2px 0 4px;color:#d9a08f}
+
+/* Нестандартное оружие со стаками свойств (своё правило): холодная латунь вместо обычной рамки. */
+.gwcs-root .gwcs-weapon-card.gwcs-weapon-card--stacked{border:2px solid #4f9fb3;box-shadow:inset 0 0 0 1px #1c3e47,0 0 6px rgba(79,159,179,.35)}
+.kor-property-stack{display:inline-flex;align-items:center;gap:3px;margin-left:4px}.kor-property-stack button{min-width:22px;padding:0 4px;line-height:18px}.kor-property-stack b{min-width:22px;text-align:center}
+/* Комбиоружие: двойная латунная кромка. */
+.gwcs-root .gwcs-weapon-card.gwcs-weapon-card--combi{border:3px double #c49a4a}
+.gwcs-root .gwcs-weapon-card.gwcs-weapon-card--combi.gwcs-weapon-card--stacked{border:3px double #4f9fb3}
+.gwcs-combi-note{display:block;opacity:.8;font-size:.85em}

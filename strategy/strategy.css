@@ -1,0 +1,56 @@
+/* 0.47.0: стратегическая карта */
+.kor-strategy-panel{--k-ink:#ece4cf;--k-gold:#c9a45c;--k-line:#5b4a36}
+.kor-strategy-panel .window-content{padding:0!important;background:#16110c!important;color:var(--k-ink)}
+.kst{display:flex;flex-direction:column;gap:8px;padding:10px;font-size:13px}
+.kst h4{margin:2px 0 4px;font-size:13px;color:var(--k-gold);border:0;display:flex;align-items:center;gap:6px}
+.kst-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:1px solid #8d6f3e;padding-bottom:6px}.kst-head b{color:var(--k-gold);letter-spacing:.05em}.kst-head span{font-size:11px;color:#c2b391}
+.kst-row,.kst-gm>.kst-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:3px 0}
+.kst-btn{width:auto!important;height:auto!important;line-height:1.25!important;padding:5px 9px!important;font-size:12px!important;background:#241b12!important;border:1px solid var(--k-line)!important;color:var(--k-ink)!important;border-radius:5px}
+.kst-btn:hover{border-color:var(--k-gold)!important}.kst-btn.primary{border-color:#b48a3a!important;background:#3a2a14!important}.kst-btn.danger{border-color:#9b4a3e!important;color:#f0b5a8!important}
+.kst-check{display:inline-flex;gap:5px;align-items:center;font-size:12px}.kst-check input{width:auto!important}
+.kst-note{margin:0;font-size:11px;color:#d9c08a}
+.kst-mode{border:1px solid #b48a3a;border-radius:6px;padding:6px 8px;background:#2c2010;font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.kst-gm,.kst-faction,.kst-region{border:1px solid var(--k-line);border-radius:7px;padding:8px;background:#1d160f}
+.kst-faction{border-left:4px solid var(--c)}.kst-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);border:1px solid #000}
+.kst-readies{display:flex;flex-wrap:wrap;gap:4px}.kst-ready{font-size:11px;padding:2px 6px;border-radius:10px;border:1px solid var(--c);opacity:.65}.kst-ready.on{opacity:1;background:#2c3a22}
+.kst-chips{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:#c2b391;margin-bottom:4px}.kst-chips b{color:var(--k-ink)}
+.kst-armies{display:flex;flex-direction:column;gap:3px;margin:5px 0}
+.kst-army{display:flex;flex-direction:column;padding:4px 7px;border:1px solid #3b2f22;border-radius:5px;background:#140f0a;cursor:pointer}.kst-army.on{border-color:var(--k-gold);background:#2a1f12}
+.kst-army small{font-size:11px;color:#bfae8a}.kst-army em{color:#f0a070;font-style:normal}
+.kst-army-card{border:1px solid #6b5536;border-radius:6px;padding:7px;background:#120d08;display:flex;flex-direction:column;gap:4px}
+.kst-units{width:100%;font-size:12px;border-collapse:collapse}.kst-units th{font-size:11px;color:#bfae8a;text-align:left}.kst-units td{padding:2px 3px;border-top:1px solid #2c2318}.kst-units input[type=checkbox]{width:auto!important}
+.kst-units small{color:#9c8f74}.kst-hp{width:52px!important;height:22px!important}
+.kst-route{display:flex;flex-direction:column;gap:4px;border:1px dashed #b48a3a;border-radius:5px;padding:5px;font-size:12px}
+.kst-battles{margin-top:6px}.kst-battle{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:12px;padding:3px 0;border-top:1px solid #2c2318}
+.kst-editor{margin-top:6px;border:1px solid #3b2f22;border-radius:5px;padding:5px 7px;background:#140f0a}.kst-editor summary{cursor:pointer;color:var(--k-gold)}
+.kst-region-edit{display:flex;flex-direction:column;gap:4px;margin-top:5px}.kst-region-edit label,.kst-form label{display:flex;flex-direction:column;gap:2px;font-size:12px}
+.kst-form{display:flex;flex-direction:column;gap:6px}.kst-form .kst-check{flex-direction:row}
+.kst-region p{margin:2px 0;font-size:12px}
+.kor-strat-chat h3{margin:0 0 4px;font-size:14px}.kor-strat-chat p{margin:2px 0;font-size:12px}
+/* 0.49.0: вкладки, значки армий, герои, поиск */
+.kst-head .kst-mini{margin-left:auto;padding:2px 6px!important}
+.kst-jid{width:100%}
+.kst-tabs{display:flex;gap:2px;border-bottom:1px solid #8d6f3e}
+.kst-tabs button{flex:1;width:auto!important;height:auto!important;line-height:1.2!important;padding:5px 3px!important;font-size:11px!important;background:#1d160f!important;border:1px solid #3b2f22!important;border-bottom:0!important;border-radius:5px 5px 0 0;color:#bfae8a!important}
+.kst-tabs button.on{background:#3a2a14!important;color:var(--k-ink)!important;border-color:#b48a3a!important}
+.kst-tab{display:flex;flex-direction:column;gap:6px;max-height:62vh;overflow-y:auto;padding-right:2px}
+.kst-army{flex-direction:row!important;align-items:center;gap:7px}.kst-army>span:last-child{display:flex;flex-direction:column;min-width:0}
+.kst-emb{flex:none;width:30px;height:30px;border-radius:50%;border:3px solid var(--c);background:#000;overflow:hidden;display:inline-flex}
+.kst-emb.big{width:46px;height:46px}.kst-emb img{width:100%;height:100%;object-fit:cover;border:0}
+.kst-card-head{display:flex;gap:8px;align-items:center}.kst-card-head>span:last-child{display:flex;flex-direction:column}.kst-card-head small{font-size:11px;color:#bfae8a}
+.kst-groups{display:flex;flex-direction:column;gap:3px}
+.kst-group{border:1px solid #3b2f22;border-radius:5px;background:#140f0a;padding:3px 6px}.kst-group summary{cursor:pointer;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.kst-group summary span{display:inline-flex;gap:5px;align-items:center}.kst-group summary img{width:22px;height:22px;border:0;border-radius:3px;object-fit:cover}.kst-group small{font-size:11px;color:#bfae8a}
+.kst-unit{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:1px 0 1px 10px;border-top:1px solid #241c13}
+.kst-action{display:flex;gap:6px;align-items:center;justify-content:space-between;border-top:1px solid #2c2318;padding:4px 0}.kst-action>div{display:flex;flex-direction:column}.kst-action small{font-size:11px;color:#bfae8a}
+.kst-action select{max-width:120px}
+.kst-clock{display:flex;gap:6px;align-items:center;font-size:12px}.kst-bar{flex:1;height:8px;border-radius:4px;background:#2c2318;overflow:hidden}.kst-bar i{display:block;height:100%;background:linear-gradient(90deg,#6a8f3a,#d07030,#d03040)}
+.kst-signal{display:flex;flex-direction:column;gap:3px}.kst-signal .kst-check{align-items:flex-start}.kst-signal small{display:block;color:#9c8f74}
+.kst-imgs{display:flex;flex-wrap:wrap;gap:6px}.kst-imgs label{flex-direction:row!important;align-items:center;gap:3px}.kst-imgs img{width:40px;height:40px;object-fit:cover;border:1px solid #5b4a36;border-radius:50%}
+/* 0.50.0: орбита, цепочка снабжения, артефакт */
+.kst-warn{margin:4px 0 0;font-size:11px;color:#ffb3a0;border-left:3px solid #c0392b;padding-left:6px}
+.kst-finale{border:1px solid #b48a3a;border-radius:6px;padding:6px 8px;background:#2a2008;font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.kst-finale i{color:#ffd24a}.kst-finale small{color:#d9c08a}
+.kst-emb>i{margin:auto;font-size:13px;color:var(--c)}
+.kst .kst-omen{margin:4px 0;padding:4px 6px;border-left:3px solid #8e2cc0;background:rgba(142,44,192,.12);border-radius:3px}
+.kst .kst-omen small{display:block;opacity:.75}
+.kst .kst-tag{display:inline-block;padding:1px 6px;margin:1px 2px;border-radius:8px;background:rgba(80,120,60,.25);border:1px solid rgba(80,120,60,.6);font-size:.85em}

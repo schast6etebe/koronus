@@ -1,0 +1,17 @@
+CHANGED-FILES-0.53.0.txt
+IMPLEMENTATION-0.53.0.md
+README.md
+character/scripts/main.mjs
+character/styles/sheet.css
+character/templates/sheet.hbs
+combat/fear.mjs
+features/model.mjs
+features/runtime.mjs
+system.json
+talents/coverage.mjs
+talents/expansion.mjs
+talents/model.mjs
+talents/runtime.mjs
+tests/talents-053.test.mjs
+weapons/quick-attack.mjs
+weapons/runtime.mjs

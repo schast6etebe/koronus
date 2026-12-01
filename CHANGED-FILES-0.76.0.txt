@@ -1,0 +1,7 @@
+./CHANGED-FILES-0.76.0.txt
+./system.json
+./README.md
+./IMPLEMENTATION-0.76.0.md
+./factions/scripts/relation-heroes.mjs
+./factions/scripts/npc-hero-gen.mjs
+./factions/tests/npc-hero-gen.test.mjs

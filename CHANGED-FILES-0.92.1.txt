@@ -1,0 +1,8 @@
+./system.json
+./README.md
+./CHANGED-FILES-0.92.1.txt
+./IMPLEMENTATION-0.92.0.md
+./battle/scripts/rules.mjs
+./battle/scripts/main.mjs
+./factions/scripts/ground-view.mjs
+./battle/tests/battle-sim.test.mjs

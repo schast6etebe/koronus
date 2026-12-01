@@ -1,0 +1,176 @@
+{
+ "0.107.0, кража 5 очков (48 партий)": {
+  "n": 48,
+  "f": {
+   "Манибег": {
+    "alive": 100,
+    "found": 41,
+    "foundMed": 54,
+    "raids": 19,
+    "raidOk": 10,
+    "wins": 9,
+    "winPct": 19,
+    "spent": 2177,
+    "peak": 57,
+    "baseLost": 0,
+    "baseLostMed": null,
+    "killed": 1199,
+    "lost": 919
+   },
+   "Рогал": {
+    "alive": 100,
+    "found": 42,
+    "foundMed": 53.0,
+    "raids": 16,
+    "raidOk": 11,
+    "wins": 8,
+    "winPct": 17,
+    "spent": 1592,
+    "peak": 30,
+    "baseLost": 0,
+    "baseLostMed": null,
+    "killed": 1803,
+    "lost": 571
+   },
+   "Карреон": {
+    "alive": 100,
+    "found": 48,
+    "foundMed": 40.0,
+    "raids": 44,
+    "raidOk": 24,
+    "wins": 20,
+    "winPct": 42,
+    "spent": 1584,
+    "peak": 21,
+    "baseLost": 0,
+    "baseLostMed": null,
+    "killed": 1198,
+    "lost": 914
+   },
+   "Орки": {
+    "alive": 100,
+    "found": 40,
+    "foundMed": 54.0,
+    "raids": 9,
+    "raidOk": 5,
+    "wins": 4,
+    "winPct": 8,
+    "spent": 1089,
+    "peak": 16,
+    "baseLost": 0,
+    "baseLostMed": null,
+    "killed": 1511,
+    "lost": 510
+   },
+   "Хаос": {
+    "alive": 100,
+    "found": 41,
+    "foundMed": 54,
+    "raids": 12,
+    "raidOk": 8,
+    "wins": 7,
+    "winPct": 15,
+    "spent": 2963,
+    "peak": 41,
+    "baseLost": 0,
+    "baseLostMed": null,
+    "killed": 783,
+    "lost": 3579
+   }
+  },
+  "none": 0,
+  "endMed": 66.0,
+  "exchange": 55,
+  "theft": [
+   373,
+   239
+  ]
+ },
+ "0.107.0, кража 3 очка — принято (24 партии)": {
+  "n": 24,
+  "f": {
+   "Манибег": {
+    "alive": 100,
+    "found": 23,
+    "foundMed": 53,
+    "raids": 13,
+    "raidOk": 7,
+    "wins": 4,
+    "winPct": 17,
+    "spent": 2255,
+    "peak": 60,
+    "baseLost": 0,
+    "baseLostMed": null,
+    "killed": 1241,
+    "lost": 1004
+   },
+   "Рогал": {
+    "alive": 100,
+    "found": 23,
+    "foundMed": 53,
+    "raids": 8,
+    "raidOk": 4,
+    "wins": 3,
+    "winPct": 12,
+    "spent": 1643,
+    "peak": 31,
+    "baseLost": 0,
+    "baseLostMed": null,
+    "killed": 1817,
+    "lost": 664
+   },
+   "Карреон": {
+    "alive": 100,
+    "found": 24,
+    "foundMed": 43.0,
+    "raids": 17,
+    "raidOk": 9,
+    "wins": 8,
+    "winPct": 33,
+    "spent": 1634,
+    "peak": 21,
+    "baseLost": 0,
+    "baseLostMed": null,
+    "killed": 1465,
+    "lost": 962
+   },
+   "Орки": {
+    "alive": 100,
+    "found": 24,
+    "foundMed": 52.0,
+    "raids": 7,
+    "raidOk": 5,
+    "wins": 4,
+    "winPct": 17,
+    "spent": 1162,
+    "peak": 17,
+    "baseLost": 0,
+    "baseLostMed": null,
+    "killed": 1664,
+    "lost": 539
+   },
+   "Хаос": {
+    "alive": 100,
+    "found": 24,
+    "foundMed": 52.0,
+    "raids": 5,
+    "raidOk": 5,
+    "wins": 4,
+    "winPct": 17,
+    "spent": 2929,
+    "peak": 40,
+    "baseLost": 0,
+    "baseLostMed": null,
+    "killed": 726,
+    "lost": 3743
+   }
+  },
+  "none": 1,
+  "endMed": 62.5,
+  "exchange": 60,
+  "theft": [
+   194,
+   126
+  ]
+ }
+}

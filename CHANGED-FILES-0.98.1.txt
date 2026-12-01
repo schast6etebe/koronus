@@ -1,0 +1,10 @@
+./system.json
+./README.md
+./CHANGED-FILES-0.98.1.txt
+./IMPLEMENTATION-0.98.1.md
+./strategy/terrain.mjs
+./strategy/tactical.mjs
+./strategy/turn.mjs
+./strategy/runtime.mjs
+./strategy/panel.mjs
+./strategy/tests/heroes-signal.test.mjs

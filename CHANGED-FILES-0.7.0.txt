@@ -1,0 +1,35 @@
+Изменения 0.7.0 относительно установочного ZIP 0.6.0
+
+Добавлен: CHANGED-FILES-0.7.0.txt
+Добавлен: IMPLEMENTATION-0.7.0.md
+Добавлен: USAGE-0.7.0.md
+Добавлен: VALIDATION-0.7.0.txt
+Добавлен: gm/permissions.mjs
+Добавлен: gm/runtime.mjs
+Добавлен: gm/ui.mjs
+Добавлен: psychic/catalog.mjs
+Добавлен: psychic/model.mjs
+Добавлен: psychic/runtime.mjs
+Добавлен: psychic/tables.mjs
+Добавлен: psychic/ui.mjs
+Добавлен: tests/psychic-browser.py
+Добавлен: tests/psychic.test.mjs
+Изменён: README.md
+Изменён: battle/scripts/main.mjs
+Изменён: character/scripts/main.mjs
+Изменён: character/styles/sheet.css
+Изменён: character/templates/sheet.hbs
+Изменён: core/actions.mjs
+Изменён: cyber/runtime.mjs
+Изменён: features/model.mjs
+Изменён: features/runtime.mjs
+Изменён: features/ui.mjs
+Изменён: main.mjs
+Изменён: play/ui.mjs
+Изменён: system.json
+Изменён: tests/helpers/equipment-world.mjs
+Изменён: tests/inventory-ui.html
+Изменён: tests/rules.test.mjs
+Изменён: weapons/effects.mjs
+Изменён: weapons/runtime.mjs
+Изменён: weapons/states.mjs

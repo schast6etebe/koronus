@@ -1,0 +1,14 @@
+CHANGED-FILES-0.51.0.txt
+IMPLEMENTATION-0.51.0.md
+README.md
+character/scripts/main.mjs
+character/styles/sheet.css
+character/templates/sheet.hbs
+combat/hud.css
+combat/hud.mjs
+defenses/armor-catalog.mjs
+defenses/effect-marks.mjs
+system.json
+tests/effect-marks.test.mjs
+tests/weapon-library-completion.test.mjs
+weapons/ork-guide-catalog.mjs

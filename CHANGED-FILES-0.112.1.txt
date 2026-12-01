@@ -1,0 +1,7 @@
+./IMPLEMENTATION-0.112.1.md
+./system.json
+./README.md
+./CHANGED-FILES-0.112.1.txt
+./battle/scripts/unique-abilities.mjs
+./battle/scripts/unique-abilities.test.mjs
+./battle/scripts/main.mjs

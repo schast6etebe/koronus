@@ -1,0 +1,7 @@
+./CHANGED-FILES-0.75.1.txt
+./system.json
+./README.md
+./IMPLEMENTATION-0.75.1.md
+./strategy/tactical.mjs
+./strategy/tests/tactical.test.mjs
+./factions/templates/sheet.hbs

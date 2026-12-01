@@ -1,0 +1,11 @@
+./CHANGED-FILES-0.98.2.txt
+./system.json
+./README.md
+./PLAYTEST-0.98.1.md
+./IMPLEMENTATION-0.98.2.md
+./factions/templates/sheet.hbs
+./battle/scripts/roster.mjs
+./factions/scripts/ground.mjs
+./factions/scripts/main.mjs
+./factions/tests/ground.test.mjs
+./character/scripts/themes.mjs

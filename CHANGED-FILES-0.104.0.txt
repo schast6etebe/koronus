@@ -1,0 +1,14 @@
+./CHANGED-FILES-0.104.0.txt
+./IMPLEMENTATION-0.104.0.md
+./system.json
+./README.md
+./battle/scripts/army-weapons.mjs
+./battle/scripts/unit-value.mjs
+./tools/battle-core.mjs
+./tools/campaign-aggregate.py
+./tools/sim-campaign.mjs
+./tools/campaign-engine-0.104.0-b.jsonl
+./tools/campaign-engine-0.104.0-a.jsonl
+./tools/battle-worker.mjs
+./factions/scripts/ground.mjs
+./strategy/tests/spoils.test.mjs

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 112" role="img" aria-label="Хаос">
+<defs><radialGradient id="g"><stop stop-color="#5c252d"/><stop offset="1" stop-color="#08130f"/></radialGradient></defs>
+<path d="M4 5 H86 L84 78 L45 109 L6 78Z" fill="url(#g)" stroke="#de9b9c" stroke-width="2"/>
+<path d="M17 19 H73 M15 84 L45 100 L75 84" fill="none" stroke="#de9b9c" opacity=".6"/>
+<path d="M45 13 L52 35 L75 26 L63 49 L84 59 L60 62 L61 87 L45 68 L29 87 L30 62 L6 59 L27 49 L15 26 L38 35 Z" fill="none" stroke="#f4b9aa" stroke-width="5" stroke-linejoin="round"/><circle cx="45" cy="51" r="11" fill="#5a171d" stroke="#f4b9aa" stroke-width="2"/>
+</svg>

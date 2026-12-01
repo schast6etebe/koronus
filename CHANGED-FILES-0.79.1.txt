@@ -1,0 +1,10 @@
+./CHANGED-FILES-0.79.1.txt
+./system.json
+./README.md
+./IMPLEMENTATION-0.79.1.md
+./combat/reaction-prompt.mjs
+./tests/combat-flow.test.mjs
+./tests/weapon-runtime.test.mjs
+./weapons/scene-context.mjs
+./weapons/effects.mjs
+./weapons/runtime.mjs

@@ -1,0 +1,13 @@
+./CHANGED-FILES-0.87.2.txt
+./system.json
+./README.md
+./IMPLEMENTATION-0.87.2.md
+./combat/hud.mjs
+./features/model.mjs
+./ui/initiative-bar.mjs
+./weapons/runtime.mjs
+./space/panel.mjs
+./battle/templates/panel.hbs
+./battle/tests/army-weapons.test.mjs
+./battle/scripts/army-weapons.mjs
+./battle/scripts/main.mjs

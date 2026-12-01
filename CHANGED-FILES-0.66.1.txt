@@ -1,0 +1,4 @@
+./CHANGED-FILES-0.66.1.txt
+./IMPLEMENTATION-0.66.0.md
+./origins/weirdboy-advances.mjs
+./system.json

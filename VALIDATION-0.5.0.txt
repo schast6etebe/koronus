@@ -1,0 +1,13 @@
+Koronus 0.5.0 — validation
+Target Foundry VTT 14.370
+
+node --test **/*.test.mjs
+300 tests: PASS; 0 failures
+
+PASS: 25 weapon + all equipment toggles, persistence, exclusions, radius, scroll at 3 viewport sizes; 38 FX lifecycle/dedup/off; no browser errors.
+PASS: real character template, four category surfaces, single-choice item creation, one context dialog, minimal drug consumption, 27 implants, installation, six dynamic armor zones, field persistence; no page errors.
+
+88 ES modules: PASS
+4 Handlebars templates: PASS
+
+Document/Graphics APIs are mocked. No licensed Foundry server or live multiplayer acceptance was run.

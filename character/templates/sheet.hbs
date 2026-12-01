@@ -1,0 +1,291 @@
+<div class="gwcs-root gwcs-theme-{{sheetTheme.id}}" data-gwcs-theme="{{sheetTheme.id}}" data-gwcs-career="{{sheetTheme.career}}">
+  <div class="gwcs-masthead"><div class="gwcs-mast-side"><i class="{{sheetTheme.icon}}"></i> {{sheetTheme.brand}} <small>{{sheetTheme.subtitle}}</small></div><div class="gwcs-mast-title"><span>{{sheetTheme.glyph}}</span> {{sheetTheme.heading}} <span>{{sheetTheme.glyph}}</span></div><button type="button" class="gwcs-base-button" data-action="gwOriginal"><i class="fa-solid fa-arrow-up-right-from-square"></i> Действия и ресурсы</button></div>
+  <div class="kor-play-summary">{{#if isGM}}<button type="button" data-action="gwGM" class="{{#if gmMode}}kor-gm-active{{/if}}">РЕЖИМ ГМ{{#if gmMode}} · ВКЛ{{/if}}</button>{{/if}}</div>
+  <nav class="gwcs-tabs">
+    {{#each tabs}}<button type="button" data-action="gwTab" data-tab="{{id}}" class="gwcs-tab {{#if selected}}active{{/if}}" {{#if locked}}aria-disabled="true" title="{{reason}}"{{/if}}><i class="{{icon}}"></i> {{name}}</button>{{/each}}
+  </nav>
+  <div class="gwcs-body">
+    <aside class="gwcs-identity">
+      <div class="gwcs-photo-frame {{#if actorPortraitIsRoleArt}}gwcs-role-portrait{{/if}}">{{#if canEdit}}<button type="button" class="gwcs-photo-pick" data-action="gwAvatar" title="Изменить портрет персонажа" aria-label="Изменить портрет персонажа"><img class="gwcs-photo" src="{{actorImg}}" alt="Портрет {{actorName}}"/><span class="gwcs-photo-pick-label"><i class="fa-solid fa-camera"></i> Изменить портрет</span></button>{{else}}<img class="gwcs-photo" src="{{actorImg}}" alt="Портрет {{actorName}}"/>{{/if}}{{#if actorPortraitIsRoleArt}}<span class="gwcs-role-portrait-seal" aria-hidden="true"><i class="{{sheetTheme.icon}}"></i></span>{{/if}}<div class="gwcs-photo-caption"><small>{{#if actorPortraitIsRoleArt}}{{sheetTheme.heading}}{{else}}ЛИЧНОЕ ДОСЬЕ{{/if}}</small><strong>{{actorName}}</strong></div></div>
+      <details class="gwcs-death-panel"><summary>Проверка смерти · {{#if bleedingDead}}погиб{{else}}{{#if bleeding}}кровотечение{{else}}нет кровотечения{{/if}}{{/if}}</summary><p>При кровотечении каждый раунд есть 10% риска смерти. «Крепкий орешек» даёт два броска; смерть наступает только при двух смертельных результатах.</p><p>{{#if dieHard}}Крепкий орешек: действует.{{else}}Крепкий орешек: отсутствует.{{/if}}</p><button type="button" data-action="gwBleeding" {{#unless canEdit}}disabled{{/unless}}>{{#if bleeding}}Снять отметку кровотечения{{else}}Отметить кровотечение{{/if}}</button><button type="button" data-action="gwDeathCheck" {{#unless bleeding}}disabled{{/unless}}>Бросить проверку</button></details>
+      <div class="gwcs-tagline"><i class="{{sheetTheme.icon}}"></i> {{sheetTheme.tagline}}</div>
+      {{#if canEdit}}<div class="gwcs-name-editor"><label>Имя персонажа <input name="gwcs-name" value="{{actorName}}" maxlength="110"></label><button type="button" data-action="gwSaveName" title="Сохранить имя в Rogue Trader">Сохранить</button></div>{{/if}}
+      <div class="gwcs-identity-details">
+        <div><span>Персонаж</span><b>{{actorName}}</b></div>
+        <div><span>Тип записи</span><b>{{actorType}}</b></div>
+        {{#each background}}<div><span>{{label}}</span><b>{{value}}</b></div>{{/each}}
+      </div>
+      <button type="button" class="gwcs-dynasty-button" data-action="gwDynasty"><i class="fa-solid fa-chess-rook"></i> Открыть династию</button>
+      <p class="gwcs-aside-note">Характеристики и навыки используют данные Rogue Trader. Новый боевой инвентарь сохраняется в полях этого же персонажа; штатные предметы доступны отдельно.</p>
+      <div class="gwcs-ornament">{{sheetTheme.glyph}} · ✦ · {{sheetTheme.glyph}}</div>
+    </aside>
+    <main class="gwcs-main">
+      <div class="gwcs-main-top">
+        <section class="gwcs-characteristics">
+          <h2><span>{{sheetTheme.glyph}}</span> ХАРАКТЕРИСТИКИ <span>{{sheetTheme.glyph}}</span> <button type="button" class="gwcs-all-stats-gear" data-action="gwAllStats" title="Открыть общую таблицу формул девяти характеристик" {{#unless canEdit}}disabled{{/unless}}><i class="fa-solid fa-gears"></i> Формулы</button></h2>
+          <div class="gwcs-stats">
+            {{#each stats}}
+              <div class="gwcs-stat">
+                <div class="gwcs-stat-top"><span class="gwcs-stat-title">{{name}}</span><span class="gwcs-stat-id">{{short}}</span></div>
+                <button type="button" class="gwcs-stat-roll" data-action="gwRoll" data-stat="{{id}}" title="Проверка {{name}}: к100 против итогового значения" {{#unless available}}disabled{{/unless}}>
+                  <span class="gwcs-stat-bonus" title="Бонус характеристики — десятки значения">БОНУС {{#if available}}{{bonus}}{{else}}—{{/if}}</span>
+                  <b class="gwcs-stat-value">{{#if available}}{{value}}{{else}}—{{/if}}</b>
+                  <span class="gwcs-stat-footer"><i class="fa-solid fa-dice-d10"></i> к100</span>
+                </button>
+                <div class="gwcs-stat-bottom"><div class="gwcs-pips" aria-label="Уровни прокачки характеристики {{name}}">
+                  {{#each pips}}<button type="button" data-action="gwStatPip" data-stat="{{../id}}" data-level="{{level}}" class="gwcs-pip {{#if active}}active{{/if}}" title="{{level}} ур.: +{{level}} × 5" {{#if locked}}disabled{{else}}{{#unless @root.canEdit}}disabled{{/unless}}{{/if}}></button>{{/each}}
+                </div>
+                </div>
+              </div>
+            {{/each}}
+          </div>
+        </section>
+        <div class="gwcs-summary-strip">
+          <div><span>Очки судьбы</span><b>{{display.fate}}</b></div>
+          <div><span>Опыт доступен</span><b>{{display.xp}}</b></div>
+          <div><span>Опыт всего</span><b>{{display.xpTotal}}</b></div>
+          <div><span>Пси-рейтинг</span><b>{{display.psy}}</b></div>
+        </div>
+        <div class="gwcs-initiative-actions"><strong>{{#if inCombat}}Инициатива: {{#if initiativeSet}}{{initiativeValue}}{{else}}не брошена{{/if}}{{else}}Можно вступить в текущий бой до броска инициативы{{/if}}</strong>{{#unless inCombat}}<button type="button" data-action="gwJoinCombat">Вступить в бой без броска</button>{{/unless}}<button type="button" data-action="gwInitiative" {{#if initiativeSet}}disabled{{/if}}>{{#if initiativePending}}Выбрать бонус и бросить{{else}}Бросить инициативу{{/if}}</button>{{#if hasCombatFormation}}<button type="button" data-action="gwFormation">Предложить боевое построение</button>{{/if}}</div>
+      </div>
+      {{#if isOverview}}
+        <div class="gwcs-section-title"><i class="fa-solid fa-book-open"></i> СВОДКА ПЕРСОНАЖА</div>
+        <div class="gwcs-overview-grid">
+          <section class="gwcs-panel parchment">
+            <h3>БАЗОВЫЕ НАВЫКИ <button type="button" data-action="gwTab" data-tab="skills" title="Показать все навыки"><i class="fa-solid fa-arrow-up-right-from-square"></i></button></h3>
+            <div class="gwcs-skill-rows">{{#each skillsOne}}<div class="gwcs-skill-row"><span>{{name}} <small>({{short}})</small></span><button type="button" class="gwcs-skill-roll" data-action="gwSkillRoll" data-skill="{{key}}" title="Бросок к100 · {{short}}">{{value}} <i class="fa-solid fa-dice-d10"></i></button></div>{{/each}}</div>
+          </section>
+          <section class="gwcs-panel parchment">
+            <h3>ПРОДВИНУТЫЕ НАВЫКИ <button type="button" data-action="gwTab" data-tab="skills" title="Показать все навыки"><i class="fa-solid fa-arrow-up-right-from-square"></i></button></h3>
+            <div class="gwcs-skill-rows">{{#each skillsTwo}}<div class="gwcs-skill-row"><span>{{name}} <small>({{short}})</small></span><button type="button" class="gwcs-skill-roll" data-action="gwSkillRoll" data-skill="{{key}}" title="Бросок к100 · {{short}}">{{value}} <i class="fa-solid fa-dice-d10"></i></button></div>{{/each}}</div>
+          </section>
+        </div>
+        <div class="gwcs-section-title"><i class="fa-solid fa-language"></i> ЯЗЫКИ, ВОЖДЕНИЕ И ПИЛОТИРОВАНИЕ</div>
+        <div class="gwcs-overview-grid gwcs-known-grid">
+          {{#each knownGroups}}
+          <section class="gwcs-panel parchment gwcs-known-panel"><h3>{{label}} <button type="button" data-action="gwTab" data-tab="skills" title="Управлять специализациями"><i class="fa-solid fa-arrow-up-right-from-square"></i></button></h3>
+            {{#each specialities}}
+              <div class="gwcs-known-entry"><span>{{label}} <small>{{stageLabel}}</small></span>
+                <button type="button" data-action="gwShowKnown" data-skill="{{../key}}" data-speciality="{{key}}" title="Показать умение в чате"><i class="fa-solid fa-comment"></i></button>
+                <button type="button" data-action="gwSkillRoll" data-skill="{{../key}}" data-speciality="{{key}}" title="Проверка к100"><i class="fa-solid fa-dice-d10"></i></button></div>
+            {{else}}<p class="gwcs-muted gwcs-known-empty">Пока не отмечено известных специализаций.</p>{{/each}}
+          </section>
+          {{/each}}
+        </div>
+        <div class="gwcs-quick-panels">
+          <div class="gwcs-quick"><h3><i class="fa-solid fa-crosshairs"></i> БОЕВОЙ ПРОФИЛЬ</h3><div><span>Оружие</span><b>{{items.combat.length}} зап.</b></div><div><span>Таланты</span><b>{{items.talents.length}} зап.</b></div><button type="button" data-action="gwTab" data-tab="combat">Подробнее</button></div>
+          <div class="gwcs-quick"><h3><i class="fa-solid fa-eye"></i> ПСАЙКАНА</h3><div><span>Пси-рейтинг</span><b>{{display.psy}}</b></div><div><span>Силы</span><b>{{items.psychic.length}}</b></div><button type="button" data-action="gwTab" data-tab="psychic" {{#if psychicLocked}}aria-disabled="true" title="Псайкана недоступна: нет даже 1 пси-рейтинга."{{/if}}>Подробнее</button></div>
+          <div class="gwcs-quick"><h3><i class="fa-solid fa-feather"></i> ХРОНИКА</h3><p>Сохраняй историю и личные заметки персонажа.</p><button type="button" data-action="gwOpenNotes">Открыть журнал</button></div>
+        </div>
+        <section class="gwcs-personal-state"><button type="button" data-action="gwPersonalState">Состояние · опьянение {{intoxication}} · зависимость {{dependence}}{{#if hiddenCavity}} · скрытая полость{{/if}}</button>{{#if frenzyActive}}<strong>Неистовство активно</strong>{{/if}}</section>
+      {{/if}}
+      {{#if isSkills}}
+        <section class="gwcs-panel parchment gwcs-full"><h3>НАВЫКИ И СПЕЦИАЛИЗАЦИИ <small>{{skills.length}} записей</small></h3>
+        <div class="gwcs-skill-legend"><span>Базовые: <b>Изучен · +10 · +20</b></span><span>Продвинутые: <b>Базовый (½) · Изучен · +10 · +20</b></span></div><input type="search" data-gwcs-search placeholder="Найти навык..." class="gwcs-search" />
+        <h4 class="gwcs-group-heading">Базовые и продвинутые навыки</h4>
+        <div class="gwcs-skill-rows gwcs-skills-complete">{{#each skillsCore}}
+          <div class="gwcs-skill-entry" data-gwcs-skill-row>
+            <div class="gwcs-skill-mainline">
+              <span class="gwcs-skill-label" title="{{#if basic}}Базовый навык{{else}}Продвинутый навык{{/if}}">{{name}} <small>({{short}})</small></span>
+              <span class="gwcs-skill-level" title="{{#if basic}}Изучен · +10 · +20{{else}}Базовый · Изучен · +10 · +20{{/if}}">
+                {{#each pips}}<button type="button" class="gwcs-pip gwcs-skill-pip {{#if active}}active{{/if}}" data-action="gwSkillPip" data-skill="{{../key}}" data-level="{{level}}" title="{{title}}" {{#unless @root.canEdit}}disabled{{/unless}}></button>{{/each}}
+              </span>
+              <span class="gwcs-skill-attributes" title="Текущая характеристика для проверки">{{short}}</span>
+              <button type="button" class="gwcs-skill-roll" data-action="gwSkillRoll" data-skill="{{key}}" title="Бросить к100 против {{value}}">{{value}} <i class="fa-solid fa-dice-d10"></i></button>
+              <button type="button" class="gwcs-skill-gear" data-action="gwSkillEdit" data-skill="{{key}}" title="Настроить характеристику, модификаторы и формулу" {{#unless @root.canEdit}}disabled{{/unless}}><i class="fa-solid fa-gear"></i></button>
+            </div>
+            {{#if hasSpecialities}}<details class="gwcs-skill-specialities"><summary>Специализации: {{specialities.length}}</summary>
+              {{#each specialities}}<div class="gwcs-skill-subline"><span>{{label}}</span><span class="gwcs-skill-level">
+                {{#each pips}}<button type="button" class="gwcs-pip gwcs-skill-pip {{#if active}}active{{/if}}" data-action="{{#if ../custom}}gwCustomPip{{else}}gwSpecPip{{/if}}" data-skill="{{../../key}}" data-speciality="{{../key}}" data-level="{{level}}" {{#unless @root.canEdit}}disabled{{/unless}} title="{{title}}"></button>{{/each}}
+              </span><button type="button" class="gwcs-known-show" data-action="gwShowKnown" data-skill="{{../key}}" data-speciality="{{key}}" title="Показать в чате" {{#unless known}}disabled{{/unless}}><i class="fa-solid fa-comment"></i></button>
+              <button type="button" class="gwcs-skill-roll" data-action="gwSkillRoll" data-skill="{{../key}}" data-speciality="{{key}}" title="Проверить эту специализацию">к100</button>
+              {{#if custom}}{{#if @root.canEdit}}<button type="button" class="gwcs-known-remove" data-action="gwRemoveCustom" data-skill="{{../key}}" data-speciality="{{key}}" title="Удалить пользовательскую запись"><i class="fa-solid fa-trash"></i></button>{{/if}}{{/if}}
+              </div>{{/each}}
+              {{#if canAddCustom}}{{#if @root.canEdit}}<button type="button" class="gwcs-inline-button gwcs-add-custom" data-action="gwAddCustom" data-skill="{{key}}"><i class="fa-solid fa-plus"></i> {{#if isLanguage}}Добавить язык{{else}}Добавить вид транспорта{{/if}}</button>{{/if}}{{/if}}
+            </details>{{/if}}
+          </div>{{/each}}</div>
+        <h4 class="gwcs-group-heading">Дополнительные навыки и специализации</h4>
+        <div class="gwcs-skill-rows gwcs-skills-complete">{{#each skillsExtra}}
+          <div class="gwcs-skill-entry" data-gwcs-skill-row>
+            <div class="gwcs-skill-mainline">
+              <span class="gwcs-skill-label" title="{{#if basic}}Базовый навык{{else}}Продвинутый навык{{/if}}">{{name}} <small>({{short}})</small></span>
+              <span class="gwcs-skill-level" title="{{#if basic}}Изучен · +10 · +20{{else}}Базовый · Изучен · +10 · +20{{/if}}">
+                {{#each pips}}<button type="button" class="gwcs-pip gwcs-skill-pip {{#if active}}active{{/if}}" data-action="gwSkillPip" data-skill="{{../key}}" data-level="{{level}}" title="{{title}}" {{#unless @root.canEdit}}disabled{{/unless}}></button>{{/each}}
+              </span>
+              <span class="gwcs-skill-attributes" title="Текущая характеристика для проверки">{{short}}</span>
+              <button type="button" class="gwcs-skill-roll" data-action="gwSkillRoll" data-skill="{{key}}" title="Бросить к100 против {{value}}">{{value}} <i class="fa-solid fa-dice-d10"></i></button>
+              <button type="button" class="gwcs-skill-gear" data-action="gwSkillEdit" data-skill="{{key}}" title="Настроить характеристику, модификаторы и формулу" {{#unless @root.canEdit}}disabled{{/unless}}><i class="fa-solid fa-gear"></i></button>
+            </div>
+            {{#if hasSpecialities}}<details class="gwcs-skill-specialities"><summary>Специализации: {{specialities.length}}</summary>
+              {{#each specialities}}<div class="gwcs-skill-subline"><span>{{label}}</span><span class="gwcs-skill-level">
+                {{#each pips}}<button type="button" class="gwcs-pip gwcs-skill-pip {{#if active}}active{{/if}}" data-action="{{#if ../custom}}gwCustomPip{{else}}gwSpecPip{{/if}}" data-skill="{{../../key}}" data-speciality="{{../key}}" data-level="{{level}}" {{#unless @root.canEdit}}disabled{{/unless}} title="{{title}}"></button>{{/each}}
+              </span><button type="button" class="gwcs-known-show" data-action="gwShowKnown" data-skill="{{../key}}" data-speciality="{{key}}" title="Показать в чате" {{#unless known}}disabled{{/unless}}><i class="fa-solid fa-comment"></i></button>
+              <button type="button" class="gwcs-skill-roll" data-action="gwSkillRoll" data-skill="{{../key}}" data-speciality="{{key}}" title="Проверить эту специализацию">к100</button>
+              {{#if custom}}{{#if @root.canEdit}}<button type="button" class="gwcs-known-remove" data-action="gwRemoveCustom" data-skill="{{../key}}" data-speciality="{{key}}" title="Удалить пользовательскую запись"><i class="fa-solid fa-trash"></i></button>{{/if}}{{/if}}
+              </div>{{/each}}
+              {{#if canAddCustom}}{{#if @root.canEdit}}<button type="button" class="gwcs-inline-button gwcs-add-custom" data-action="gwAddCustom" data-skill="{{key}}"><i class="fa-solid fa-plus"></i> {{#if isLanguage}}Добавить язык{{else}}Добавить вид транспорта{{/if}}</button>{{/if}}{{/if}}
+            </details>{{/if}}
+          </div>{{/each}}</div>
+        <p class="gwcs-muted">Базовые навыки: Изучен / +10 / +20. Продвинутые: Базовый (проверка по половине характеристики) / Изучен / +10 / +20. Группы языков и вождения имеют те же четыре ступени. Шестерёнка навыка меняет характеристику и формулу. Пользовательские языки и виды транспорта хранятся в данных модуля; существующие системные навыки не удаляются. Опыт автоматически не списывается.</p></section>
+      {{/if}}
+      {{#if isCombat}}
+        <section class="gwcs-combat-root">
+          <h3 class="gwcs-combat-title">{{sheetTheme.glyph}} БОЕВОЕ СНАРЯЖЕНИЕ {{sheetTheme.glyph}}</h3>
+          <nav class="gwcs-combat-tabs" aria-label="Подразделы боя">
+            {{#each combatSections}}
+              <button type="button" data-action="gwCombatTab" data-section="{{id}}" class="{{#if active}}active{{/if}}"><i class="{{icon}}"></i> {{label}}</button>
+            {{/each}}
+          </nav>
+          <div class="gwcs-carry-box" title="Считаются оружие, броня и снаряжение с отметкой «При себе», даже если они не используются"><i class="fa-solid fa-weight-hanging"></i> Вес при себе: <b>{{carry.current}} / {{carry.max}} кг</b>{{#if carry.unknown.length}}<small>Вес не указан у {{carry.unknown.length}} предметов</small>{{/if}}{{#if carry.outsideTable}}<small>Предел выше таблицы книги; определяет ведущий</small>{{/if}}</div>
+          {{#if isWeaponSection}}
+          <div class="gwcs-combat-toolbar"><strong>ОРУЖЕЙНАЯ ПАЛУБА</strong><button type="button" data-action="gwWeaponConditions">Состояния / освобождение</button>{{#if canEdit}}<button type="button" data-action="gwWeaponCatalog"><i class="fa-solid fa-plus"></i> Добавить оружие</button>{{/if}}</div>
+          <p class="gwcs-combat-help">«Атаковать» определяет попадания (для дальнего оружия — и расход боеприпасов); «Урон» бросает отдельный урон за каждое попадание. Можно создать сколько угодно единиц холодного и дальнобойного оружия. «В руках» отмечает активное вооружение. Тип меняется через «Изменить» без удаления записи.</p>
+          {{#each weaponViews}}
+          <article class="gwcs-weapon-card{{#if stacked}} gwcs-weapon-card--stacked{{/if}}{{#if isCombi}} gwcs-weapon-card--combi{{/if}}"{{#if stacked}} title="Нестандартное оружие: {{stackedLabel}}"{{/if}}>
+            <div class="gwcs-weapon-header">
+              <div class="gwcs-weapon-name"><i class="fa-solid fa-skull"></i><span><small>{{kindLabel}}{{#if isCombi}} · {{#if combiUnder}}подствольный ствол{{else}}главный ствол{{/if}}{{/if}}</small><strong>{{name}}</strong>{{#if isCombi}}<small class="gwcs-combi-note">{{combiLabel}}</small>{{/if}}</span></div>
+              <div class="gwcs-weapon-actions">
+                <button type="button" data-action="gwWeaponRoll" data-id="{{id}}" data-roll="attack" title="Проверка атаки к100"><i class="fa-solid fa-crosshairs"></i> Атаковать</button>
+                <button type="button" data-action="gwWeaponRoll" data-id="{{id}}" data-roll="damage" title="Отдельные броски урона за попадания"><i class="fa-solid fa-burst"></i> Урон</button>
+                
+                {{#if isCombi}}<button type="button" data-action="gwWeaponBarrel" data-id="{{id}}" {{#unless @root.canEdit}}disabled{{/unless}} title="Сменить ствол. Из двух стволов сразу стрелять нельзя."><i class="fa-solid fa-right-left"></i> {{#if combiUnder}}На главный{{else}}На подствольный{{/if}}</button>{{/if}}
+                {{#unless isRanged}}<button type="button" data-action="gwWeaponRoll" data-id="{{id}}" data-roll="parry" title="Парирование по НББ"><i class="fa-solid fa-shield"></i> ПАРИРОВАТЬ</button>{{/unless}}
+              </div>
+            </div>
+            <div class="gwcs-weapon-stats">
+              {{#if isRanged}}
+                <div><small>ДАЛЬНОСТЬ</small><b>{{range}} м</b></div>
+                <div><small>ДОСТУПНЫЕ РЕЖИМЫ ОГНЯ</small><b>{{fireModesLabel}}</b></div>
+                <div><small>УРОН</small><b>{{damage}}</b></div>
+                <div><small>ТИП УРОНА</small><b>{{damageType}}</b></div>
+                <div><small>ЗАКЛИНИВАНИЕ</small><b>{{jam}}+</b></div>
+                <div><small>БОЕПРИПАСЫ</small><b>{{ammo}} / {{ammoMax}}</b></div>
+                <div><small>ЗАПАС ПРИ СЕБЕ</small><b>{{ammoReserve}}</b></div>
+                <div><small>ПЕРЕЗАРЯДКА</small><b>{{reloadEffective}} ЧД</b></div>
+                <div><small>ПРОБИВАНИЕ</small><b>{{penetration}}</b></div>
+              {{else}}
+                <div><small>УРОН</small><b>{{damage}}</b></div>
+                <div><small>ПРОБИВАНИЕ</small><b>{{penetration}}</b></div>
+                <div><small>ДАЛЬНОСТЬ</small><b>1 клетка</b></div>
+                <div><small>ТИП УРОНА</small><b>{{damageType}}</b></div>
+              {{/if}}
+              <div><small>ВЕС</small><b>{{#if weightKnown}}{{weight}} кг{{else}}Не указан{{/if}}</b></div>
+              <div><small>ТИП ОРУЖИЯ</small><b>{{weaponClass}}</b></div>
+            </div>
+            <div class="gwcs-weapon-traits">
+              <strong>ОСОБЫЕ СВОЙСТВА</strong>
+              {{#each selectedTraits}}<span title="{{detail}}">{{name}}</span>{{else}}<em>Не назначены</em>{{/each}}
+            </div>
+            {{#if notes}}<p class="gwcs-combat-notes">{{notes}}</p>{{/if}}{{#if ammoProfileNotes}}<p class="gwcs-combat-notes">Выбранный боеприпас: {{ammoProfileLabel}}. {{ammoProfileNotes}}</p>{{/if}}
+            <div class="gwcs-combat-card-footer">
+              <span class="gwcs-weapon-possession"><button type="button" data-action="gwWeaponCarry" data-id="{{id}}" class="gwcs-equip {{#if carried}}equipped{{/if}}" {{#unless @root.canEdit}}disabled{{/unless}} title="Оружие в инвентаре, но не обязательно в руках">{{#if carried}}✓ При себе{{else}}Взять с собой{{/if}}</button><button type="button" data-action="gwWeaponEquip" data-id="{{id}}" class="gwcs-equip {{#if equipped}}equipped{{/if}}" {{#unless @root.canEdit}}disabled{{/unless}} title="Использовать в руках, учитывается занятость двух рук"><i class="fa-{{#if equipped}}solid{{else}}regular{{/if}} fa-square-check"></i> {{#if equipped}}В РУКАХ{{else}}Взять в руки{{/if}}</button></span>
+              {{#if destroyed}}<span>⚠ Уничтожено</span>{{/if}}{{#if cooldown}}<span>⌛ {{cooldownLabel}} · {{cooldown}} раунд(а)</span>{{/if}}{{#if reloadRemaining}}<span>Перезарядка: {{reloadRemaining}} ЧД</span>{{/if}}
+              {{#if isRanged}}<button type="button" data-action="gwWeaponRoll" data-id="{{id}}" data-roll="reload">Перезарядить · 1 ЧД</button>{{/if}}
+              {{#if jammed}}<button type="button" data-action="gwWeaponClearJam" data-id="{{id}}" title="Полное действие: проверка стрельбы; боезапас теряется" {{#unless @root.canEdit}}disabled{{/unless}}>⚠ Заклинило</button>{{/if}}
+              {{#if @root.canEdit}}
+                <button type="button" data-action="gwWeaponEdit" data-id="{{id}}"><i class="fa-solid fa-pen"></i> Изменить</button>
+                <button type="button" data-action="gwWeaponTraits" data-id="{{id}}"><i class="fa-solid fa-gears"></i> Особые свойства</button>
+                <button type="button" data-action="gwWeaponUpgrades" data-id="{{id}}"><i class="fa-solid fa-screwdriver-wrench"></i> Улучшения</button>
+                {{#if canSuppress}}<button type="button" data-action="gwSuppress" data-id="{{id}}" title="Огонь на подавление: длинная очередь в область 45°; все в области — тест Силы воли −20 или «Подавлен»"><i class="fa-solid fa-person-rifle"></i> Подавить</button>{{/if}}{{#if hasOvercharge}}<button type="button" data-action="gwWeaponOvercharge" data-id="{{id}}" class="{{#if overchargeOn}}active{{/if}}"><i class="fa-solid fa-bolt"></i> Перегрузка: {{#if overchargeOn}}вкл{{else}}выкл{{/if}}</button>{{/if}}
+                {{#if usesAmmunition}}<button type="button" data-action="gwWeaponAmmo" data-id="{{id}}">Боеприпас{{#if ammoProfileLabel}} · {{ammoProfileLabel}}{{/if}}</button>{{/if}}
+                {{#if isCombi}}<button type="button" data-action="gwWeaponCombi" data-id="{{id}}" title="Разобрать на два оружия">Разобрать комби</button>{{else}}{{#if canCombi}}<button type="button" data-action="gwWeaponCombi" data-id="{{id}}" title="Комбиоружие («Сквозь шторм»): подствольный ствол из второго оружия того же класса">Комбиоружие</button>{{/if}}{{/if}}
+                <button type="button" data-action="gwWeaponTransfer" data-id="{{id}}">Передать</button>
+                {{#unless originRow}}<button type="button" data-action="gwWeaponDelete" data-id="{{id}}" title="Удалить оружие"><i class="fa-solid fa-trash"></i></button>{{/unless}}
+              {{/if}}
+            </div>
+          </article>
+          {{else}}<p class="gwcs-combat-empty">Оружие пока не создано. Нажми «Создать оружие» и выбери его тип.</p>{{/each}}
+          {{/if}}
+          {{#if isGearSection}}{{{equipmentPanel}}}{{/if}}
+          {{#if isCyberSection}}{{{cyberPanel}}}{{/if}}
+          {{#if isAbilitySection}}
+          <div class="gwcs-combat-toolbar"><strong>СПОСОБНОСТИ</strong></div>
+          <p class="gwcs-combat-help">Те же действия, что в боевом окне токена: активируемые таланты, натиск и безоглядная атака, психосилы, силы навигатора, мутации, импланты и снаряжение. В начатом бою списываются ЧД и реакции; вне боя действие выполняется без них. Для действий по цели выберите токен цели.</p>
+          <div class="gwcs-ability-list">{{#each abilityViews}}<button type="button" data-action="gwAbility" data-key="{{key}}" title="{{title}}" {{#if disabled}}disabled{{/if}}>{{label}}</button>{{else}}<p class="gwcs-combat-empty">Активируемых способностей нет.</p>{{/each}}</div>
+          {{/if}}
+          {{#if isArmorSection}}
+            <div class="gwcs-combat-toolbar"><strong>ЗОНЫ ЗАЩИТЫ</strong>{{#if canEdit}}<button type="button" data-action="gwArmorCatalogue">Доспех из книги</button><button type="button" data-action="gwArmorEdit" data-zone="all"><i class="fa-solid fa-shield-halved"></i> Броня всего тела</button>{{/if}}</div>
+            <p class="gwcs-combat-help">Шесть отдельных зон. Нажми на строку, чтобы назначить броню. Защита в каждой зоне: бонус Выносливости + ОБ. Светлый контур силуэта показывает бонус Выносливости; внешние пластины — только броню.</p>
+            <h4>ИМУЩЕСТВО: БРОНЯ</h4><div class="kor-armor-inventory">{{{armorInventory}}}</div><div class="gwcs-armor-layout">
+              <div class="gwcs-armor-doll">{{{armorFigure}}}<small>Бонус Выносливости {{toughnessBonus}} действует во всех зонах. Пластины силуэта отражают ОБ надетой брони.</small></div>
+              <div class="gwcs-armor-zones">
+                {{#each armorViews}}<button type="button" class="gwcs-armor-zone {{#if protected}}protected{{/if}}" data-action="gwArmorEdit" data-zone="{{id}}" {{#unless @root.canEdit}}disabled{{/unless}}><span><b>{{name}}</b><small title="{{sources}}">{{sources}}</small></span><strong title="Бонус Выносливости + очки брони = защита до пробивания">{{toughnessBonus}} + {{rating}} = {{totalProtection}}</strong><i class="fa-solid fa-pen"></i></button>{{/each}}
+              </div>
+            </div>
+            <p class="gwcs-combat-help">В расчёте используется наибольшая обычная броня зоны и разрешённые добавки имплантов. Цвет и толщина пластин не меняют ОБ. Интервалы отображения настраиваются в параметрах системы.</p>
+          {{/if}}
+          {{#if isFieldSection}}
+            <div class="gwcs-combat-toolbar"><strong>СИЛОВОЕ ПОЛЕ</strong>{{#if canEdit}}<button type="button" data-action="gwFieldCatalog">Выбрать шаблон</button><button type="button" data-action="gwFieldEdit"><i class="fa-solid fa-gear"></i> Настроить</button>{{#if combatField.name}}<button type="button" data-action="gwFieldTransfer">Передать</button>{{/if}}{{/if}}</div>
+            <div class="gwcs-simple-item"><strong>{{#if combatField.name}}{{combatField.name}}{{else}}Поле не назначено{{/if}}</strong><p>Номинал: <b>{{combatField.rating}}</b> · {{#if combatField.active}}Активно{{else}}Выключено{{/if}} · {{#if combatField.overloaded}}Перегружено{{else}}Работоспособно{{/if}} · {{#if combatField.carried}}При персонаже{{else}}Не при персонаже{{/if}} · Вес: {{combatField.weight}} кг</p><p>Источник: {{combatField.source}}</p><p>{{combatField.notes}}</p></div>
+            <p class="gwcs-combat-help">После попадания система бросает к100. Результат ≤ номиналу блокирует попадание; низкий бросок может перегрузить поле. Особые эффекты шаблонов приведены в примечаниях.</p>
+          {{/if}}
+        </section>
+      {{/if}}
+      {{#if isTalents}}
+        <section class="gwcs-panel parchment gwcs-full"><h3>ТАЛАНТЫ, ЧЕРТЫ И ИМПЛАНТЫ <small>{{items.talents.length}} записей</small></h3>
+        <details class="gwcs-xp-rank" open><summary>Мутации · {{mutationFeatures.length}}</summary>{{#each mutationFeatures}}<p class="kor-feature" title="{{detail}}">{{#if navigator}}Мутация навигатора{{else}}Мутант{{/if}}: {{name}} {{#if navigator}}{{#if @root.isGM}}<button type="button" data-action="gwNavMutationRemove" data-name="{{name}}" title="Снять мутацию навигатора">×</button>{{/if}}{{/if}}{{#if manual}}{{#if @root.canEdit}}<button type="button" data-action="gwMutationRemove" data-mutation-id="{{id}}" title="Удалить мутацию">×</button>{{/if}}{{/if}}</p>{{else}}<p>Мутаций пока нет.</p>{{/each}}{{#if canEdit}}<button type="button" data-action="gwMutationAdd">Выбрать мутацию</button>{{/if}}</details>
+        {{#if canEdit}}<button type="button" data-action="korTalents" title="Выбрать таланты" aria-label="Выбрать таланты"><i class="fa-solid fa-gear"></i></button>{{/if}} <div class="kor-talent-legend">{{#each talentLegend}}<span class="kor-ts kor-ts-{{key}}" title="{{hint}}"><i class="fa-solid {{icon}}"></i> {{label}}</span>{{/each}}</div>
+        {{#if hasCompanions}}<div class="kor-companions"><h4>Спутники</h4>{{#each companions}}<button type="button" class="kor-companion" data-action="gwCompanionOpen" data-id="{{id}}" title="Открыть лист спутника"><img src="{{img}}" alt=""/> {{name}} <small>{{label}} · раны {{wounds}}</small></button>{{/each}}{{#if canCompanion}}<button type="button" data-action="gwCompanionNew" title="Получить спутника по таланту или снаряжению: отдельный лист, записывается в экипаж фракции"><i class="fa-solid fa-plus"></i> Новый спутник</button>{{/if}}</div>{{/if}}
+        <div class="kor-talent-cards">{{#each features}}<details class="kor-talent-card kor-ts-{{status}}"{{#if openByDefault}} open{{/if}}><summary><i class="fa-solid {{statusIcon}}" title="{{statusText}}"></i> <b>{{name}}</b>{{#if showRank}} <small>ранг {{rank}}</small>{{/if}} <span class="kor-ts-label">{{statusText}}</span></summary><p class="kor-ts-how"><b>Как работает:</b> {{statusDetail}}</p><p class="kor-ts-hint">{{statusHint}}</p>{{#if notes}}<p class="kor-ts-notes">{{notes}}</p>{{/if}}</details>{{/each}}</div> {{#each items.talents}}<button type="button" class="gwcs-item{{#if status}} kor-ts-{{status}}{{/if}}" data-action="gwItem" data-id="{{id}}"><img src="{{img}}" alt=""/><span><b>{{name}}</b><small>{{type}}{{#if statusText}} · <i class="fa-solid {{statusIcon}}"></i> {{statusText}}{{/if}}</small>{{#if description}}<em>{{description}}</em>{{/if}}</span><i class="fa-solid fa-arrow-up-right-from-square"></i></button>{{else}}<p class="gwcs-muted">Таланты пока не найдены на персонаже. Создайте запись через «Действия и ресурсы».</p>{{/each}}</section>
+      {{/if}}
+      {{#if isPsychic}}
+        <section class="gwcs-panel parchment gwcs-full"><h3>ПСАЙКАНА И ВАРП</h3><div class="gwcs-psy-metrics"><span>Пси-рейтинг <b>{{display.psy}}</b></span><span>Безумие <b>{{display.insanity}}</b></span><span>Порча <b>{{display.corruption}}</b></span></div>
+        <div class="gwcs-inline-actions"><button type="button" data-action="gwPsy" data-psy="library">Изучить психосилу</button>{{#if isGM}}<button type="button" data-action="gwPsy" data-psy="profile">Профиль псайкера</button>{{/if}}{{#if psychic.pending}}<button type="button" data-action="gwPsy" data-psy="pending">Последствия Варпа · {{psychic.pending}}</button>{{/if}}{{#if psychic.prison}}<button type="button" data-action="gwPsy" data-psy="prison">Освободиться из Темницы</button>{{/if}}</div>
+        {{#if psychic.masteries}}<p>Постигнуты дисциплины: {{psychic.masteries}}. +1 ПР на ограниченном уровне.</p>{{/if}}
+        <details><summary>Дисциплины и их постоянные правила</summary>{{#each psychic.disciplineNotes}}<p><b>{{name}}</b> · изучено {{count}} приёмов · базовый приём: {{basic}}{{#if mastered}} · постигнута: +1 ПР на ограниченной мощности{{/if}}<br>{{note}}</p>{{else}}<p>Дисциплины пока не открыты в профиле псайкера.</p>{{/each}}</details>
+        <details><summary>Действия астропата в космическом бою · Сквозь шторм</summary><p>Эти действия не нужно изучать. Корабельный эффект по результату проверки применяет ведущий.</p>{{#each psychic.shipActions}}<p><b>{{name}}:</b> {{rule}}</p>{{/each}}</details>
+        <details><summary>Действия астропата на борту · Руководство по силам Варпа</summary><p>Только неограниченная или усиленная мощь; длительное действие; 1к5−1 усталости. Выделите свой корабль, для действий против врага — отметьте его (T).</p>{{#each psychic.navisShipActions}}<p><b>{{name}}:</b> {{rule}} {{#if ok}}<button type="button" data-action="gwAstroShip" data-id="{{id}}">Применить</button>{{else}}<small>(нужен {{req}})</small>{{/if}}</p>{{/each}}</details>
+        {{#each psychic.items}}<div class="kor-psy-card" title="{{description}}"><div><b>{{name}}</b><small>{{discipline}} · {{test}} · {{action}}</small><small>{{handling}}</small>{{#if requirements}}<small>{{requirements}}</small>{{/if}}</div>{{#if navigator}}<button type="button" data-action="gwItem" data-id="{{id}}">Правила навигатора</button>{{else}}{{#if mapped}}<button type="button" data-action="gwPsy" data-psy="cast" data-id="{{id}}">Применить</button>{{else}}<button type="button" data-action="gwPsy" data-psy="map" data-id="{{id}}">Связать со справочником</button>{{/if}}<button type="button" data-action="gwItem" data-id="{{id}}" title="Описание и заметки">Запись</button>{{/if}}</div>{{else}}<p>Выберите приём из справочника. Требования книги указаны для справки.</p>{{/each}}
+        {{#each psychic.casts}}<div class="kor-psy-card"><div><b>{{name}}</b><small>Активно · ПР {{pr}}{{#if sustained}} · поддерживается{{/if}}</small></div>{{#if followup}}<button type="button" data-action="gwPsy" data-psy="followup" data-cast="{{id}}">Действие силы</button>{{/if}}<button type="button" data-action="gwPsy" data-psy="{{#if bond}}bondBreak{{else}}end{{/if}}" data-cast="{{id}}">Завершить</button></div>{{/each}}
+        {{#each psychic.rituals}}<div class="kor-psy-card"><span>{{name}} · осталось {{remaining}} сек.</span><button type="button" data-action="gwPsy" data-psy="finishRitual" data-ritual="{{id}}" data-id="{{context.itemId}}">Завершить процедуру</button></div>{{/each}}
+        </section>
+      {{/if}}
+      {{#if isNavigator}}
+        <section class="gwcs-panel parchment gwcs-full"><h3>СИЛЫ НАВИГАТОРА</h3><p>Силы навигатора используют Восприятие или Силу воли: послушник +0, адепт +10, мастер +20. Пси-рейтинг и броски феноменов Варпа не нужны. Стоимость приобретения отмечайте в журнале опыта.</p><button type="button" data-action="gwNavigator" data-navigator="library" {{#unless canEdit}}disabled{{/unless}}>Изучить силу</button>{{#each navigatorPowers}}<article class="kor-psy-card"><div><b>{{name}}</b><small>{{rankName}} · {{statName}} · {{actionName}} · {{modeName}}</small><small>{{description}}</small></div><button type="button" data-action="gwNavigator" data-navigator="use" data-id="{{id}}" {{#unless @root.canEdit}}disabled{{/unless}}>Применить</button>{{#if canUpgrade}}<button type="button" data-action="gwNavigator" data-navigator="upgrade" data-id="{{id}}" {{#unless @root.canEdit}}disabled{{/unless}}>Повысить уровень</button>{{/if}}</article>{{else}}<p>Пока нет изученных сил. Выберите их из справочника главы VII.</p>{{/each}}<details><summary>Мутации навигатора · {{navigatorMutations.length}}</summary>{{#each navigatorMutations}}<p>{{name}} · к100: {{roll}} · после «{{source}}»</p>{{else}}<p>Мутаций после изучения сил пока нет.</p>{{/each}}</details></section>
+      {{/if}}
+      {{#if isJournal}}
+        <details class="gwcs-panel parchment gwcs-full gwcs-journal-fold" open><summary>ПУТЬ ПРОИСХОЖДЕНИЯ</summary><div class="gwcs-journal-fold-body"><p class="gwcs-muted">Выбирайте строки независимо друг от друга. В списках — базовая книга, «Сквозь шторм» и воин Огня тау. Наследие необязательно. Все этапы выбираются свободно.</p>{{#if originMutationNeeded}}<div class="gwcs-origin-die"><label>Скверна → Мутант</label><button type="button" data-action="gwOriginMutation">Определить мутацию: бросить или выбрать</button><span>{{#if originMutation.name}}{{originMutation.name}}{{else}}Перед подтверждением «Скверны» определите мутацию здесь{{/if}}</span></div>{{/if}}
+          {{#each background}}<div class="gwcs-origin-row"><label>{{label}}</label>{{#if @root.canEdit}}{{#if editPath}}<div data-gwcs-editor data-gwcs-path="{{editPath}}" data-gwcs-origin-key="{{key}}" class="gwcs-origin-editor"><select data-gwcs-origin-select aria-label="{{label}}"><option value="" {{#unless value}}selected{{/unless}}>Не выбрано</option>{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{#each branches}}<label>{{label}}{{#if isText}}<input type="text" maxlength="160" value="{{selection}}" data-gwcs-origin-branch data-origin-row="{{../key}}" data-origin-branch="{{id}}">{{else}}<select data-gwcs-origin-branch data-origin-row="{{../key}}" data-origin-branch="{{id}}"><option value="" {{#unless selection}}selected{{/unless}}>Выбрать</option>{{#each options}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}</label>{{/each}}{{#each stormRolls}}<div class="gwcs-origin-die"><span>{{label}} · {{formulaLabel}}: {{#if ready}}{{result}} {{detail}}{{else}}не брошено{{/if}}</span><button type="button" data-action="gwStormRoll" data-origin-row="{{../key}}" data-storm-roll="{{id}}">Бросить в чат</button></div>{{/each}}{{#if conscript}}<label>Нежеланный опыт: выбранное умение или талант<input data-gwcs-conscript-choice type="text" maxlength="160" value="{{conscriptChoice}}" placeholder="Название; добавьте на лист вручную"></label>{{/if}}{{#if value}}{{#if confirmed}}<button type="button" data-action="gwOriginUndo" data-origin-row="{{key}}" title="Отменить выбор и убрать его эффекты">Отменить выбор</button>{{else}}<button type="button" data-action="gwOriginConfirm" data-origin-row="{{key}}">Подтвердить выбор</button>{{/if}}<small class="gwcs-origin-pending">{{pending}}</small>{{#if psychicGuide}}<div class="gwcs-legacy-psy-guide"><b>Дополнительные психосилы астропата: порядок</b><ol><li>Подтвердите наследие. Его цена — 200 ОО отдельно от цены приёмов.</li><li>Откройте «Псайкана → Изучить психосилу». Посмотрите стоимость и нажмите «Изучить». Общая цена дополнительных приёмов — до 200 ОО.</li><li>В «Трате опыта» добавьте название приёма, его стоимость и тип «Запись без автоматического эффекта». Опыт списывается этой записью; приём уже добавлен на шаге 2.</li></ol><p>Это право потратить свой опыт, не подарок 200 ОО. При отмене удалите приём и отмените запись опыта отдельно. Для другого рода занятий эта покупка по наследию не предусмотрена.</p></div>{{/if}}{{/if}}</div>{{else}}<span>{{value}}</span>{{/if}}{{else}}<span>{{value}}</span>{{/if}}</div>{{/each}}
+          <div class="gwcs-origin-die"><label for="gwcs-origin-die">Раны: результат 1к5</label><input id="gwcs-origin-die" data-gwcs-origin-die type="number" min="1" max="5" step="1" value="{{originDie}}" {{#unless canEdit}}disabled{{/unless}}><button type="button" data-action="gwOriginDie" {{#unless canEdit}}disabled{{/unless}}>Применить</button><button type="button" data-action="gwOriginRoll" data-origin-roll="wounds" {{#unless canEdit}}disabled{{/unless}}>Бросить 1к5 в чат</button><span>Максимум: 2 × бонус Стойкости + 1к5 + поправка родного мира или расы (карьера ксеноса). Подтвердите выбранную строку{{#unless originWoundsReady}}. Сначала выберите родной мир или карьеру ксеноса{{/unless}}.</span></div>
+          <div class="gwcs-origin-die"><label>Очки судьбы: {{#if tauFateFixed}}1 по книге{{else}}1к10{{/if}}</label>{{#unless tauFateFixed}}<button type="button" data-action="gwOriginRoll" data-origin-roll="fate" {{#unless canEdit}}disabled{{/unless}}>Бросить в чат</button>{{/unless}}{{#if originFateReady}}<button type="button" data-action="gwOriginApplyFate">Подтвердить и применить результат</button>{{/if}}<span>{{#unless tauFateFixed}}Кубик: {{originFateDie}} · {{/unless}}максимум: {{system.fate.max}} · текущие: {{system.fate.value}}.</span></div>
+          {{#if originScarNeeded}}<div class="gwcs-origin-die"><label>Порча / безумие: 1к5</label><button type="button" data-action="gwOriginRoll" data-origin-roll="scar" {{#unless canEdit}}disabled{{/unless}}>Бросить в чат</button><span>Результат: {{originScarDie}}. У «Нищего» и «Проходимца» выберите, куда его добавить, во втором списке.</span></div>{{/if}}
+          {{#if originTrialScarNeeded}}<div class="gwcs-origin-die"><label>Путешествие во тьму: 1к5 безумия</label><button type="button" data-action="gwOriginRoll" data-origin-roll="trialScar" {{#unless canEdit}}disabled{{/unless}}>Бросить в чат</button><span>Результат: {{originTrialScarDie}}.</span></div>{{/if}}
+          {{#if originLureScarFormula}}<div class="gwcs-origin-die"><label>Путь в пустоту: {{originLureScarFormula}}</label><button type="button" data-action="gwOriginRoll" data-origin-roll="lureScar" {{#unless canEdit}}disabled{{/unless}}>Бросить в чат</button><span>Результат: {{originLureScarDie}}.</span></div>{{/if}}
+          {{#if originImplantNeeded}}<div class="gwcs-origin-die"><label>Бионика происхождения</label><button type="button" data-action="gwOriginImplant" {{#unless canEdit}}disabled{{/unless}}>Выбрать имплант</button><span>{{#if originImplant.profileId}}Выбран · подтвердите строку происхождения{{else}}Низкое: 0 ОО · среднее: 200 ОО · хорошее: 300 ОО{{/if}}</span></div>{{/if}}
+          {{#if originRelicNeeded}}<div class="gwcs-origin-die"><label>Реликвия · таблица 1-2</label><button type="button" data-action="gwOriginRoll" data-origin-roll="relic" {{#unless canEdit}}disabled{{/unless}}>Бросить к100</button><span>{{#if originRelic}}{{originRelic.name}}{{else}}Ещё не определена{{/if}}</span></div>{{/if}}
+          {{#if originCost}}<p>Выбор происхождения: {{originCost}} ОО. Расход будет применён после подтверждения строки.</p>{{/if}}
+          {{#each originDuplicates}}<div class="gwcs-origin-die"><label>Повторный талант: {{name}}</label><select data-gwcs-origin-duplicate data-origin-duplicate="{{id}}" data-origin-duplicate-field="choice" {{#unless @root.canEdit}}disabled{{/unless}}><option value="" {{#unless choice}}selected{{/unless}}>Выбрать обмен</option><option value="gifted" {{#if gifted}}selected{{/if}}>Одарённый</option><option value="xp" {{#if xp}}selected{{/if}}>+50 ОО</option></select>{{#if gifted}}<select data-gwcs-origin-duplicate data-origin-duplicate="{{id}}" data-origin-duplicate-field="skill" {{#unless @root.canEdit}}disabled{{/unless}}><option value="" {{#unless skill}}selected{{/unless}}>Навык для «Одарённого»</option>{{#each skillOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}</div>{{/each}}
+          <div class="gwcs-origin-die"><label>Альтернативный ранг</label>{{#each altRanks}}<span class="gwcs-chip">ранг {{rank}}: {{name}} {{#if @root.canEdit}}<button type="button" data-action="gwAltRankRemove" data-rank="{{rank}}" title="Отменить альтернативный ранг">×</button>{{/if}}</span> {{else}}<span class="gwcs-muted">нет</span> {{/each}}<button type="button" data-action="gwAltRank">Выбрать (с одобрения ведущего)</button></div>
+        </div></details>
+        <section class="gwcs-panel parchment gwcs-full"><h3>ЛИЧНЫЙ ЖУРНАЛ ПЕРСОНАЖА</h3><p class="gwcs-muted">Заметки сохраняются непосредственно в данных биографии оригинального персонажа. {{#if oldNotesPending}}В поле отображаются заметки старой версии модуля; нажми «Сохранить заметки», чтобы перенести их в оригинальный лист.{{/if}}</p>
+          <textarea class="gwcs-notes" name="gwcs-notes" placeholder="Краткая история, хроника достижений, личные планы, отношения..." {{#unless canEdit}}readonly{{/unless}}>{{personalNotes}}</textarea>
+          {{#if canEdit}}<button type="button" class="gwcs-inline-button" data-action="gwSaveNotes"><i class="fa-solid fa-floppy-disk"></i> Сохранить заметки</button>{{/if}}
+        </section>
+        <section class="gwcs-panel parchment gwcs-full"><h3>ТРАТА ОПЫТА</h3><p>Опыт: всего {{display.xpTotal}}, потрачено {{xpUsed}}, осталось {{display.xp}}. Текущий ранг: {{xpRank}}. Обмен повторных талантов: +{{originXpBonus}} ОО.</p>{{#each originXpSources}}<small>Обмен «{{name}}»: +50 ОО</small>{{/each}}{{#if originCost}}<p>Происхождение: {{originCost}} ОО; возвращаются при смене выбора.</p>{{/if}}{{#if canEdit}}<button type="button" class="gwcs-inline-button" data-action="gwXpTotal">Изменить общий опыт</button><button type="button" class="gwcs-inline-button" data-action="gwPurchase">Добавить трату опыта</button> <button type="button" class="gwcs-inline-button" data-action="gwCareerAdvances">Улучшения рода деятельности</button> <button type="button" class="gwcs-inline-button" data-action="gwSpecialAdvance">Особое улучшение…</button>{{/if}}{{#each xpRanks}}<details class="gwcs-xp-rank" {{#if @first}}open{{/if}}><summary>{{rank}} ранг · открыт от {{threshold}} потраченных ОО · {{entries.length}} записей</summary><div>{{#each entries}}<article class="gwcs-xp-entry"><div><b>{{label}}</b><small>{{cost}} ОО · {{source}}</small></div>{{#if @root.canEdit}}<span class="gwcs-xp-tools"><button type="button" class="gwcs-icon-button" data-action="gwXpEdit" data-id="{{id}}" title="Изменить"><i class="fa-solid fa-pen"></i></button><button type="button" class="gwcs-icon-button" data-action="gwXpDelete" data-id="{{id}}" title="Удалить и вернуть опыт"><i class="fa-solid fa-trash"></i></button></span>{{/if}}</article>{{else}}<p class="gwcs-muted">Пока нет записей этого ранга.</p>{{/each}}</div></details>{{/each}}<p class="gwcs-muted">Покупки старых версий без отметки ранга показаны в первом ранге. Ранее потраченный опыт учтён в общей сумме.</p></section>
+      {{/if}}
+    </main>
+    <aside class="gwcs-status">
+      <section class="gwcs-status-card"><h3>РАНЕНИЯ И СОСТОЯНИЯ</h3><div class="gwcs-hit-silhouette">{{{statusFigure}}}</div>{{{effectLegend}}}<div class="gwcs-protection-legend"><span><i class="gwcs-legend-mark gwcs-legend-body"></i> Раны {{display.wounds}} / {{display.woundsMax}}</span><span><i class="gwcs-legend-mark gwcs-legend-armor"></i> Броня по зонам</span><span><i class="gwcs-legend-mark gwcs-legend-toughness"></i> БВ {{toughnessBonus}}</span><span><i class="gwcs-legend-mark gwcs-legend-field"></i> Поле {{#if combatField.active}}{{#if combatField.overloaded}}перегружено{{else}}{{combatField.rating}}{{/if}}{{else}}выкл.{{/if}}</span></div></section>
+      <section class="gwcs-status-card"><h3>ПОКАЗАТЕЛИ</h3>
+        {{#if canEdit}}<button type="button" class="gwcs-damage-button" data-action="gwManualHit" title="Нанести урон: зона, урон, бронебойность, тип. Броня, БВ и критический урон считаются сами."><i class="fa-solid fa-burst"></i> Урон</button>{{/if}}
+        <button type="button" class="gwcs-vital gwcs-vital-button" data-action="gwManualHit" title="Открыть силуэт и применить попадание по выбранной зоне" {{#unless canEdit}}disabled{{/unless}}><span><i class="fa-solid fa-heart"></i> Раны</span><b>{{display.wounds}} / {{display.woundsMax}}</b></button>
+        <div class="gwcs-health-track"><div style="width: {{healthPercent}}%"></div></div>
+        {{#if criticalView}}<div class="gwcs-vital kor-critical-row {{#if criticalView.value}}active{{/if}}" title="Критический урон: урон сверх Ран. Больше 10 — смерть. Эффект — по таблице критического урона для типа урона и зоны."><span><i class="fa-solid fa-skull"></i> Критический урон</span>{{#if canEdit}}<button type="button" data-action="gwCritical" data-delta="-1" title="Снять 1 критический урон">−</button>{{/if}}<b>{{criticalView.value}} / {{criticalView.max}}</b>{{#if canEdit}}<button type="button" data-action="gwCritical" data-delta="1" title="Добавить 1 критический урон">+</button>{{/if}}</div>
+        <div class="gwcs-health-track kor-critical-track"><div style="width: {{criticalView.percent}}%"></div></div>
+        {{#if criticalView.last}}<p class="kor-critical-last"><small>Последний критический эффект — {{criticalView.last}}</small></p>{{/if}}{{/if}}
+        <div class="gwcs-vital kor-heal-row"><span><i class="fa-solid fa-kit-medical"></i> {{woundCategory}}</span>{{#if canEdit}}<button type="button" data-action="gwFirstAid" title="Первая помощь: полное действие, тест Медики. Цель — отмеченный токен (T) или сам персонаж.">Первая помощь</button>{{/if}}</div>
+        <div class="gwcs-vital"><span><i class="fa-solid fa-bolt"></i> Утомление</span><b>{{display.fatigue}}</b></div>
+        <div class="gwcs-vital"><span><i class="fa-solid fa-shield-halved"></i> Броня</span><b>По местам</b></div>
+        {{#if npcRitualSpecies}}<button type="button" class="gwcs-vital gwcs-vital-button" data-action="gwRitualHuman" title="Отметьте, считается ли NPC человеком для Ритуала страха и Ритуала трепета"><span><i class="fa-solid fa-person"></i> Вид для ритуалов</span><b>{{ritualHumanLabel}}</b></button><button type="button" class="gwcs-vital gwcs-vital-button" data-action="gwXenos" title="Ксенос: используется для защиты уроженца Мира-фронтира от Страха (1–2)"><span>Ксенос</span><b>{{xenosLabel}}</b></button>{{/if}}
+        <button type="button" class="gwcs-vital gwcs-vital-button" data-action="gwConditionPanel" data-condition="insanity" title="Открыть безумие и действующие особенности"><span><i class="fa-solid fa-brain"></i> Безумие</span><b>{{display.insanity}}</b></button>
+        <button type="button" class="gwcs-vital gwcs-vital-button" data-action="gwConditionPanel" data-condition="corruption" title="Открыть порчу и действующие особенности"><span><i class="fa-solid fa-skull"></i> Порча</span><b>{{display.corruption}}</b></button>
+        <div class="gwcs-vital"><span><i class="fa-solid fa-dice"></i> Очки судьбы</span><b>{{system.fate.value}} / {{system.fate.max}}</b></div>
+        <div class="gwcs-vital" title="Вес оружия, брони и снаряжения, отмеченных «При себе»"><span><i class="fa-solid fa-weight-hanging"></i> Груз</span><b>{{carry.current}} / {{carry.max}} кг</b></div>
+        {{#if carry.unknown.length}}<small>Без указанного веса: {{carry.unknown.length}} предмет(ов). Добавьте вес в параметрах предмета.</small>{{/if}}{{#if carry.outsideTable}}<small>Предел выше таблицы книги; определяет ведущий.</small>{{/if}}
+      </section>
+      {{#if canEdit}}<section class="gwcs-status-card"><h3>ИЗМЕНИТЬ ПОКАЗАТЕЛИ</h3><div class="gwcs-edit-resources">{{#each editableResources}}<div class="gwcs-resource-edit" data-gwcs-editor data-gwcs-path="{{path}}"><label>{{label}} <input type="number" data-gwcs-input value="{{value}}" step="1"></label><button type="button" data-action="gwSaveField" title="Сохранить в персонаже">✓</button></div>{{/each}}</div></section>{{/if}}
+      <section class="gwcs-status-card gwcs-status-help"><h3>ВАЖНО</h3><p>Бонусы происхождения применяются после подтверждения выбора. Стоимость выбора мутации или качества импланта включается в потраченный опыт и возвращается при смене происхождения. Покупка повышений доступна в журнале.</p></section>
+    </aside>
+  </div>
+  <footer class="gwcs-footer"><span>{{sheetTheme.glyph}} {{sheetTheme.footer}} {{sheetTheme.glyph}}</span><span>{{sheetTheme.footerNote}}</span><span>Коронус {{systemVersion}}</span></footer>
+</div>

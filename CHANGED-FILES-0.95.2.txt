@@ -1,0 +1,7 @@
+./IMPLEMENTATION-0.95.0.md
+./system.json
+./README.md
+./CHANGED-FILES-0.95.2.txt
+./tests/weapon-properties.test.mjs
+./weapons/ui.mjs
+./weapons/registry.mjs

@@ -1,0 +1,6 @@
+./CHANGED-FILES-0.104.2.txt
+./system.json
+./README.md
+./IMPLEMENTATION-0.104.2.md
+./tools/sim-campaign.mjs
+./tools/campaign-doctrines-0.104.2.json

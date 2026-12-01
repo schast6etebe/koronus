@@ -1,0 +1,10 @@
+./system.json
+./README.md
+./IMPLEMENTATION-0.107.0.md
+./CHANGED-FILES-0.107.0.txt
+./tools/campaign-0.107.0.json
+./tools/sim-campaign.mjs
+./strategy/runtime.mjs
+./strategy/panel.mjs
+./strategy/start.mjs
+./strategy/tests/start.test.mjs

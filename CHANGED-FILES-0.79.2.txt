@@ -1,0 +1,9 @@
+./system.json
+./README.md
+./CHANGED-FILES-0.79.2.txt
+./IMPLEMENTATION-0.79.2.md
+./tests/combat-flow.test.mjs
+./weapons/runtime.mjs
+./character/scripts/main.mjs
+./character/styles/sheet.css
+./character/templates/sheet.hbs

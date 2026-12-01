@@ -1,0 +1,153 @@
+// Окно «Улучшения рода деятельности», запрос альтернативного ранга и особого улучшения у ведущего.
+import {careerAdvanceView,buyCareerAdvance,buyCareerStat,ALT_RANKS,ALT_RANK_BY_ID,altRanksOf,careerOf,VIA_CAREER} from './career-advances.mjs';
+import {talents} from '../core/talents.mjs';
+import {CATALOG} from '../character/scripts/skills-catalog.mjs';
+import {applyPurchase,rankForXp} from '../core/advance.mjs';
+import {canonical} from '../talents/model.mjs';
+const MOD='koronus';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const STATS={ws:'Ближний бой',bs:'Дальний бой',s:'Сила',t:'Выносливость',ag:'Ловкость',int:'Интеллект',per:'Восприятие',wp:'Сила воли',fel:'Товарищество'};
+
+function renderView(v){
+  const head=v.known?`<p style="font-size:11px">${esc(v.career)} · ${esc(v.source)}. Ранг ${v.rank}, свободно ${v.left} ОО. Улучшение берётся, только если требования выполнены (✓); иначе — отметьте «Просить разрешение ГМ» и отправьте запрос.</p>`
+    :`<p>Для рода деятельности «${esc(v.career||'не выбран')}» таблиц нет — доступны альтернативные ранги и особые улучшения.</p>`;
+  const stats=v.stats.length?`<details open><summary><b>Характеристики</b> (цены вашего рода деятельности)</summary><table style="width:100%">${v.stats.map(s=>`<tr><td>${esc(s.label)}</td><td><small>${s.costs.join(' / ')}</small></td><td>${s.next!=null?`${esc(s.nextLabel)}: ${s.next}`:'предел'}</td><td>${s.canBuy?`<button type="button" data-stat="${s.key}">Купить</button>`:''}</td></tr>`).join('')}</table></details>`:'';
+  const ranks=v.ranks.map(r=>`<details${r.open?' open':''}><summary>Ранг ${r.rank}${r.alt?` — альтернативный ранг «${esc(r.alt.name)}» (${esc(r.alt.source)})`:''}${r.open?'':' (закрыт)'}</summary>
+    ${r.alt?.special?`<p style="font-size:11px">${esc(r.alt.special)}</p>`:''}
+    <table style="width:100%">${r.rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.cost}</td><td><small>${esc(x.type)}${x.kind==='manual'?' · запись':''}${x.req?` · <span style="color:${x.reqOk?'#6a9':'#c75'}">${esc(x.reqLabel)}</span>`:''}</small></td><td>${x.owned?'✓':x.canBuy?`<button type="button" data-buy="${x.idx}" data-choose="${x.choose?1:''}">Купить</button>`:x.needsGM?`<label style="font-size:10px"><input type="checkbox" data-ask-check="${x.idx}"> просить разрешение ГМ</label><button type="button" data-ask="${x.idx}" data-choose="${x.choose?1:''}" disabled>Запросить</button>`:''}</td></tr>`).join('')}</table></details>`).join('');
+  return head+stats+ranks;
+}
+export async function careerAdvanceDialog(actor){
+  for(;;){
+    const v=careerAdvanceView(actor);
+    const pick=await new Promise(resolve=>{
+      const d=new foundry.applications.api.DialogV2({window:{title:`Улучшения рода деятельности — ${actor.name}`,resizable:true},position:{width:620,height:700},
+        content:`<div class="kor-scroll-body" style="max-height:calc(100vh - 230px);min-height:200px;overflow-y:auto;padding-right:8px">${renderView(v)}</div><p><button type="button" data-alt>Альтернативный ранг…</button> <button type="button" data-special>Особое улучшение…</button></p>`,
+        buttons:[{action:'close',label:'Закрыть',default:true}],submit:()=>resolve(null)});
+      d.addEventListener('render',()=>{const el=d.element;
+        el.querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',()=>{resolve({buy:b.dataset.buy,choose:!!b.dataset.choose});d.close();}));
+        el.querySelectorAll('[data-ask-check]').forEach(cb=>cb.addEventListener('change',()=>{const b=el.querySelector(`[data-ask="${CSS.escape(cb.dataset.askCheck)}"]`);if(b)b.disabled=!cb.checked;}));
+        el.querySelectorAll('[data-ask]').forEach(b=>b.addEventListener('click',()=>{resolve({ask:b.dataset.ask,choose:!!b.dataset.choose});d.close();}));
+        el.querySelectorAll('[data-stat]').forEach(b=>b.addEventListener('click',()=>{resolve({stat:b.dataset.stat});d.close();}));
+        el.querySelector('[data-alt]')?.addEventListener('click',()=>{resolve({alt:true});d.close();});
+        el.querySelector('[data-special]')?.addEventListener('click',()=>{resolve({special:true});d.close();});},{once:true});
+      d.addEventListener('close',()=>resolve(null),{once:true});d.render(true);
+    });
+    if(!pick)return;
+    try{
+      if(pick.alt){await requestAltRank(actor);continue;}
+      if(pick.special){await requestSpecialAdvance(actor);continue;}
+      if(pick.stat){await buyCareerStat(actor,pick.stat);ui.notifications.info(`${STATS[pick.stat]} повышена.`);continue;}
+      let specialization;
+      if(pick.choose){specialization=await foundry.applications.api.DialogV2.prompt({window:{title:'Специализация'},content:'<label>Специализация таланта <input name="s" autofocus></label>',ok:{callback:(e,b)=>b.form.elements.s.value.trim()}}).catch(()=>null);if(!specialization)continue;}
+      if(pick.ask){const row=v.ranks.flatMap(r=>r.rows).find(x=>x.idx===pick.ask);await requestTalentApproval(actor,{idx:pick.ask,specialization,cost:row?.cost,rank:Number(pick.ask.split(':')[1])+1,label:row?.name||'улучшение',req:row?.req||'',check:row?.reqLabel||''});ui.notifications.info('Запрос отправлен ведущему.');continue;}
+      const p=await buyCareerAdvance(actor,pick.buy,{specialization});ui.notifications.info(`Куплено: ${p.form.label} (${p.form.cost} ОО).`);
+    }catch(e){ui.notifications.warn(e.message||String(e));}
+  }
+}
+
+/** Отменить альтернативный ранг (передумали или ошиблись). Купленные улучшения остаются в журнале опыта. */
+export async function removeAltRank(actor,rank){
+  const list=altRanksOf(actor),x=list.find(r=>Number(r.rank)===Number(rank));if(!x)return;
+  const a=ALT_RANK_BY_ID[x.id];
+  const ok=await foundry.applications.api.DialogV2.confirm({window:{title:'Отменить альтернативный ранг'},content:`<p>Убрать «${esc(a.name)}» с ранга ${x.rank}? Ранг снова получит обычную таблицу рода деятельности. Уже купленные улучшения и полученные таланты останутся — при необходимости ведущий откатит их в журнале опыта.</p>`});
+  if(!ok)return;
+  await actor.setFlag(MOD,'altRanks',list.filter(r=>r!==x));
+  await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),whisper:[...new Set([...game.users.filter(u=>u.isGM).map(u=>u.id),game.user.id])],content:`<p>${esc(actor.name)} отменяет альтернативный ранг «${esc(a.name)}» (ранг ${x.rank}).</p>`});
+}
+// ---------- запросы ведущему ----------
+async function postRequest(actor,request,html){
+  const gms=game.users.filter(u=>u.isGM).map(u=>u.id);
+  return ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),whisper:[...new Set([...gms,game.user.id])],
+    content:`<div class="koronus-advance-request">${html}<p class="kor-gm-only"><button type="button" data-adv-approve>Одобрить</button> <button type="button" data-adv-reject>Отклонить</button></p></div>`,
+    flags:{[MOD]:{advanceRequest:{...request,actorUuid:actor.uuid,actorName:actor.name,userId:game.user.id,status:'pending'}}}});
+}
+/** Запрос ведущему: улучшение/талант без выполненных требований. */
+export async function requestTalentApproval(actor,{talent,specialization='',cost,rank,label,req,check,idx=''}){
+  return postRequest(actor,{kind:'reqTalent',talent,specialization,cost,rank,label,idx},`<p><b>${esc(actor.name)}</b> просит разрешения взять «${esc(label)}» (${Number(cost)||0} ОО) без выполненных требований.</p><p><small>Требования: ${esc(req)}<br>${esc(check)}</small></p>`);
+}
+export async function requestAltRank(actor){
+  const career=careerOf(actor),have=altRanksOf(actor);
+  const options=ALT_RANKS.map(a=>{const fits=!a.career||/любой/i.test(a.career)||canonical(a.career).includes(canonical(career).slice(0,6));
+    return `<option value="${a.id}">${fits?'':'· '}${esc(a.name)} — ${esc(a.source)}, ранг ${a.minRank}${a.only?' (только)':'+'}</option>`;}).join('');
+  const r=await foundry.applications.api.DialogV2.prompt({window:{title:'Альтернативный ранг'},position:{width:560},
+    content:`<p style="font-size:11px">Альтернативный ранг заменяет один ранг рода деятельности и его таблицу улучшений. Выбор подтверждает ведущий. Пометка «·» — по книге ранг рассчитан на другой род деятельности.</p>
+      <label>Ранг <select name="id">${options}</select></label><div data-alt-info style="font-size:11px;margin:6px 0"></div>
+      <label>Заменяет ранг <input name="rank" type="number" min="1" max="8" value="${Math.max(1,rankForXp(Number(actor.system.experience?.used)||0))}"></label>
+      <label>Пояснение для ведущего <input name="why" maxlength="200"></label>${have.length?`<p>Уже одобрены: ${have.map(x=>`${esc(ALT_RANK_BY_ID[x.id].name)} (ранг ${x.rank})`).join(', ')}</p>`:''}`,
+    render:(event,dialog)=>{const el=dialog.element,info=el.querySelector('[data-alt-info]'),sel=el.querySelector('[name=id]'),rk=el.querySelector('[name=rank]');
+      const show=()=>{const a=ALT_RANK_BY_ID[sel.value];info.innerHTML=`<b>Род деятельности:</b> ${esc(a.career||'—')}<br><b>Заменяет:</b> ${esc(a.replaces)}<br>${a.other?`<b>Прочие требования:</b> ${esc(a.other)}<br>`:''}${a.special?`<b>Особое:</b> ${esc(a.special)}`:''}`;
+        if(Number(rk.value)<a.minRank)rk.value=a.minRank;rk.min=a.minRank;if(a.only){rk.value=a.minRank;rk.max=a.minRank;}else rk.max=8;};
+      sel.addEventListener('change',show);show();},
+    ok:{label:'Отправить ведущему',callback:(e,b)=>({id:b.form.elements.id.value,rank:Number(b.form.elements.rank.value),why:b.form.elements.why.value.trim()})}}).catch(()=>null);
+  if(!r)return null;
+  const a=ALT_RANK_BY_ID[r.id];if(r.rank<a.minRank||(a.only&&r.rank!==a.minRank))throw Error(`«${a.name}» заменяет ${a.replaces}.`);
+  if(have.some(x=>Number(x.rank)===r.rank))throw Error(`Ранг ${r.rank} уже заменён альтернативным.`);
+  await postRequest(actor,{kind:'alt',id:r.id,rank:r.rank,why:r.why},`<p><b>${esc(actor.name)}</b> просит альтернативный ранг <b>«${esc(a.name)}»</b> (${esc(a.source)}) вместо ранга ${r.rank}.</p><p style="font-size:11px">Род деятельности по книге: ${esc(a.career||'—')}. Заменяет: ${esc(a.replaces)}.${a.other?` Прочие требования: ${esc(a.other)}.`:''}</p>${r.why?`<p>«${esc(r.why)}»</p>`:''}`);
+  ui.notifications.info('Запрос отправлен ведущему.');
+}
+export async function requestSpecialAdvance(actor){
+  const talentOpts=talents.map(t=>`<option value="${esc(t.name)}">`).join(''),skillOpts=CATALOG.filter(s=>s.group!=='other').map(s=>`<option value="${s.key}">${esc(s.name)}</option>`).join('');
+  const r=await foundry.applications.api.DialogV2.prompt({window:{title:'Особое улучшение'},position:{width:520},
+    content:`<p style="font-size:11px">Улучшение вне таблиц рода деятельности. Цену предлагаете вы, ведущий утверждает или меняет её. По книге улучшение с пропущенного ранга стоит вдвое дороже.</p>
+      <label>Вид <select name="type"><option value="talent">Талант или особенность из справочника</option><option value="skill">Умение (следующая ступень)</option><option value="stat">Характеристика (+5)</option><option value="manual">Другое (запись)</option></select></label>
+      <label>Талант <input name="talent" list="kor-special-talents"><datalist id="kor-special-talents">${talentOpts}</datalist></label>
+      <label>Специализация <input name="specialization"></label>
+      <label>Умение <select name="skill">${skillOpts}</select></label>
+      <label>Характеристика <select name="stat">${Object.entries(STATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+      <label>Название записи <input name="label" maxlength="140"></label>
+      <label>Предлагаемая цена, ОО <input name="cost" type="number" min="0" value="200"></label>
+      <label>Причина <input name="why" maxlength="200" placeholder="наставник, награда за авантюру…"></label>`,
+    ok:{label:'Отправить ведущему',callback:(e,b)=>Object.fromEntries(['type','talent','specialization','skill','stat','label','cost','why'].map(k=>[k,b.form.elements[k]?.value?.trim?.()??'']))}}).catch(()=>null);
+  if(!r)return null;
+  const what=r.type==='talent'?`${r.talent}${r.specialization?` (${r.specialization})`:''}`:r.type==='skill'?CATALOG.find(s=>s.key===r.skill)?.name:r.type==='stat'?`${STATS[r.stat]} +5`:r.label;
+  if(!what)throw Error('Укажите, что именно покупается.');
+  if(r.type==='talent'&&!talents.some(t=>canonical(t.name)===canonical(r.talent)))throw Error('Выберите талант из справочника (подсказка в поле).');
+  await postRequest(actor,{kind:'special',type:r.type,talent:r.talent,specialization:r.specialization,skill:r.skill,stat:r.stat,label:r.label||what,cost:Number(r.cost)||0,why:r.why,what},
+    `<p><b>${esc(actor.name)}</b> просит особое улучшение: <b>${esc(what)}</b> за ${Number(r.cost)||0} ОО.</p>${r.why?`<p>«${esc(r.why)}»</p>`:''}`);
+  ui.notifications.info('Запрос отправлен ведущему.');
+}
+/** Таланты, которые ранг даёт сразу (поле «Особое»): «Враг (Механикус)» и т. п. */
+export function grantedBySpecial(text){
+  if(!text||!/получа/i.test(text))return [];
+  return [...String(text).matchAll(/«([^»]+)»/g)].map(m=>m[1]).filter(n=>{const b=n.replace(/\s*\(.*$/,'');return talents.some(t=>canonical(t.name)===canonical(b));});
+}
+export async function approveAdvanceRequest(message,req){
+  const actor=await fromUuid(req.actorUuid);if(!actor)throw Error('Персонаж не найден.');
+  let result='';
+  if(req.kind==='reqTalent'){
+    if(req.idx){const {buyCareerAdvance}=await import('./career-advances.mjs');await buyCareerAdvance(actor,req.idx,{specialization:req.specialization,force:true});}
+    else await applyPurchase(actor,{type:'talent',talent:req.talent,specialization:req.specialization,cost:Number(req.cost)||0,rank:Number(req.rank)||1,label:req.label,approvedByGM:true});
+    result=`Одобрено ведущим: «${req.label}» (${Number(req.cost)||0} ОО) без выполненных требований.`;
+    await message.update({content:message.content.replace(/<p class="kor-gm-only">[\s\S]*?<\/p>/,`<p><b>${esc(result)}</b></p>`),[`flags.${MOD}.advanceRequest.status`]:'approved'});return;
+  }
+  if(req.kind==='alt'){
+    const a=ALT_RANK_BY_ID[req.id],list=altRanksOf(actor).filter(x=>Number(x.rank)!==Number(req.rank));
+    await actor.setFlag(MOD,'altRanks',[...list,{id:req.id,rank:Number(req.rank),approvedBy:game.user.name}]);
+    const granted=grantedBySpecial(a.special),delta={};
+    for(const name of granted){const b=name.replace(/\s*\(.*$/,''),def=talents.find(t=>canonical(t.name)===canonical(b)),spec=/\(([^()]+)\)/.exec(name)?.[1]||'';
+      const id='alt-'+foundry.utils.randomID();delta[`flags.${MOD}.talents.${id}`]={...def,id,name:def.name+(spec?` (${spec})`:''),specialization:spec,rank:1,source:`Альтернативный ранг «${a.name}»`};}
+    if(granted.length)await actor.update(delta);
+    result=`Одобрено: ранг ${req.rank} — «${a.name}».${granted.length?` Получено: ${granted.join(', ')}.`:''}`;
+  }else{
+    const cost=await foundry.applications.api.DialogV2.prompt({window:{title:'Цена особого улучшения'},content:`<p>${esc(req.what)}</p><label>Цена, ОО <input name="c" type="number" min="0" value="${Number(req.cost)||0}"></label>`,
+      ok:{callback:(e,b)=>Number(b.form.elements.c.value)}}).catch(()=>null);
+    if(cost==null)return;
+    const form={type:req.type,cost,rank:rankForXp(Number(actor.system.experience?.used)||0),label:req.type==='manual'?req.label:'',via:'Особое улучшение (одобрено ведущим)'};
+    if(req.type==='talent')Object.assign(form,{talent:req.talent,specialization:req.specialization});
+    if(req.type==='skill')form.skill=req.skill;if(req.type==='stat')form.stat=req.stat;
+    await applyPurchase(actor,form);
+    result=`Одобрено: ${req.what} за ${cost} ОО.`;
+  }
+  await message.update({content:message.content.replace(/<p class="kor-gm-only">[\s\S]*?<\/p>/,`<p><b>${esc(result)}</b></p>`),[`flags.${MOD}.advanceRequest.status`]:'approved'});
+}
+Hooks.once('ready',()=>{
+  Hooks.on('renderChatMessageHTML',(message,html)=>{
+    const req=message.getFlag?.(MOD,'advanceRequest'),root=html?.[0]||html;if(!req||!root?.querySelectorAll)return;
+    const bar=root.querySelector('.kor-gm-only');if(!bar)return;
+    if(!game.user.isGM||req.status!=='pending'){bar.style.display=req.status==='pending'?'':'none';bar.querySelectorAll('button').forEach(b=>b.disabled=true);if(req.status==='pending'&&!game.user.isGM)bar.innerHTML='<i>Ожидает решения ведущего.</i>';return;}
+    bar.querySelector('[data-adv-approve]')?.addEventListener('click',async e=>{e.currentTarget.disabled=true;try{await approveAdvanceRequest(message,req);}catch(err){ui.notifications.warn(err.message);e.currentTarget.disabled=false;}});
+    bar.querySelector('[data-adv-reject]')?.addEventListener('click',async()=>{await message.update({content:message.content.replace(/<p class="kor-gm-only">[\s\S]*?<\/p>/,'<p><b>Отклонено ведущим.</b></p>'),[`flags.${MOD}.advanceRequest.status`]:'rejected'});});
+  });
+});
+export {VIA_CAREER};

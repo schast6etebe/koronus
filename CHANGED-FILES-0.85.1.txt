@@ -1,0 +1,7 @@
+./IMPLEMENTATION-0.85.1.md
+./system.json
+./README.md
+./CHANGED-FILES-0.85.1.txt
+./battle/scripts/army-gear.mjs
+./battle/scripts/main.mjs
+./battle/templates/panel.hbs

@@ -1,0 +1,16 @@
+IMPLEMENTATION-0.48.0.md
+README.md
+system.json
+factions/scripts/ground.mjs
+factions/scripts/ground-view.mjs
+factions/scripts/main.mjs
+factions/templates/sheet.hbs
+factions/styles/dynasties.css
+factions/tests/ground.test.mjs
+battle/scripts/main.mjs
+strategy/runtime.mjs
+strategy/panel.mjs
+strategy/tactical.mjs
+strategy/tests/runtime.test.mjs
+strategy/tests/tactical.test.mjs
+CHANGED-FILES-0.48.0.txt

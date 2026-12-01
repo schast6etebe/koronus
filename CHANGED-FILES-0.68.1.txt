@@ -1,0 +1,11 @@
+./IMPLEMENTATION-0.68.1.md
+./README.md
+./character/scripts/main.mjs
+./character/styles/sheet.css
+./character/templates/sheet.hbs
+./factions/scripts/main.mjs
+./factions/styles/dynasties.css
+./factions/templates/sheet.hbs
+./navigator/ui.mjs
+./origins/career-advances-ui.mjs
+./system.json

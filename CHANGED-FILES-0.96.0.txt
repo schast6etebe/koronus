@@ -1,0 +1,10 @@
+./CHANGED-FILES-0.96.0.txt
+./system.json
+./README.md
+./IMPLEMENTATION-0.96.0.md
+./tests/combi-weapon.test.mjs
+./weapons/combi.mjs
+./character/scripts/combat.mjs
+./character/scripts/main.mjs
+./character/templates/sheet.hbs
+./character/styles/sheet.css
