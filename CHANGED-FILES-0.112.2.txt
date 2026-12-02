@@ -1,0 +1,12 @@
+./system.json
+./README.md
+./.gitignore
+./IMPLEMENTATION-0.112.2.md
+./CHANGED-FILES-0.112.2.txt
+./weapons/ui.mjs
+./weapons/upgrades.mjs
+./weapons/registry.mjs
+./weapons/upgrade-grants.test.mjs
+./character/scripts/combat.mjs
+./character/scripts/main.mjs
+./character/styles/sheet.css

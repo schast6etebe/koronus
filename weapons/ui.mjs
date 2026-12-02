@@ -18,7 +18,10 @@ import {
   STACKABLE_PROPERTIES,
   MAX_PROPERTY_STACKS,
   setPropertyStacks,
+  grantedBy,
 } from "./registry.mjs";
+import {WEAPON_UPGRADES} from './upgrades.mjs';
+const upgradeName=id=>WEAPON_UPGRADES.find(u=>u.id===id)?.name||id;
 import { record, saveWeapon, request, serial } from "./runtime.mjs";
 import {fireModes} from "./quick-attack.mjs";
 import {ammoChoices} from './ammunition.mjs';
@@ -46,6 +49,9 @@ export function propertyState(p, w) {
     ["reliable", "unreliable", "overheat"].includes(p.id)
   )
     reason = "Высшее качество исключает осечки и перегрев.";
+  const granted=grantedBy(w,p.id);
+  if(granted.length&&!w.traits.includes(p.id))return {disabled:true,pressed:true,granted,reason:`Даёт улучшение «${granted.map(upgradeName).join('», «')}». Выдавать вручную не нужно; снимите улучшение, чтобы убрать свойство.`};
+  if(granted.length)reason='';
   if(p.id==='primitive'&&w.upgrades?.includes('mono'))reason='Монозаточка убирает «Примитивное». Снимите улучшение, чтобы вернуть свойство.';
   const inherited =
     (w.quality === "poor" && p.id === "unreliable") ||
@@ -62,12 +68,14 @@ export function propertyState(p, w) {
   };
 }
 export function propertyMarkup(w) {
-  return `<div class="kor-weapon-properties"><p>Качество: ${esc({ poor: "низкое", common: "обычное", good: "хорошее", best: "высшее" }[w.quality])}. Надёжность от качества применяется автоматически и не складывается с такой же особенностью.</p><p>Нажатие сразу сохраняет свойство. Недоступные свойства сохраняются в данных, но не действуют для этого типа оружия.</p><p>Спаренное, Разрывающее, Точное, Взрыв и Шквальное можно взять до ×4 (своё правило): эффект и минусы складываются. Такое оружие помечается особой рамкой.</p>${effectiveIds(w).has("flame")&&effectiveIds(w).has("twinLinked")?"<p><b>Спаренный огнемёт:</b> каждый стак усиливает прежние эффекты. ×1: уклониться и не загореться −10. ×2: −20, +2 урона. ×3: −30, +4 урона, конус +25%. ×4: −40, +6 урона, конус +50%, шире на 15°.</p>":""}${effectiveIds(w).has("storm") && effectiveIds(w).has("twinLinked") ? "<p><b>Шквальное + Спаренное:</b> сначала обычные попадания ×2 с пределом очереди, затем ровно +1 попадание при 2+ степенях успеха. Это +1 повторно не удваивается.</p>" : ""}<div class="kor-property-grid">${WEAPON_PROPERTIES.map(
+  const ups=(w.upgrades||[]).map(id=>WEAPON_UPGRADES.find(u=>u.id===id)).filter(Boolean);
+  const upBlock=ups.length?`<div class="kor-weapon-upgrades-note"><b>Улучшения на оружии</b>${ups.map(u=>`<p><b>${esc(u.name)}</b> — ${esc(u.description||'')}</p>`).join('')}<p>Свойства, которые даёт улучшение, отмечены «(улучшение)» и включены автоматически.</p></div>`:'';
+  return `<div class="kor-weapon-properties">${upBlock}<p>Качество: ${esc({ poor: "низкое", common: "обычное", good: "хорошее", best: "высшее" }[w.quality])}. Надёжность от качества применяется автоматически и не складывается с такой же особенностью.</p><p>Нажатие сразу сохраняет свойство. Недоступные свойства сохраняются в данных, но не действуют для этого типа оружия.</p><p>Спаренное, Разрывающее, Точное, Взрыв и Шквальное можно взять до ×4 (своё правило): эффект и минусы складываются. Такое оружие помечается особой рамкой.</p>${effectiveIds(w).has("flame")&&effectiveIds(w).has("twinLinked")?"<p><b>Спаренный огнемёт:</b> каждый стак усиливает прежние эффекты. ×1: уклониться и не загореться −10. ×2: −20, +2 урона. ×3: −30, +4 урона, конус +25%. ×4: −40, +6 урона, конус +50%, шире на 15°.</p>":""}${effectiveIds(w).has("storm") && effectiveIds(w).has("twinLinked") ? "<p><b>Шквальное + Спаренное:</b> сначала обычные попадания ×2 с пределом очереди, затем ровно +1 попадание при 2+ степенях успеха. Это +1 повторно не удваивается.</p>" : ""}<div class="kor-property-grid">${WEAPON_PROPERTIES.map(
     (p) => {
       const state = propertyState(p, w);
       const n=stacksOf(w,p.id),stack=STACKABLE_PROPERTIES.has(p.id)&&w.traits.includes(p.id)
         ?`<span class="kor-property-stack" title="Своё правило: свойство можно взять до ×${MAX_PROPERTY_STACKS}, эффекты и минусы складываются."><button type="button" data-stack="${p.id}" data-delta="-1" ${n<=1?'disabled':''} aria-label="Меньше">−</button><b>×${n}</b><button type="button" data-stack="${p.id}" data-delta="1" ${n>=MAX_PROPERTY_STACKS?'disabled':''} aria-label="Больше">+</button></span>`:'';
-      return `<span title="${esc(p.detail)} ${esc(state.reason)}"><button type="button" data-property="${p.id}" aria-pressed="${state.pressed}" ${state.disabled ? "disabled" : ""} title="${esc(p.detail)} ${esc(state.reason)}"><i class="fa-solid fa-${p.icon}"></i> ${esc(p.name)}${n>1?` ×${n}`:''}</button>${stack}</span>`;
+      return `<span class="kor-property-item${stack?' kor-has-stack':''}" title="${esc(p.detail)} ${esc(state.reason)}"><button type="button" data-property="${p.id}" aria-pressed="${state.pressed}" ${state.disabled ? "disabled" : ""} title="${esc(p.detail)} ${esc(state.reason)}"><i class="fa-solid fa-${p.icon}"></i> ${esc(p.name)}${state.granted?' <small>(улучшение)</small>':''}</button>${stack}</span>`;
     },
   ).join(
     "",

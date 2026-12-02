@@ -56,7 +56,7 @@ export function upgradeIssue(w,id){
   if(u.kind&&u.kind!==w.kind&&!thrownMono)return `Только ${u.kind==='melee'?'холодное':'стрелковое'} оружие.`;
   if(u.classes&&!u.classes.includes(w.weaponClass))return 'Неподходящий класс оружия.';
   if(u.families&&!u.families.includes(w.bookFamily))return 'Нужен известный тип оружия из книги или назначенная семья в параметрах.';
-  if(id.startsWith('ork')&&!(w.bookFamily==='ork'||/ороч/i.test(w.bookTemplate||w.name)))return 'Орочий обвес устанавливается только на орочье оружие.';
+  if(id.startsWith('ork')&&!(w.orkMade||w.bookFamily==='ork'||/ороч/i.test(w.bookTemplate||w.name)))return 'Орочий обвес устанавливается только на орочье оружие.';
   if(id==='stormEmergencyValves'&&!w.traits?.includes('overheat'))return 'Нужно свойство «Перегревающееся».';
   if(id==='silencer'&&!['Стаб-револьвер','Автостаб','Ручная пушка','Автоган','Длиннолаз','Игольная винтовка','Игольный пистолет'].includes(w.bookTemplate||w.name))return 'По книге глушитель ставится на стаб-револьвер, автостаб, ручную пушку, автоган, длиннолаз или игольное оружие.';
   if(u.sight&&[...upgradeIds(w)].some(other=>other!==id&&UPGRADE_BY_ID[other]?.sight))return 'На оружии может быть только один прицел.';

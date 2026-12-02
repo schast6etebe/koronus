@@ -36,6 +36,10 @@ const entries=[
 export const WEAPON_PROPERTIES=Object.freeze(entries.map(([id,name,apply,detail,events,parameters={}],i)=>Object.freeze({id,name,descriptionRu:detail,source:i<25?{book:'Rogue Trader RU 1.03.01',page:i<8?114:i<21?115:116}:i<29?{book:'Руководство по персонажам-тау RU 1.03',page:29}:{book:'Бестиарий Коронуса RU 1.03',table:'2-6'},category:'weapon',enabled:true,activationType:'conditional',triggers:events.split(','),conditions:[{path:'weapon.kind',in:apply==='both'?['melee','ranged']:[apply]}],apply,detail,events:events.split(','),parameters,icon:['burst','link','weight-hanging','smog','gears','battery-half','triangle-exclamation','bolt','scale-unbalanced','crosshairs','shield','fire','web-awesome','flask','temperature-high','screwdriver-wrench','hammer','braille','saw','scale-balanced','bolt-lightning','gun','bullseye','meteor','plug','crosshairs','dice','fire-flame-curved','arrows-left-right-to-line','circle-info'][i],animation:id,condition:apply,removal:['fire','failure'].some(e=>events.includes(e))?'ready':'resolved'})));
 export const PROPERTY_BY_ID=Object.freeze(Object.fromEntries(WEAPON_PROPERTIES.map(p=>[p.id,p])));
 export const compatible=(p,w)=>evaluateCondition({path:'weapon.kind',in:p.apply==='both'?['ranged','melee']:[p.apply]},{weapon:w}).ok;
+/** Свойства, которые оружие получает от улучшений (не нужно выдавать вручную). */
+export const UPGRADE_GRANTS=Object.freeze({orkSparkyBits:'shocking',orkCustomWork:'customised'});
+/** id свойства → id улучшений на оружии, которые его дают. */
+export const grantedBy=(w,prop)=>Object.entries(UPGRADE_GRANTS).filter(([u,p])=>p===prop&&upgradeIds(w).has(u)).map(([u])=>u);
 export function effectiveIds(w){
  const ids=activeProperties(w);
  if(upgradeIds(w).has('mono'))ids.delete('primitive');
@@ -47,8 +51,7 @@ export function effectiveIds(w){
  if(w.ignoreOrkUnreliable)ids.delete('unreliable');
  // Перегрузка (X) включена стрелком: оружие перегревается.
  if(w.overchargeOn&&ids.has('overcharge'))ids.add('overheat');
- if(upgradeIds(w).has('orkSparkyBits'))ids.add('shocking');
- if(upgradeIds(w).has('orkCustomWork'))ids.add('customised');
+ for(const [u,p] of Object.entries(UPGRADE_GRANTS))if(upgradeIds(w).has(u))ids.add(p);
  return ids;
 }
 /** Своё правило: эти свойства можно взять до ×4 (спаять стволы несколько раз и т. п.), эффекты и минусы складываются. */

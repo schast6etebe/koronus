@@ -667,6 +667,7 @@ Hooks.once('init',()=>{
           <div class="gwcs-form-row"><label>Название<input name="name" maxlength="120" value="${cleanText(w.name)}" required></label>
             <label>Тип оружия<select name="kind"><option value="ranged" ${w.kind==='ranged'?'selected':''}>Дальнобойное</option><option value="melee" ${w.kind==='melee'?'selected':''}>Ближнего боя</option></select></label></div>
           <label>Вес, кг<input type="number" name="weight" min="0" step="0.1" value="${w.weight??''}" placeholder="Укажите вес из книги"></label>
+          <label class="checkbox"><input type="checkbox" name="orkMade" ${w.orkMade||w.bookFamily==='ork'?'checked':''}> Орочье оружие — можно ставить орочий обвес</label>
           <details><summary>Тип для совместимости улучшений</summary><label>Семья оружия<select name="bookFamily">${families.map(([value,label])=>`<option value="${value}" ${w.bookFamily===value?'selected':''}>${label}</option>`).join('')}</select></label></details>
           <div class="gwcs-form-row"><label>Формула урона<input name="damage" value="${cleanText(w.damage)}" placeholder="1d10+5 или 1d10+5+СИЛ"></label>
             <label>Тип урона<select name="damageType">${choice(DAMAGE_TYPES,w.damageType)}</select></label>
@@ -706,7 +707,7 @@ Hooks.once('init',()=>{
         compileDamageFormula(get('damage'),0);
         const modes={single:!!get('allowSingle'),semi:!!get('allowSemi'),auto:!!get('allowAuto')};
         const selectedMode=modes[w.mode]?w.mode:Object.keys(modes).find(key=>modes[key])||'single';
-        const next=cleanWeapon({...w,name:get('name'),kind,weight:get('weight'),bookFamily:get('bookFamily')??w.bookFamily,damage:get('damage'),damageType:get('damageType'),penetration:get('penetration'),
+        const next=cleanWeapon({...w,name:get('name'),kind,weight:get('weight'),bookFamily:get('bookFamily')??w.bookFamily,orkMade:[true,'on','true'].includes(get('orkMade')),damage:get('damage'),damageType:get('damageType'),penetration:get('penetration'),
           range:get('range'),weaponClass:kind==='melee'?get('meleeClass'):get('rangedClass'),
           mode:selectedMode,modes,shots:{single:1,semi:get('semi'),auto:get('auto')},
           ammo:game.user.isGM?get('ammo'):w.ammo,ammoMax:get('ammoMax'),reload:get('reload'),quality:get('quality'),destroyed:game.user.isGM?!!get('destroyed'):w.destroyed,cooldown:game.user.isGM?get('cooldown'):w.cooldown,trained:get('trained')==='yes',heldHand:get('heldHand')==='leftArm'?'leftArm':'rightArm',trainingTalent:String(get('trainingTalent')||'').trim(),braced:!!get('braced'),natural:!!get('natural'),blade:!!get('blade'),warp:!!get('warp'),notes:get('notes'),needsDamageType:false,needsAmmoProfile:w.needsAmmoProfile&&String(get('damage')).trim()==='0'});

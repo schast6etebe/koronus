@@ -381,3 +381,13 @@
 .gwcs-root .gwcs-weapon-card.gwcs-weapon-card--combi{border:3px double #c49a4a}
 .gwcs-root .gwcs-weapon-card.gwcs-weapon-card--combi.gwcs-weapon-card--stacked{border:3px double #4f9fb3}
 .gwcs-combi-note{display:block;opacity:.8;font-size:.85em}
+/* 0.112.2: степень свойства — кнопки −/+ рядом с названием, одного размера; заметка об улучшениях. */
+.kor-property-grid>span.kor-has-stack{display:flex;align-items:stretch;gap:6px}
+.kor-property-grid>span.kor-has-stack>button{flex:1 1 auto;width:auto;min-width:0}
+.kor-property-grid .kor-property-stack{display:flex;align-items:center;gap:4px;margin:0;flex:0 0 auto}
+.kor-property-grid .kor-property-stack button{width:34px;min-width:34px;height:34px;min-height:34px;padding:0;text-align:center;font-size:18px;line-height:1;background:#2b3133;color:#ffe6a1;border:1px solid #8a7140}
+.kor-property-grid .kor-property-stack button:disabled{opacity:.35}
+.kor-property-grid .kor-property-stack b{min-width:30px;text-align:center;color:#ffe6a1}
+.kor-property-grid small{opacity:.75;font-weight:normal}
+.kor-weapon-upgrades-note{border:1px solid #6b5a35;background:#1f2421;padding:8px 10px;margin-bottom:10px}
+.kor-weapon-upgrades-note p{margin:4px 0}

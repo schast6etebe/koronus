@@ -69,7 +69,7 @@ export function cleanWeapon(raw){
     modifiers:(Array.isArray(w.modifiers)?w.modifiers:[]).slice(0,25).map(m=>({name:safeTitle(m.name,100),value:integer(m.value,-1000,1000)})),
     traits:[...new Set(Array.isArray(w.traits)?w.traits:[])].filter(id=>typeof id==='string'&&!(upgradeIds(w).has('mono')&&id==='primitive')).slice(0,60),
     monoSuppressedPrimitive:!!w.monoSuppressedPrimitive||(upgradeIds(w).has('mono')&&w.traits?.includes('primitive')),
-    upgrades:[...upgradeIds(w)],bookFamily:safeTitle(w.bookFamily,30),
+    upgrades:[...upgradeIds(w)],bookFamily:safeTitle(w.bookFamily,30),orkMade:!!w.orkMade,
     customParameters:Object.fromEntries(['attack','damage','penetration','range','weight'].map(key=>{const n=Number(w.customParameters?.[key]??0);return [key,Number.isFinite(n)?Math.max(-999,Math.min(999,key==='weight'?n:Math.trunc(n))):0];})),
     propertyParameters:{...w.propertyParameters,radius:integer(w.propertyParameters?.radius??3,1,999)},
     combi:w.combi&&typeof w.combi==='object'&&w.combi.other&&typeof w.combi.other==='object'?{role:w.combi.role==='under'?'under':'main',other:{...w.combi.other},weight:w.combi.weight??null,restore:w.combi.restore&&typeof w.combi.restore==='object'?{...w.combi.restore}:{}}:undefined,
