@@ -11,7 +11,9 @@ export const UNIQUE_ABILITIES = Object.freeze({
     ward: { reduce: 3 },
     text: 'Вторая реакция. +3 урона по пехоте. Двойная атака. Может стрелять, когда рядом враг ближнего боя. Когда отряд атакуют, игрок может потратить реакцию на тест мастерства (d100 ≤ 55): урон −3, не чаще раза за ход.' },
 });
-export const abilityOf = u => UNIQUE_ABILITIES[u?.templateId] || null;
+// Для симуляций: KOR_NO_ABILITIES=1 выключает особенности (сравнение «с особенностью / без»).
+const OFF = Boolean(globalThis.process?.env?.KOR_NO_ABILITIES);
+export const abilityOf = u => (OFF ? null : UNIQUE_ABILITIES[u?.templateId] || null);
 /** Сколько атак за ход: 2 с «двойной атакой», иначе 1. */
 export const attacksPerTurn = u => (abilityOf(u)?.doubleAttack ? 2 : 1);
 /**

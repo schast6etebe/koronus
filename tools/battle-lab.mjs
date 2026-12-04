@@ -28,6 +28,10 @@ export const DESIGNS = [
   { id: 'sentinel', ft: 'rogue-trader', tpl: 'rt-sentinel', gear: [], name: 'Часовой' },
   { id: 'chimera', ft: 'rogue-trader', tpl: 'rt-chimera', gear: [], name: 'Химера' },
   { id: 'russ', ft: 'rogue-trader', tpl: 'rt-russ', gear: [], name: 'Леман Русс' },
+  // Именные отряды династий (уникальные особенности 0.112)
+  { id: 'bastion', ft: 'rogue-trader', tpl: 'rogal-steel-bastion', gear: ['Флак-броня'], name: 'Стальной Бастион (Рогал)' },
+  { id: 'lions', ft: 'rogue-trader', tpl: 'manibeg-golden-lions', gear: [], name: 'Золотые Львы (Манибег)' },
+  { id: 'blade', ft: 'rogue-trader', tpl: 'carreon-hematite-blade', gear: ['Прыжковый ранец'], name: 'Гематитовый клинок (Карреон)' },
   // Орки
   { id: 'boyz', ft: 'orks', tpl: 'ork-boyz', gear: [], name: 'Бойз' },
   { id: 'gretchin', ft: 'orks', tpl: 'ork-gretchin', gear: [], name: 'Гретчины' },

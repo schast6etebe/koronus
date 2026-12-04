@@ -13,6 +13,7 @@ export const BLOOD_REGULAR = 10, BLOOD_SPECIAL = 20, VEHICLE_BLOOD = 20, METAL_S
 // Замеренные цены отдельных шаблонов (без снаряжения).
 export const PRICE_FIX = Object.freeze({
   'rt-heavy': 25, 'rt-melta': 20, 'rt-ogryn': 20, 'rt-chimera': 200, 'rt-russ': 350, 'rt-sentinel': 120,
+  'rogal-steel-bastion': 40, // 0.112.4: «Расчёт и Баллистика»; лаборатория — эффективность 1,86 при цене 34
   'ork-boyz': 23, 'ork-nobz': 25, 'ork-meganobz': 35, 'ork-tankbustas': 28, 'ork-gretchin': 6,
   'ork-buggy': 120, 'ork-battlewagon': 240, 'ork-deff-dread': 180,
   'chaos-helbrute': 200, 'chaos-defiler': 460,
