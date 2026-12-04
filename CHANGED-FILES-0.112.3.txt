@@ -1,0 +1,13 @@
+./IMPLEMENTATION-0.112.3.md
+./CHANGED-FILES-0.112.3.txt
+./system.json
+./README.md
+./combat/hud.mjs
+./tests/inventory-upgrade.test.mjs
+./cyber/ui.mjs
+./cyber/runtime.mjs
+./core/advance.mjs
+./origins/career-advances-ui.mjs
+./origins/alt-rank-remove.test.mjs
+./origins/career-advances.mjs
+./character/templates/sheet.hbs

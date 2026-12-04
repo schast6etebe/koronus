@@ -92,7 +92,7 @@ function findRow(actor,idx){
   const [src,ri,j]=String(idx).split(':'),i=Number(ri),career=careerOf(actor);
   if(src==='c'){const alt=altRanksOf(actor).find(x=>Number(x.rank)===i+1);if(alt)throw Error('Этот ранг заменён альтернативным.');
     const r=CAREER_TABLES[career]?.ranks?.[i]?.[Number(j)];if(!r)throw Error('Неизвестное улучшение.');return {r:row(r),i};}
-  const alt=altRanksOf(actor).find(x=>x.id===src&&Number(x.rank)===i+1);if(!alt)throw Error('Этот альтернативный ранг не одобрен ведущим.');
+  const alt=altRanksOf(actor).find(x=>x.id===src&&Number(x.rank)===i+1);if(!alt)throw Error('Этот альтернативный ранг не выбран.');
   const r=ALT_RANK_BY_ID[src].rows[Number(j)];if(!r)throw Error('Неизвестное улучшение.');return {r:row(r),i};
 }
 export async function buyCareerAdvance(actor,idx,{specialization,force=false}={}){
@@ -100,7 +100,7 @@ export async function buyCareerAdvance(actor,idx,{specialization,force=false}={}
   if(r.req&&!force&&!globalThis.game?.user?.isGM){const chk=checkRequirements(actor,r.req);if(!chk.ok)throw Error(`Требования не выполнены (${requirementLabel(chk)}). Отметьте «Просить разрешение ГМ».`);}
   if(i+1>rank)throw Error(`Ранг ${i+1} ещё не открыт.`);
   const p=advancePlan(actor,r,i+1);if(p.owned)throw Error('Это улучшение уже куплено.');if(p.blocked)throw Error('Сначала купите предыдущую ступень умения.');
-  const form={...p.form};if(p.choose){if(!specialization)throw Error('Укажите специализацию таланта.');form.specialization=specialization;}
+  const form={...p.form};if(String(idx).split(':')[0]!=='c')form.altRank=String(idx).split(':')[0];if(p.choose){if(!specialization)throw Error('Укажите специализацию таланта.');form.specialization=specialization;}
   await applyPurchase(actor,form);
   if(p.kind==='speciality')await actor.update(editSpeciality(actor.system,p.key,p.sub,p.tier));
   return p;

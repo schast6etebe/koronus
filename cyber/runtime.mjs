@@ -218,10 +218,6 @@ export async function cyberAction(actor, c, event, author) {
     return log;
   }
   if (c.operation === "install") {
-    if (!author.isGM)
-      throw Error(
-        "Установку подтверждает ведущий: нужен специалист и условия для операции.",
-      );
     if (item.installed || item.status === "installing")
       throw Error("Имплант уже установлен либо операция начата.");
     if (!c.specialist)
@@ -247,7 +243,7 @@ export async function cyberAction(actor, c, event, author) {
     }
     if (c.immediate || implantRules(actor).instantInstall) {
       log.lines.push(c.immediate
-        ? "Ведущий подтвердил ранее завершённую операцию / установку при подготовке персонажа."
+        ? "Операция уже завершена ранее / установка при подготовке персонажа."
         : "Союз с кузней (Механикус +3): установка без ожидания операции.");
       await completeInstallation(actor, item, log);
     } else {
@@ -265,9 +261,13 @@ export async function cyberAction(actor, c, event, author) {
     }
     return log;
   }
+  if (c.operation === "complete") {
+    if (item.status !== "installing") throw Error("Операция по этому импланту не идёт.");
+    log.lines.push(`${item.name}: владелец отметил завершение операции и восстановления.`);
+    await completeInstallation(actor, item, log);
+    return log;
+  }
   if (c.operation === "state") {
-    if (!author.isGM)
-      throw Error("Повреждение, ремонт и замену подтверждает ведущий.");
     if (!["installed", "damaged", "disabled", "acquired"].includes(c.state))
       throw Error("Неизвестное состояние.");
     if (c.state === "installed" && ["damaged", "disabled"].includes(item.status) && implantRules(actor).noRepair)

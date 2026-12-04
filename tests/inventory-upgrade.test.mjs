@@ -123,19 +123,23 @@ test("Standard item acquisition assigns its mechanics automatically without equi
   assert.equal(saved.equipped, false);
   assert.equal(featureEffects(a).effects.length, 0);
 });
-test("An acquired implant has no effects until an authorized specialist installation is complete", async () => {
+test("An acquired implant has no effects until the owner confirms a specialist installation (0.112.3: no GM needed)", async () => {
   const i = await C.acquireImplant(a, "subskin");
   assert.equal(effectiveArmor(a, "body", 0), 0);
   await assert.rejects(
-    () => cyberAct(i, "install", { specialist: true, immediate: true }, player),
-    /ведущий/,
-  );
-  await assert.rejects(
-    () => cyberAct(i, "install", { immediate: true }),
+    () => cyberAct(i, "install", { immediate: true }, player),
     /специалиста/,
   );
-  await cyberAct(i, "install", { specialist: true, immediate: true });
+  await cyberAct(i, "install", { specialist: true, immediate: true }, player);
   assert.equal(effectiveArmor(a, "body", 0), 2);
+});
+test("Owner completes an ongoing operation himself", async () => {
+  const i = await C.acquireImplant(a, "cranial");
+  queue.push(10);
+  await cyberAct(i, "install", { specialist: true }, player);
+  assert.equal(CM.implants(a).find(x=>x.id===i.id).status, "installing");
+  await cyberAct(i, "complete", {}, player);
+  assert.equal(CM.implants(a).find(x=>x.id===i.id).installed, true);
 });
 test("Surgery uses 2d10 minus TB days, finishes once by world time and preserves installation source", async () => {
   const i = await C.acquireImplant(a, "cranial");

@@ -47,13 +47,42 @@ export async function careerAdvanceDialog(actor){
 }
 
 /** Отменить альтернативный ранг (передумали или ошиблись). Купленные улучшения остаются в журнале опыта. */
+/** Записи опыта и таланты, полученные через альтернативный ранг x ({id,rank}). Старые покупки без метки узнаются по названию строки таблицы ранга. */
+export function altRankGrants(actor,x){
+  const a=ALT_RANK_BY_ID[x.id],names=new Set((a?.rows||[]).map(r=>String(r.name??r[0]??'')));
+  const history=actor.getFlag?.(MOD,'xpHistory')||[];
+  const rows=history.filter(h=>h.altRank===x.id||(!h.altRank&&h.via===VIA_CAREER&&Number(h.rank)===Number(x.rank)&&names.has(h.label)));
+  const tal=Object.values(actor.getFlag?.(MOD,'talents')||{}).filter(t=>t?.altRank===x.id||t?.source===`Альтернативный ранг «${a?.name}»`);
+  return {rows,talents:tal};
+}
 export async function removeAltRank(actor,rank){
   const list=altRanksOf(actor),x=list.find(r=>Number(r.rank)===Number(rank));if(!x)return;
-  const a=ALT_RANK_BY_ID[x.id];
-  const ok=await foundry.applications.api.DialogV2.confirm({window:{title:'Отменить альтернативный ранг'},content:`<p>Убрать «${esc(a.name)}» с ранга ${x.rank}? Ранг снова получит обычную таблицу рода деятельности. Уже купленные улучшения и полученные таланты останутся — при необходимости ведущий откатит их в журнале опыта.</p>`});
+  const a=ALT_RANK_BY_ID[x.id],{rows,talents:tal}=altRankGrants(actor,x),refund=rows.reduce((s,r)=>s+(Number(r.cost)||0),0);
+  const what=[...rows.map(r=>`${r.label} (${Number(r.cost)||0} ОО)`),...tal.map(t=>t.name)];
+  const ok=await foundry.applications.api.DialogV2.confirm({window:{title:'Удалить альтернативный ранг'},content:`<p>Удалить «${esc(a.name)}» с ранга ${x.rank}? Ранг снова получит обычную таблицу рода деятельности.</p>${what.length?`<p>Будет убрано: ${what.map(esc).join(', ')}.</p><p>Вернётся опыта: <b>${refund}</b> ОО.</p>`:'<p>Через этот ранг ничего не куплено.</p>'}`}).catch(()=>false);
   if(!ok)return;
-  await actor.setFlag(MOD,'altRanks',list.filter(r=>r!==x));
-  await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),whisper:[...new Set([...game.users.filter(u=>u.isGM).map(u=>u.id),game.user.id])],content:`<p>${esc(actor.name)} отменяет альтернативный ранг «${esc(a.name)}» (ранг ${x.rank}).</p>`});
+  const {revertDelta}=await import('../core/advance.mjs'),notes=[];
+  // Откат по одной записи, с конца: ступени умений и характеристик снимаются по порядку.
+  for(const row of rows.slice().reverse()){
+    const {delta,note}=revertDelta(actor,row);if(note)notes.push(note);
+    const hist=(actor.getFlag(MOD,'xpHistory')||[]).filter(h=>h.id!==row.id),used=Number(actor._source?.system?.experience?.used??actor.system.experience?.used)||0;
+    await actor.update({...delta,'system.experience.used':Math.max(0,used-(Number(row.cost)||0)),[`flags.${MOD}.xpHistory`]:hist});
+  }
+  const delTal={};for(const t of tal)if(actor.getFlag(MOD,'talents')?.[t.id])delTal[`flags.${MOD}.talents.-=${t.id}`]=null;
+  if(Object.keys(delTal).length)await actor.update(delTal);
+  await actor.setFlag(MOD,'altRanks',altRanksOf(actor).filter(r=>!(r.id===x.id&&Number(r.rank)===Number(x.rank))));
+  await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),whisper:[...new Set([...game.users.filter(u=>u.isGM).map(u=>u.id),game.user.id])],content:`<p>${esc(actor.name)} удаляет альтернативный ранг «${esc(a.name)}» (ранг ${x.rank}).${what.length?` Убрано: ${what.map(esc).join(', ')}. Возвращено ${refund} ОО.`:''}</p>`});
+  if(notes.length)ui.notifications.warn(notes.join(' '));
+}
+/** Взять альтернативный ранг сразу (без одобрения ведущего); выданные рангом таланты помечаются altRank. */
+export async function applyAltRank(actor,id,rank){
+  const a=ALT_RANK_BY_ID[id],list=altRanksOf(actor).filter(x=>Number(x.rank)!==Number(rank));
+  await actor.setFlag(MOD,'altRanks',[...list,{id,rank:Number(rank),chosenBy:game.user.name}]);
+  const granted=grantedBySpecial(a.special),delta={};
+  for(const name of granted){const b=name.replace(/\s*\(.*$/,''),def=talents.find(t=>canonical(t.name)===canonical(b)),spec=/\(([^()]+)\)/.exec(name)?.[1]||'';
+    const tid='alt-'+foundry.utils.randomID();delta[`flags.${MOD}.talents.${tid}`]={...def,id:tid,name:def.name+(spec?` (${spec})`:''),specialization:spec,rank:1,source:`Альтернативный ранг «${a.name}»`,altRank:id};}
+  if(granted.length)await actor.update(delta);
+  return granted.length?`Получено: ${granted.join(', ')}.`:'';
 }
 // ---------- запросы ведущему ----------
 async function postRequest(actor,request,html){
@@ -71,18 +100,22 @@ export async function requestAltRank(actor){
   const options=ALT_RANKS.map(a=>{const fits=!a.career||/любой/i.test(a.career)||canonical(a.career).includes(canonical(career).slice(0,6));
     return `<option value="${a.id}">${fits?'':'· '}${esc(a.name)} — ${esc(a.source)}, ранг ${a.minRank}${a.only?' (только)':'+'}</option>`;}).join('');
   const r=await foundry.applications.api.DialogV2.prompt({window:{title:'Альтернативный ранг'},position:{width:560},
-    content:`<p style="font-size:11px">Альтернативный ранг заменяет один ранг рода деятельности и его таблицу улучшений. Выбор подтверждает ведущий. Пометка «·» — по книге ранг рассчитан на другой род деятельности.</p>
+    content:`<p style="font-size:11px">Альтернативный ранг заменяет один ранг рода деятельности и его таблицу улучшений. Применяется сразу; удалить можно кнопкой «×» (всё полученное убирается, опыт возвращается). Пометка «·» — по книге ранг рассчитан на другой род деятельности.</p>
       <label>Ранг <select name="id">${options}</select></label><div data-alt-info style="font-size:11px;margin:6px 0"></div>
       <label>Заменяет ранг <input name="rank" type="number" min="1" max="8" value="${Math.max(1,rankForXp(Number(actor.system.experience?.used)||0))}"></label>
-      <label>Пояснение для ведущего <input name="why" maxlength="200"></label>${have.length?`<p>Уже одобрены: ${have.map(x=>`${esc(ALT_RANK_BY_ID[x.id].name)} (ранг ${x.rank})`).join(', ')}</p>`:''}`,
+      <label>Пояснение (для чата) <input name="why" maxlength="200"></label>${have.length?`<p>Уже взяты: ${have.map(x=>`${esc(ALT_RANK_BY_ID[x.id].name)} (ранг ${x.rank})`).join(', ')}</p>`:''}`,
     render:(event,dialog)=>{const el=dialog.element,info=el.querySelector('[data-alt-info]'),sel=el.querySelector('[name=id]'),rk=el.querySelector('[name=rank]');
       const show=()=>{const a=ALT_RANK_BY_ID[sel.value];info.innerHTML=`<b>Род деятельности:</b> ${esc(a.career||'—')}<br><b>Заменяет:</b> ${esc(a.replaces)}<br>${a.other?`<b>Прочие требования:</b> ${esc(a.other)}<br>`:''}${a.special?`<b>Особое:</b> ${esc(a.special)}`:''}`;
         if(Number(rk.value)<a.minRank)rk.value=a.minRank;rk.min=a.minRank;if(a.only){rk.value=a.minRank;rk.max=a.minRank;}else rk.max=8;};
       sel.addEventListener('change',show);show();},
-    ok:{label:'Отправить ведущему',callback:(e,b)=>({id:b.form.elements.id.value,rank:Number(b.form.elements.rank.value),why:b.form.elements.why.value.trim()})}}).catch(()=>null);
+    ok:{label:'Взять ранг',callback:(e,b)=>({id:b.form.elements.id.value,rank:Number(b.form.elements.rank.value),why:b.form.elements.why.value.trim()})}}).catch(()=>null);
   if(!r)return null;
   const a=ALT_RANK_BY_ID[r.id];if(r.rank<a.minRank||(a.only&&r.rank!==a.minRank))throw Error(`«${a.name}» заменяет ${a.replaces}.`);
   if(have.some(x=>Number(x.rank)===r.rank))throw Error(`Ранг ${r.rank} уже заменён альтернативным.`);
+  const res=await applyAltRank(actor,r.id,r.rank);
+  await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),whisper:[...new Set([...game.users.filter(u=>u.isGM).map(u=>u.id),game.user.id])],content:`<p><b>${esc(actor.name)}</b> берёт альтернативный ранг <b>«${esc(a.name)}»</b> (${esc(a.source)}) вместо ранга ${r.rank}.${r.why?` «${esc(r.why)}»`:''}</p>${res?`<p>${esc(res)}</p>`:''}`});
+  ui.notifications.info(`Альтернативный ранг «${a.name}» взят.`);
+  return;
   await postRequest(actor,{kind:'alt',id:r.id,rank:r.rank,why:r.why},`<p><b>${esc(actor.name)}</b> просит альтернативный ранг <b>«${esc(a.name)}»</b> (${esc(a.source)}) вместо ранга ${r.rank}.</p><p style="font-size:11px">Род деятельности по книге: ${esc(a.career||'—')}. Заменяет: ${esc(a.replaces)}.${a.other?` Прочие требования: ${esc(a.other)}.`:''}</p>${r.why?`<p>«${esc(r.why)}»</p>`:''}`);
   ui.notifications.info('Запрос отправлен ведущему.');
 }
@@ -122,13 +155,8 @@ export async function approveAdvanceRequest(message,req){
     await message.update({content:message.content.replace(/<p class="kor-gm-only">[\s\S]*?<\/p>/,`<p><b>${esc(result)}</b></p>`),[`flags.${MOD}.advanceRequest.status`]:'approved'});return;
   }
   if(req.kind==='alt'){
-    const a=ALT_RANK_BY_ID[req.id],list=altRanksOf(actor).filter(x=>Number(x.rank)!==Number(req.rank));
-    await actor.setFlag(MOD,'altRanks',[...list,{id:req.id,rank:Number(req.rank),approvedBy:game.user.name}]);
-    const granted=grantedBySpecial(a.special),delta={};
-    for(const name of granted){const b=name.replace(/\s*\(.*$/,''),def=talents.find(t=>canonical(t.name)===canonical(b)),spec=/\(([^()]+)\)/.exec(name)?.[1]||'';
-      const id='alt-'+foundry.utils.randomID();delta[`flags.${MOD}.talents.${id}`]={...def,id,name:def.name+(spec?` (${spec})`:''),specialization:spec,rank:1,source:`Альтернативный ранг «${a.name}»`};}
-    if(granted.length)await actor.update(delta);
-    result=`Одобрено: ранг ${req.rank} — «${a.name}».${granted.length?` Получено: ${granted.join(', ')}.`:''}`;
+    const a=ALT_RANK_BY_ID[req.id];
+    result=`Одобрено: ранг ${req.rank} — «${a.name}». ${await applyAltRank(actor,req.id,req.rank)}`;
   }else{
     const cost=await foundry.applications.api.DialogV2.prompt({window:{title:'Цена особого улучшения'},content:`<p>${esc(req.what)}</p><label>Цена, ОО <input name="c" type="number" min="0" value="${Number(req.cost)||0}"></label>`,
       ok:{callback:(e,b)=>Number(b.form.elements.c.value)}}).catch(()=>null);

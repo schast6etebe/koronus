@@ -77,7 +77,7 @@ export function abilities(actor) {
     }
   };
   for(const cat of ['general','tool','drug','wearable'])collect(equipmentPanel(actor,cat,true),'[data-action="gwGearAction"]','gear',['transfer','refill','equip']);
-  collect(cyberPanel(actor,true),'[data-action="gwCyberAction"]','cyber',['install','requestInstall','state','critical','load','unload','loadOil','interlock']);
+  collect(cyberPanel(actor,true),'[data-action="gwCyberAction"]','cyber',['install','requestInstall','complete','state','critical','load','unload','loadOil','interlock']);
   for(const item of ((Number(actor.system.psy?.rating)||0)>=1?psychicView(actor).items:[]).filter(item=>item.mapped&&COMBAT_POWER_IDS.has(item.powerId)))result.push({key:`psy:${item.id}`,kind:'psy',id:item.id,label:item.name,title:item.description});
   for(const cast of (Number(actor.system.psy?.rating)||0)>=1?psychicView(actor).casts:[]){
     if(cast.followup)result.push({key:`followup:${cast.id}`,kind:'followup',id:cast.id,label:cast.name+' · действие силы'});

@@ -62,7 +62,7 @@ export async function applyPurchase(actor,form){
  }else throw Error('Неизвестный вид траты опыта.');
  const history=actor.getFlag?.('koronus','xpHistory');
  await actor.update({...delta,'system.experience.used':Number(actor._source?.system?.experience?.used??xp.used)+cost,
-  'flags.koronus.xpHistory':[...(Array.isArray(history)?history:[]),{id:globalThis.foundry?.utils?.randomID?.()||Date.now().toString(36),at:Date.now(),rank:chosenRank,label,cost,source,grantId,type,key:type==='stat'||type==='skill'?key:'',...(value(form,'via')?{via:String(value(form,'via'))}:{})}]});
+  'flags.koronus.xpHistory':[...(Array.isArray(history)?history:[]),{id:globalThis.foundry?.utils?.randomID?.()||Date.now().toString(36),at:Date.now(),rank:chosenRank,label,cost,source,grantId,type,key:type==='stat'||type==='skill'?key:'',...(value(form,'via')?{via:String(value(form,'via'))}:{}),...(value(form,'altRank')?{altRank:String(value(form,'altRank'))}:{})}]});
 }
 
 // ---------- правка и удаление записей траты опыта ----------
