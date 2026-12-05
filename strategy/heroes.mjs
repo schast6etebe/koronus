@@ -130,7 +130,7 @@ export function roleImage(role){
 export const heroImage=h=>h?.img||roleImage(h?.role);
 export const BUILD_CHOICES={fort:'Укрепление: +1 уровень',depot:'Склад',auspex:'Пеленгатор',landing:'Посадочная площадка',retraining:'Переподготовка',temple:'Храм'};
 /** Базовые действия, доступные любому герою сверх роли. */
-export const BASE_ACTIONS=['surveyRegion','excavate','duel'];
+export const BASE_ACTIONS=['surveyRegion','duel']; // 0.113.0: раскопки убраны — склеп взламывают армией (strategy/breach.mjs)
 
 export function hero(data={}){
   const role=ROLES[data.role]?data.role:'commander';

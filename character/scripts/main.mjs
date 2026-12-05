@@ -460,13 +460,14 @@ Hooks.once('init',()=>{
         <td><input type="number" name="base_${id}" value="${s.base}" min="0" max="1000"></td>
         <td><input type="number" name="origin_${id}" value="${s.origin}" min="-500" max="500"></td>
         <td><input type="number" name="other_${id}" value="${s.other}" min="-500" max="500"></td>
-        <td><b>+${s.advance}</b></td><td><b>${s.total}</b></td><td>${s.bonus}</td></tr>`).join('');
+        <td><b>+${s.advance}</b></td><td><b>${s.total}</b></td><td>${s.bonus}</td>
+        <td class="gwcs-unnat" title="${cleanText((flags.featureStats?.[id]?.bonusMultiplierSources||[]).join('; ')||'Обычные условия')}"><b>×${flags.featureStats?.[id]?.bonusMultiplier??1}</b> <span>+</span><input type="number" name="unnat_${id}" value="${Math.max(0,Number(this.actor.getFlag(MOD,'unnaturalExtra')?.[id])||0)}" min="0" max="5" title="Сверххарактеристика: +1 добавляет ещё ×1 к бонусу"></td></tr>`).join('');
       const result=await foundry.applications.api.DialogV2.input({
         window:{title:'Все формулы характеристик',resizable:true},
         position:{width:1060,height:695},
         classes:['gwcs-formula-window'],
-        content:`<div class="gwcs-formula-dialog gwcs-all-stats"><p>Итог = база + происхождение + другие источники + прокачка. Каждый отмеченный кружочек добавляет +5.</p>
-          <div class="gwcs-formula-scroll"><table><thead><tr><th>Характеристика</th><th>База</th><th>Происхождение</th><th>Другие</th><th>Прокачка</th><th>Итог</th><th>Бонус</th></tr></thead><tbody>${lines}</tbody></table></div>
+        content:`<div class="gwcs-formula-dialog gwcs-all-stats"><p>Итог = база + происхождение + другие источники + прокачка. Каждый отмеченный кружочек добавляет +5. Множитель — сверххарактеристика: ×1 обычно, ×2 и выше от имплантов и особенностей; в поле «+» можно добавить ещё (например, +1 → ×3).</p>
+          <div class="gwcs-formula-scroll"><table><thead><tr><th>Характеристика</th><th>База</th><th>Происхождение</th><th>Другие</th><th>Прокачка</th><th>Итог</th><th>Бонус</th><th title="Сверххарактеристика: множитель бонуса. Поле «+» — ручная прибавка">Множитель</th></tr></thead><tbody>${lines}</tbody></table></div>
           <p>Изменение значений сохраняет родные поля Rogue Trader. Кружочки прокачки редактируются на самой карточке персонажа.</p></div>`,
         ok:{label:'Сохранить все'}
       });
@@ -475,6 +476,7 @@ Hooks.once('init',()=>{
         const update={};
         for(const item of sources)Object.assign(update,editStat(this.actor.system,flags,item.id,
           dialogValue(result,`base_${item.id}`),dialogValue(result,`origin_${item.id}`),dialogValue(result,`other_${item.id}`)));
+        update[`flags.${MOD}.unnaturalExtra`]=Object.fromEntries(sources.map(item=>[item.id,Math.max(0,Math.min(5,Math.floor(Number(dialogValue(result,`unnat_${item.id}`))||0)))]));
         await this.actor.update(update);
       }catch(error){console.error(`${MOD} | all stat formulas`,error);ui.notifications.error(error.message||'Не удалось сохранить формулы.');}
     }

@@ -618,9 +618,12 @@ export function statAdjustment(actor, id, query = {}) {
         .filter((e) => e.type === "bonusAdd" && e.stat === id)
         .map((e) => e.value),
     ),
+    // Сверххарактеристика: множитель от особенностей/имплантов + ручная прибавка игрока/ведущего (+1 → ещё ×1).
     bonusMultiplier: effects
       .filter((e) => e.type === "bonusMultiplier" && e.stat === id)
-      .reduce((n, e) => n * e.value, 1),
+      .reduce((n, e) => n * e.value, 1) + Math.max(0, Number(actor.getFlag?.("koronus", "unnaturalExtra")?.[id]) || 0),
+    bonusMultiplierSources: [...effects.filter((e) => e.type === "bonusMultiplier" && e.stat === id).map((e) => `${e.sourceName || "особенность"} ×${e.value}`),
+      ...(Number(actor.getFlag?.("koronus", "unnaturalExtra")?.[id]) > 0 ? [`ручная прибавка +${Number(actor.getFlag("koronus", "unnaturalExtra")[id])}`] : [])],
     valueMultiplier: Math.min(
       1,
       ...effects

@@ -76,6 +76,8 @@ const actualMovement=u => Math.max(0,(Number(u?.movement)||0)+blessingEffect(u).
 const vulnerability=u=>u?.vulnerable&&Number(u.vulnerable.untilRound)>=getRound()?Number(u.vulnerable.level)||0:0;
 // Броня пехоты = значение брони-предмета (как в книге); без предмета — старое значение шаблона. Техника — своя броня.
 const abAura=u=>u?.fx?.abilityAura||{};
+/** Потолок лечения в бою: не выше хитов на начало боя (битая пехота не встаёт до полного за бой). */
+const healCap=u=>u?.startHp?.b&&u.startHp.b===battleId()?Math.min(Number(u.maxHp)||0,Number(u.startHp.hp)||0):Number(u?.maxHp)||0;
 const baseArmor=u=>{const v=gearProfile(u).armorValue;return v!=null&&isInfantryKind(u?.kind)?v:(Number(u?.armor)||0);};
 const actualArmor=u => Math.max(0,baseArmor(u)+(abilityOf(u)?.armor||0)+(Number(abAura(u).armor)||0)+walkerArmorMod(u)+blessingEffect(u).armor+orkBonus(u).armor+modifier(u?.talents,'armor')+gearProfile(u).armor+(Number(u?.fx?.bannerArmor)||0)-vulnerability(u));
 const actualDamageBonus=u => (Number(u?.weapon?.bonus)||0)+(Number(abAura(u).damage)||0)+wpOf(u).damageBonus+orkBonus(u).damage+modifier(u?.talents,isMeleeWeapon(u?.weapon)?'melee':'ranged');
@@ -1300,7 +1302,7 @@ async function gearAction(kind,token,{target=null,point=null}={}){
     if(p.repair&&infantry)return fail('Комбиинструмент чинит технику; пехоту лечит медицинская сумка.');
     const selfRepair=p.repair&&self;
     if(selfRepair&&state.ap<3)return fail('Самопочинка техники занимает все 3 ОД хода.');
-    const amount=healAmount(p.heal||p.repair,p),hp=Math.min(pu.maxHp,pu.hp+amount),got=hp-pu.hp;
+    const amount=healAmount(p.heal||p.repair,p),hp=Math.max(pu.hp,Math.min(healCap(pu),pu.hp+amount)),got=hp-pu.hp;
     await patient.actor.setFlag(MOD,'unit',{...pu,hp,...(selfRepair?{vulnerable:{level:2,untilRound:getRound()+1}}:{})});
     await token.actor.setFlag(MOD,'unit',{...getUnit(token.actor),medUsed:true});
     await updateState(token,{ap:selfRepair?0:state.ap-1});
@@ -1456,6 +1458,7 @@ async function sideStartEffects(side){
     if((Number(u.fx?.bannerArmor)||0)!==val)await d.actor.setFlag(MOD,'unit',{...getUnit(d.actor),fx:{...(getUnit(d.actor).fx||{}),bannerArmor:val}});}
   // Ауры именных отрядов («Расчёт и Баллистика», «Честь и Слава»): пересчёт в начале каждого хода, ауры одного вида не складываются.
   const auraSrc=docs.filter(d=>abilityOf(getUnit(d.actor))?.aura&&getUnit(d.actor).hp>0&&getUnit(d.actor).status==='active');
+  for(const d of docs){const u0=getUnit(d.actor);if(u0&&u0.startHp?.b!==battleId())await d.actor.setFlag(MOD,'unit',{...u0,startHp:{b:battleId(),hp:Number(u0.hp)||0}});}
   for(const d of docs){const u=getUnit(d.actor);if(!auraSrc.length&&!u.fx?.abilityAura)continue;const a=cubeOf(d);
     const val=auraFor(auraSrc.filter(c=>assignedSide(c.actor)===assignedSide(d.actor)&&a).map(c=>({unit:getUnit(c.actor),distance:cubeDistance(cubeOf(c),a),self:c.id===d.id})));
     if(JSON.stringify(u.fx?.abilityAura||{damage:0,range:0,armor:0})!==JSON.stringify(val))await d.actor.setFlag(MOD,'unit',{...getUnit(d.actor),fx:{...(getUnit(d.actor).fx||{}),abilityAura:val}});}
@@ -1482,7 +1485,7 @@ async function sideStartEffects(side){
     if(gas.size&&gas.has(BF.cellKey(cubeOf(d)||{q:NaN,r:NaN}))){const l=await gasHit(t);if(l)notes.push(l);}
     // «Полевые медики»: +HP в начале своего хода, если отряд не связан ближним боем.
     {const now=getUnit(d.actor),heal=gearProfile(now).selfHeal;
-      if(heal&&now.hp>0&&now.hp<now.maxHp&&!engagedBy(t)){const hp=Math.min(now.maxHp,now.hp+heal);await d.actor.setFlag(MOD,'unit',{...now,hp});notes.push(`«${d.name}»: полевые медики +${hp-now.hp} HP`);}}
+      if(heal&&now.hp>0&&now.hp<healCap(now)&&!engagedBy(t)){const hp=Math.min(healCap(now),now.hp+heal);await d.actor.setFlag(MOD,'unit',{...now,hp});notes.push(`«${d.name}»: полевые медики +${hp-now.hp} HP`);}}
   }
   if(notes.length)await recordBattleEvent('terrain','Начало хода',notes.join('; ')+'.');
 }
@@ -1637,7 +1640,7 @@ async function consumableAction(kind,token,{point=null,target=null,item=null}={}
     if(!amt)return fail(kind==='crewRepair'?'На борту нет техножреца.':'Нет «Самопочинки».');
     if(used[kind])return fail('Уже использовано в этом бою.');
     const now=getUnit(token.actor);if(now.hp>=now.maxHp)return fail('Машина цела.');
-    await spend(1,{[kind]:true});const hp=Math.min(now.maxHp,now.hp+amt);await token.actor.setFlag(MOD,'unit',{...getUnit(token.actor),hp});
+    await spend(1,{[kind]:true});const hp=Math.max(now.hp,Math.min(healCap(now),now.hp+amt));await token.actor.setFlag(MOD,'unit',{...getUnit(token.actor),hp});
     await recordBattleEvent('gear',kind==='crewRepair'?'Техножрец':'Самопочинка',`${tokenLabel(token)}: +${hp-now.hp} HP.`);
   }else if(kind==='floorIt'){
     if(!hasOrkUp(u,'floor-it'))return fail('Нет «Жми газульку!».');if(used.floorIt)return fail('Уже использовано в этом бою.');

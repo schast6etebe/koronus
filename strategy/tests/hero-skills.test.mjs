@@ -87,10 +87,15 @@ test('раскопки, меткий выстрел, разведка раскр
   await run('region',{regionId:home.id,patch:{owner:'ja',building:'base'}});m=map();
   await run('secret',{tomb:home.capital,events:false});
   await run('heroAdd',{jid:'ja',actorId:'dig',role:'explorer'});const d=force('ja').heroes.find(x=>x.actorId==='dig');
-  await run('heroAction',{jid:'ja',heroId:d.id,action:'excavate'});assert.ok(force('ja').heroes.find(x=>x.id===d.id).dig);
+  // 0.113.0: раскопок больше нет — склеп взламывает армия, знающая гекс (3-й этап пеленга).
+  await assert.rejects(()=>run('heroAction',{jid:'ja',heroId:d.id,action:'excavate'}));
+  await run('placeArmy',{jid:'ja',hex:home.capital,name:'Взломщики'});const ba=force('ja').armies.find(x=>x.name==='Взломщики');
+  await run('editArmy',{jid:'ja',armyId:ba.id,units:[inf(),inf()]});
+  {const jr=game.journal.get('ja'),fl=structuredClone(jr.getFlag('koronus','strategy'));fl.sc.ops={...(fl.sc.ops||{}),signal:{stage:3,dos:0,pool:[home.id]}};await jr.setFlag('koronus','strategy',fl);}
+  for(let i=0;i<9;i++)await run('resolveTurn',{});
+  assert.ok(map().finale?.inside?.jid==='ja','герои вошли в склеп после 8 ходов взлома: '+JSON.stringify(map().finale));
   await run('resolveTurn',{});await run('resolveTurn',{});
-  assert.ok(!force('ja').heroes.find(x=>x.id===d.id).dig);assert.ok((force('ja').ops.dug||[]).includes(home.capital));
-  assert.ok((map().secret.foundBy||[]).includes('ja'),'склеп найден раскопками');
+  assert.equal(map().finale?.artifact?.carrier?.jid,'ja','держали точку 2 хода — артефакт у армии');
   // Меткий выстрел: 2 ступени — лёгкое ранение; 4+ — тяжёлое.
   await run('heroAdd',{jid:'ja',actorId:'shot',role:'marksman'});const s=force('ja').heroes.find(x=>x.actorId==='shot');
   await run('heroAdd',{jid:'jb',actorId:'foe',role:'commander',hex:neighbors(m.grid,home.capital)[0]});const foe=force('jb').heroes.find(x=>x.actorId==='foe');

@@ -133,7 +133,8 @@ export function signalProgress(map,st,dos,{rng}={}){
     const out=st.pool.filter(id=>id!==tr.id);for(let i=out.length-1;i>0;i--){const j=Math.floor(rnd(rng)()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
     const drop=new Set(out.slice(0,cut));st.pool=st.pool.filter(id=>!drop.has(id));st.stage+=1;
     const names=st.pool.map(id=>`«${map.regions.find(r=>r.id===id)?.name||id}»`);
-    const text=st.stage>=3?`Пеленг, этап 3: склеп — в регионе ${names[0]}. Ищите раскопками.`:`Пеленг, этап ${st.stage}: склеп в одном из ${st.pool.length} регионов — ${names.join(', ')}.`;
+    const tombHex=Number(map?.secret?.tomb);
+    const text=st.stage>=3?`Пеленг, этап 3: склеп — в регионе ${names[0]}, гекс ${tombHex}. Приведите армию и начните взлом (${Math.max(1,Math.trunc(Number(map?.breachTurns)||8))} ходов удержания точки).`:`Пеленг, этап ${st.stage}: склеп в одном из ${st.pool.length} регионов — ${names.join(', ')}.`;
     measures.push({kind:'regions',ids:[...st.pool],text});lines.push(text);}
   if(st.stage<3)lines.push(`Пеленг: этап ${st.stage+1} — ${st.dos}/${need} ступ.`);
   return {lines,measures};

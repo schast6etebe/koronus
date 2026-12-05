@@ -22,6 +22,7 @@ export const dynastyIncome=jid=>traitsOf(G.dynastySlotFor(game.journal?.get(jid)
 import * as CH from '../factions/scripts/church.mjs';
 import * as MM from './map-morale.mjs';
 import {regionHas,REGION_FEATURES,fortLevelOf,secondBuilding} from './map.mjs';
+import {breachStep,heroesKilled} from './breach.mjs';
 import * as G from '../factions/scripts/ground.mjs';
 import {fleetsOf,shipsOf,createFleet,transferShips} from '../factions/scripts/fleets.mjs';
 import {supplyChain} from '../factions/scripts/model.mjs';
@@ -748,6 +749,9 @@ async function afterTurn(scene,map,forces,all,rep,names){
     const f=all[r.owner];f.ops={...(f.ops||{})};const st=f.ops.signal||={};const res=signalProgress(map,st,1),ln=[];
     for(const m of res.measures)await deliverMeasurement(scene.id,map,r.owner,f,m,`пеленгатор «${r.name}»`,ln,all);if(!res.measures.length)ln.push(`Пеленгатор «${r.name}»: ${res.lines.at(-1)||''}`);
     ln.forEach(l=>say(r.owner,l));}
+  // Финал: взлом склепа армией (0.113.0, strategy/breach.mjs).
+  if(sec.tomb>=0)breachStep(map,forces,{located:jid=>(Number(all[jid]?.ops?.signal?.stage)||0)>=3,makeKit:startGarrisonKit,say,
+    sayAll:t=>{for(const jid of Object.keys(all))say(jid,t);},gm:t=>gm.push(t),regionName:regionOfHex(map,sec.tomb)?.name||'регион склепа',names});
   // Отложенные замеры (астропаты −1) и завершение строек.
   for(const [jid,f] of Object.entries(all)){const ready=(f.pendingSignal||[]).filter(p=>p.ready<=map.turn);if(!ready.length)continue;
     f.pendingSignal=(f.pendingSignal||[]).filter(p=>p.ready>map.turn);for(const p of ready){f.signal.push(record(p.m,map.turn,p.source));say(jid,`Астропаты наконец передали: ${p.m.text}`);}}
@@ -1025,7 +1029,7 @@ handlers.construct={member:true,async run({sceneId,jid,regionId,building,cancel}
   if(building==='fort'&&fortLevelOf(r)>=GA.MAX_FORT)throw new Error(`Укрепление уже ${GA.MAX_FORT} уровня — это максимум.`);
   if(building==='retraining'&&!RE.canRetrain(factionData(game.journal.get(jid))||{}))throw new Error('«Переподготовка» — только при отношениях с Военными +3.');
   const j=game.journal.get(jid),data=clone(factionData(j)),{buildPlan}=await import('./relation-effects.mjs');
-  const plan=buildPlan(data,building,{fortLevel:fortLevelOf(r),costs:map.buildCosts});
+  const plan=buildPlan(data,building,{fortLevel:fortLevelOf(r),costs:map.buildCosts,fortMult:G.dynastySlotFor(game.journal.get(jid))==='rt1'?2:1});
   const have=Number(data.resources?.supplyPoints)||0;if(plan.cost>have)throw new Error(`Нужно ${plan.cost} снабжения, у фракции ${have}.`);
   if(plan.cost){data.resources={...data.resources,supplyPoints:Math.round((have-plan.cost)*100)/100};await j.setFlag(MOD,'data',data);}
   r.construction={building,jid,readyTurn:map.turn+plan.turns,startTurn:map.turn};await saveMap(scene,map);
@@ -1341,7 +1345,7 @@ handlers.heroAction={member:true,async run({sceneId,jid,heroId,action,target={},
       map.mines=[...(map.mines||[]).filter(m=>!(m.hex===target.hex&&m.jid===jid)),{hex:target.hex,jid,type:target.mineType,difficulty:key.value,strength:dos}];
       lines.push(`${target.mineType==='tank'?'Противотанковые':'Противопехотные'} мины заложены: сложность ${key.value} (${key.label}).`);mapChanged=true;}
     if(action==='build'){
-      const j=game.journal.get(jid),data=clone(factionData(j)),plan=RE.buildPlan(data,target.building,{quick:true,costs:map.buildCosts});
+      const j=game.journal.get(jid),data=clone(factionData(j)),plan=RE.buildPlan(data,target.building,{quick:true,costs:map.buildCosts,fortMult:G.dynastySlotFor(j)==='rt1'?2:1});
       const have=Number(data.resources?.supplyPoints)||0;
       if(plan.cost>have)lines.push(`Не хватает снабжения на постройку: нужно ${plan.cost}, есть ${have}.`);
       else{
@@ -1467,8 +1471,9 @@ handlers.orbitSettings={gm:true,async run({sceneId,links,scanCooldown,scanDurati
   if(links)o.links={...o.links,...links};if(scanCooldown!=null)o.scanCooldown=Math.max(1,Number(scanCooldown)||1);if(scanDuration!=null)o.scanDuration=Math.max(1,Number(scanDuration)||1);if(chain!=null)o.chain=!!chain;});}};
 
 // ---------- финал ----------
-handlers.finale={gm:true,async run({sceneId,opened,give,drop}){
+handlers.finale={gm:true,async run({sceneId,opened,give,drop,killedBy}){
   const {scene,map}=needMap(sceneId),fin=finaleOf(map),tomb=secretOf(map).tomb;
+  if(killedBy){heroesKilled(map,killedBy);await saveMap(scene,map);await ChatMessage.create({content:`<div class="kor-strat-chat"><h3>Бой в склепе</h3><p>Герои в склепе погибли. Артефакт у «${esc(jidName(killedBy))}»: они выйдут, если их армия удержит точку ${2} хода.</p></div>`});return;}
   if(opened!=null){fin.opened=!!opened;if(fin.opened&&!fin.artifact&&tomb>=0)fin.artifact={hex:tomb,carrier:null};
     await ChatMessage.create({content:`<div class="kor-strat-chat"><h3>${fin.opened?'Склеп вскрыт':'Склеп запечатан'}</h3><p>${fin.opened?'Склеп пробудился и глушит эфир: высадка и взлёт с посадочных площадок в его регионе и соседних невозможны. С главной базы улететь можно всегда.':'Помехи склепа сняты.'}</p></div>`});}
   if(give){fin.artifact={...(fin.artifact||{}),carrier:{jid:give.jid,kind:give.kind==='hero'?'hero':'army',id:give.id}};}

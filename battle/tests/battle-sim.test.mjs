@@ -305,9 +305,16 @@ test('доктрины: окопаться (+1 укрытие без движе�
   await moveTo(a, -1, 0);
   assert.equal(env.turn(a).ap, 1); assert.ok(!env.turn(a).freeStep);
   const m = env.addUnit(guard({ improvements: ['Полевые медики'] }), { side: 'a', q: 0, r: 3, name: 'Медики' });
+  // 0.112.6: лечение в бою не выше хитов на начало боя. Отряд вошёл в бой целым (начало хода записало хиты), потери — уже в бою.
+  await env.order('pass', {}, 'a'); await env.order('pass', {}, 'b');
+  assert.equal(env.unit(m).startHp?.hp, env.unit(m).maxHp);
   await m.actor.setFlag('koronus', 'unit', { ...env.unit(m), hp: env.unit(m).maxHp - 5 });
   await env.order('pass', {}, 'a'); await env.order('pass', {}, 'b');
   assert.equal(env.unit(m).maxHp - env.unit(m).hp, 3, env.log().join('\n'));
+  // Вошёл в бой битым — выше хитов начала боя не лечится.
+  await m.actor.setFlag('koronus', 'unit', { ...env.unit(m), hp: env.unit(m).maxHp - 5, startHp: { ...env.unit(m).startHp, hp: env.unit(m).maxHp - 5 } });
+  await env.order('pass', {}, 'a'); await env.order('pass', {}, 'b');
+  assert.equal(env.unit(m).maxHp - env.unit(m).hp, 5, env.log().join('\n'));
 });
 
 test('техника: основное оружие 2 ОД, второстепенное 1 ОД, каждое раз за ход; пехоте отвечает второстепенным', async () => {

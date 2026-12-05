@@ -112,9 +112,11 @@ export function regen(a,share){
 }
 /** share — доля или функция отряда → доля (техника Механикуса восстанавливается иначе). */
 /** Армии, вошедшие в столицу региона с живым гарнизоном враждебного владельца: битва с гарнизоном. */
+/** Места с гарнизоном: регионы + пост у взламываемого склепа (0.113.0). */
+export const garrisonSites=map=>[...(map.regions||[]),...(map.finale?.breach?.post?.owner?[map.finale.breach.post]:[])];
 export function garrisonBattles(map,forces,moves,battles,{hostile=(a,b)=>a!==b}={}){
   const out=[];
-  for(const r of map.regions||[]){if(r.capital<0||!r.owner||!garrisonAlive(r).length)continue;
+  for(const r of garrisonSites(map)){if(r.capital<0||!r.owner||!garrisonAlive(r).length)continue;
     const foes=[];for(const f of forces){if(!hostile(f.jid,r.owner))continue;for(const a of f.armies){const m=moves.get(a.id);const hex=m?m.hex:a.hex;if(hex===r.capital&&armySize(a))foes.push({jid:f.jid,id:a.id});}}
     if(!foes.length)continue;
     let b=battles.find(x=>x.hex===r.capital);
@@ -186,7 +188,7 @@ export function runTurn(map,forces,{hostile,names={},broken=new Set(),cycleLen={
   }
   for(const b of battles){const id=newId('b'),r=regionOfHex(map,b.hex);
     const rec={id,hex:b.hex,region:r?.id||'',turn:report.turn,status:'pending',sides:[...new Set(b.armies.map(x=>x.jid))].map(jid=>({jid,armies:b.armies.filter(x=>x.jid===jid).map(x=>x.id)}))};
-    if(b.garrison){const g=map.regions.find(x=>x.id===b.garrison);rec.garrison=b.garrison;if(g&&!rec.sides.some(x=>x.jid===g.owner))rec.sides.push({jid:g.owner,armies:[]});}
+    if(b.garrison){const g=garrisonSites(map).find(x=>x.id===b.garrison);rec.garrison=b.garrison;if(g&&!rec.sides.some(x=>x.jid===g.owner))rec.sides.push({jid:g.owner,armies:[]});}
     for(const x of b.armies){const a=forces.find(f=>f.jid===x.jid).armies.find(a=>a.id===x.id);a.engaged=id;}
     report.battles.push(rec);}
   // Небоевые потери складываются: вне снабжения (10% максимума), особенности региона и отношения (attrition → [{share,current,why}]).
@@ -227,7 +229,7 @@ export function applyBattleResult(map,forces,battle,{winner='',losses={}}={}){
       for(const u of a.units){if(!alive(u))continue;u.hp=Math.max(0,Math.round((Number(u.hp)||0)*(1-share)));if(u.hp<=0)u.status='destroyed';}
       a.units=a.units.filter(alive);a.engaged='';delete a.omen;
     }}
-  if(battle.garrison){const r=map.regions.find(x=>x.id===battle.garrison),share=Math.max(0,Math.min(1,Number(losses[r?.owner])||0));
+  if(battle.garrison){const r=garrisonSites(map).find(x=>x.id===battle.garrison),share=Math.max(0,Math.min(1,Number(losses[r?.owner])||0));
     if(r?.garrison&&share){for(const u of r.garrison.units||[]){if(!alive(u))continue;u.hp=Math.max(0,Math.round((Number(u.hp)||0)*(1-share)));if(u.hp<=0)u.status='destroyed';}
       r.garrison.units=r.garrison.units.filter(alive);}}
   if(winner){const enemy=new Set();

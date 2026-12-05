@@ -391,3 +391,5 @@
 .kor-property-grid small{opacity:.75;font-weight:normal}
 .kor-weapon-upgrades-note{border:1px solid #6b5a35;background:#1f2421;padding:8px 10px;margin-bottom:10px}
 .kor-weapon-upgrades-note p{margin:4px 0}
+.gwcs-all-stats td.gwcs-unnat{white-space:nowrap;text-align:center}
+.gwcs-all-stats td.gwcs-unnat input{width:52px!important;min-width:52px!important;display:inline-block}

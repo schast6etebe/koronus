@@ -361,14 +361,16 @@ async function carryArtifact() {
   if (!tomb.opened) return;
   const fin = map().finale || {}; if (fin.evacuated) return;
   const c = fin.artifact?.carrier;
-  if (!c) { // гонка к склепу
-    for (const [j] of F) { if ((tomb.lock[j] || 0) > map().turn) continue; if (process.env.RESEARCH && !tomb.found[j]) continue;
-      const at = force(j).armies.find(a => a.hex === tombHex() && !a.engaged && a.units.some(alive));
-      if (at) { const ok = rnd() < Number(process.env.SORTIE ?? 1); // вылазка в склеп: по умолчанию 100% (игроки проходят данж) tomb.raids.push({ t: map().turn, j, ok });
-        if (ok) { await req('finale', { opened: true }); await req('finale', { give: { jid: j, kind: 'army', id: at.id } }); tomb.result += `; т${map().turn}: ${journals.get(j).name} — герои взяли артефакт`; return; }
-        tomb.lock[j] = map().turn + 10; tomb.result += `; т${map().turn}: ${journals.get(j).name} — герои погибли`; continue; }
+  if (c && !tomb.took) { tomb.took = map().turn; tomb.result += `; т${map().turn}: ${journals.get(c.jid)?.name} — герои вынесли артефакт`; }
+  if (!c) { // 0.113.0: взлом склепа армией (strategy/breach.mjs ведёт счёт сам); боты ведут армии к склепу и держат точку
+    const b = fin.breach, ins = fin.inside;
+    if (b && !tomb.bStart) { tomb.bStart = map().turn; tomb.result += `; т${map().turn}: ${journals.get(b.holder)?.name} — начали взлом`; }
+    if (ins && tomb.inside !== ins.jid) { tomb.inside = ins.jid; tomb.result += `; т${map().turn}: ${journals.get(ins.jid)?.name} — в склепе`; }
+    for (const [j] of F) { if (process.env.RESEARCH && !tomb.found[j] && !(b && tomb.revealed)) continue;
+      if (force(j).armies.some(a => a.hex === tombHex() && a.units.some(alive))) continue; // держим точку
       const a = force(j).armies.filter(x => x.units.some(alive) && !x.engaged).sort((x, y) => H.distance(map().grid, x.hex, tombHex()) - H.distance(map().grid, y.hex, tombHex()))[0];
       if (a && H.distance(map().grid, a.hex, tombHex()) <= 20) await route(j, a, tombHex()); }
+    if (ins) tomb.revealed = true;
     return;
   }
   if (c.kind !== 'army') return;

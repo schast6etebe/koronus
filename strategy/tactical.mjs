@@ -54,7 +54,7 @@ export async function startTactical(mapSceneId,battleId){
   const setupSides={},skills=[];
   const churchMod=await import('../factions/scripts/church.mjs'),CHm=churchMod;let crusadeCity='';
   const RE=await import('./relation-effects.mjs'),aux={a:[],b:[]},auxNotes=[],garrisonUnits={a:[],b:[]},pct={a:0,b:0},fortFlat={a:0,b:0};
-  const garrisonRegion=b.garrison?map.regions.find(r=>r.id===b.garrison):region&&region.capital===b.hex&&GA.garrisonAlive(region).length&&sides.some(s=>s.jid===region.owner)?region:null;
+  const garrisonRegion=b.garrison?[...(map.regions||[]),...(map.finale?.breach?.post?.owner?[map.finale.breach.post]:[])].find(r=>r.id===b.garrison):region&&region.capital===b.hex&&GA.garrisonAlive(region).length&&sides.some(s=>s.jid===region.owner)?region:null;
   const push=(key,n,label,templateId)=>{for(let i=0;i<n;i++)aux[key].push({label,templateId});};
   const connOpts={a:{},b:{}};
   ['a','b'].forEach((key,k)=>{const s=sides[k],cs=commandSkill(s.armies);skills.push(cs);

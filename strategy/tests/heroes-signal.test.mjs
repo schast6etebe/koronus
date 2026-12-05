@@ -12,13 +12,13 @@ const seq=vals=>{let i=0;return ()=>vals[i++%vals.length];};
 
 test('heroes: стили дают 3 навыка; общие действия у всех; лимиты раз в ход, раз в 3 хода, N раз за цикл',()=>{
   const h=hero({role:'tech',name:'Орк-инженер',hex:5});
-  assert.deepEqual(heroActions(h),['repair','build','mines','surveyRegion','excavate','duel'],'«Изучить регион», «Раскопки», «Дуэль» — у всех');
+  assert.deepEqual(heroActions(h),['repair','build','mines','surveyRegion','duel'],'«Изучить регион», «Раскопки», «Дуэль» — у всех');
   assert.equal(canAct(h,'mines',3,0),'');assert.match(canAct(h,'psystrike',3,0),/недоступно/);
   assert.match(canAct({...h,actedTurn:3},'mines',3,0),/уже действовал/);assert.match(canAct({...h,woundedUntil:5},'mines',3,0),/ранен/);
   assert.match(canAct({...h,lastUsed:{repair:2}},'repair',4,0),/раз в 3 хода/);assert.equal(canAct({...h,lastUsed:{repair:1}},'repair',4,0),'');
   assert.match(canAct({...h,arrestedUntil:6},'mines',3,0),/арестован/);
   const c=hero({role:'custom',customActions:['psystrike','scout','terror','sabotage'],customPassive:'vision',name:'Пиромант'});
-  assert.deepEqual(heroActions(c),['psystrike','scout','terror','surveyRegion','excavate','duel']);
+  assert.deepEqual(heroActions(c),['psystrike','scout','terror','surveyRegion','duel']);
   assert.match(canAct({...hero({role:'diplomat'}),cycleUsed:{logistics:2}},'logistics',25,2),/раз за цикл/);
   const ch=hero({role:'tribalChief',cycleCount:{summonTribes:{cycle:2,n:3}}});assert.match(canAct(ch,'summonTribes',25,2),/3 раза за цикл/);
   assert.equal(degrees(25,40),2);assert.equal(degrees(60,40),-3);

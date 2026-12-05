@@ -349,6 +349,8 @@ class StrategyPanel extends ApplicationV2{
     return `<details class="kst-editor"><summary>Финал: склеп и артефакт</summary>
       <div class="kst-row">${btn('finaleOpen','fa-dungeon',fin.opened?'Запечатать склеп':'Вскрыть склеп',fin.opened?'':'primary')}${fin.artifact?btn('finaleDrop','fa-hand','Артефакт — на землю'):''}${fin.evacuated?`<em>Вывезен: ${esc(jidName(fin.evacuated.jid))}</em>`:''}</div>
       <div class="kst-row"><select data-give>${opts}</select>${btn('finaleGive','fa-gem','Отдать артефакт')}</div>
+      <p class="kst-note">Взлом: ${fin.breach?`${esc(jidName(fin.breach.holder))} — ${fin.breach.progress}/${Math.max(1,Math.trunc(Number(map.breachTurns)||8))}`:'не начат'}${fin.inside?` · в склепе герои «${esc(jidName(fin.inside.jid))}» (${fin.inside.held}/2${fin.inside.trapped?', заперты':''})`:''}${fin.breach?.post?` · гарнизон у склепа ${fin.breach.post.fortLevel} ур.`:''}</p>
+      ${fin.inside?`<div class="kst-row"><select data-killer>${ids.filter(j=>j!==fin.inside.jid).map(j=>`<option value="${j}">${esc(jidName(j))}</option>`).join('')}</select>${btn('finaleKilled','fa-skull','Герои в склепе погибли — артефакт у них')}</div>`:''}
       <p class="kst-note">Как идёт вскрытие (волны, тесты, ключи) — решает ведущий. Кнопка «Вскрыть» кладёт артефакт в гекс склепа и включает помехи: в регионе склепа и соседних не работают посадочные площадки. Армия, оставшаяся одна в гексе с артефактом, подбирает его; при поражении носителя артефакт переходит победителю. Улететь можно с главной базы всегда или с посадочной площадки под своей орбитой.</p></details>`;
   }
   _replaceHTML(result,content){content.replaceChildren(result);
@@ -531,6 +533,7 @@ class StrategyPanel extends ApplicationV2{
         if(!r)return;if(!r.winner)return;return strategyRequest('orbitBattle',{sceneId,battleId:bt.id,winner:r.winner});}
       if(op==='finaleOpen')return strategyRequest('finale',{sceneId,opened:!finaleOf(map).opened});
       if(op==='finaleDrop')return strategyRequest('finale',{sceneId,drop:-1});
+      if(op==='finaleKilled'){const v=q('[data-killer]')?.value;if(!v)return;return strategyRequest('finale',{sceneId,killedBy:v});}
       if(op==='finaleGive'){const v=q('[data-give]')?.value;if(!v)throw new Error('Нет армий и героев на карте.');const [gj,kind,id]=v.split('|');return strategyRequest('finale',{sceneId,give:{jid:gj,kind,id}});}
       if(op==='evacuate'){if(!(await DialogV2.confirm({window:{title:'Эвакуировать артефакт?'},content:'<p>Носитель поднимет артефакт на орбиту — гонка окончится.</p>'})))return;return strategyRequest('evacuate',{sceneId,jid:this.jid()});}
       {const fs=this.ui.fleetSel,e=fs&&orbitOf(map).fleets[fs];

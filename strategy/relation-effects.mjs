@@ -19,14 +19,16 @@ export const BUILD_BASE_TURNS=2;
 /** Цены построек по умолчанию, в снабжении (своё правило 0.100.0); ведущий меняет в настройках карты. */
 export const DEFAULT_BUILD_COSTS=Object.freeze({fort:100,depot:60,auspex:60,landing:80,retraining:80,temple:80});
 export const buildCostOf=(costs,building)=>Math.max(0,Number(costs?.[building]??DEFAULT_BUILD_COSTS[building])||0);
-export function buildPlan(data,building,{fortLevel=0,costs={},quick=false}={}){
+export function buildPlan(data,building,{fortLevel=0,costs={},quick=false,fortMult=1}={}){
   let turns=quick?0:BUILD_BASE_TURNS+(building==='fort'?Math.max(0,fortLevel):0);
   let cost=buildCostOf(costs,building);
+  const rogal=building==='fort'&&fortMult>1;if(rogal)cost=Math.round(cost*fortMult);
   const l=lvl(data,'administratum'),lines=[];
   if(l<=-2){turns=quick?2:turns*2;cost*=2;lines.push('Имперские санкции: срок и цена ×2');}
   else if(l<=-1){turns+=1;lines.push('Бюрократические препятствия: +1 ход');}
   if(lvl(data,'savages')<=-3){turns+=1;lines.push('Великая орда: +1 ход');}
   {const mc=connection(data,'middleClass');if(mc){const t=quick&&turns===0?0:Math.max(1,turns+mc);if(t!==turns)lines.push(`Средний класс: ${t-turns>0?'+':''}${t-turns} ход.`);turns=t;}}
+  if(rogal)lines.unshift(`Династия Рогала: укрепления ×${fortMult} (гарнизон из отрядов династии)`);
   return {turns,cost,lines};
 }
 
