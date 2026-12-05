@@ -1,0 +1,7 @@
+./system.json
+./README.md
+./IMPLEMENTATION-0.112.5.md
+./CHANGED-FILES-0.112.5.txt
+./tools/sim-campaign.mjs
+./character/scripts/main.mjs
+./character/templates/sheet.hbs

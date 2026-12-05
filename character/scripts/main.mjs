@@ -1,4 +1,9 @@
 import {actorWeaponProfile} from '../../weapons/actor-profile.mjs';
+import {ORGANIC_CHOICES} from '../../talents/expansion.mjs';
+/** «Органическая машина»: сколько рангов, что уже выбрано, что осталось (без повторов). */
+function organicContext(actor){const rank=talentRank(actor,'Органическая машина');if(!rank)return null;
+  const chosen=Array.isArray(actor.getFlag('koronus','organicMachine'))?actor.getFlag('koronus','organicMachine'):[];
+  return {rank,chosen,left:Math.max(0,rank-chosen.length),options:ORGANIC_CHOICES.filter(n=>!chosen.includes(n))};}
 import {isStackedWeapon,stackedLabel} from '../../weapons/registry.mjs';
 import {isCombi,combiLabel,combineError,combineWeapons,swapBarrel,splitWeapons} from '../../weapons/combi.mjs';
 import {characterSheetTheme,displayedCharacterPortrait} from './themes.mjs';
@@ -255,6 +260,8 @@ Hooks.once('init',()=>{
         gwOriginImplant:GalacticCharacterSheet.chooseOriginImplant,
         gwNavMutationRemove:async function(event,target){if(!game.user.isGM)return ui.notifications.warn('Мутацию навигатора снимает ведущий.');const name=target.dataset.name,list=this.actor.getFlag('koronus','navigatorMutations')||[];await this.actor.setFlag('koronus','navigatorMutations',list.filter(r=>r.name!==name));},
         gwCareerAdvances:async function(){try{const {careerAdvanceDialog}=await import('../../origins/career-advances-ui.mjs');return await careerAdvanceDialog(this.actor);}catch(e){ui.notifications.warn(e.message||String(e));}},
+        gwOrganicPick:async function(event,target){try{const sel=target.closest('.gwcs-origin-die')?.querySelector('[data-organic-choice]'),choice=sel?.value;if(!choice)return ui.notifications.warn('Выберите мутацию.');
+          const {request}=await import('../../weapons/runtime.mjs');await request(this.actor,null,'talent:use',{id:'organicMachine',choice});}catch(e){ui.notifications.warn(e.message||String(e));}},
         gwAltRankRemove:async function(event,target){try{const {removeAltRank}=await import('../../origins/career-advances-ui.mjs');return await removeAltRank(this.actor,target.dataset.rank);}catch(e){ui.notifications.warn(e.message||String(e));}},
         gwAltRank:async function(){try{const {requestAltRank}=await import('../../origins/career-advances-ui.mjs');return await requestAltRank(this.actor);}catch(e){ui.notifications.warn(e.message||String(e));}},
         gwSpecialAdvance:async function(){try{const {requestSpecialAdvance}=await import('../../origins/career-advances-ui.mjs');return await requestSpecialAdvance(this.actor);}catch(e){ui.notifications.warn(e.message||String(e));}},
@@ -383,7 +390,7 @@ Hooks.once('init',()=>{
         originRelicNeeded:originChoice(actor,'motivation')==='Гордыня'&&actor.getFlag(MOD,'originSelections')?.motivation?.reward==='relic',
         originRelic:relicAt(Number(actor.getFlag(MOD,'originRelicRoll'))),originCost:originRewardCost(actor),
         originDuplicates,originXpBonus:origin.xpBonus,originXpSources:origin.duplicates.filter(row=>row.choice==='xp'),
-        xpUsed:Number(system.experience?.used)||0,isWeirdboy:xenosCareer(actor)==='Чудила',altRanks:altRanksOf(actor).map(x=>({rank:x.rank,name:ALT_RANK_BY_ID[x.id].name})),xpRank:rankForXp(Number(system.experience?.used)||0),xpRanks:rankGroups(actor),
+        xpUsed:Number(system.experience?.used)||0,isWeirdboy:xenosCareer(actor)==='Чудила',altRanks:altRanksOf(actor).map(x=>({rank:x.rank,name:ALT_RANK_BY_ID[x.id].name})),organicMachine:organicContext(actor),xpRank:rankForXp(Number(system.experience?.used)||0),xpRanks:rankGroups(actor),
         originWoundsReady:!!xenosCareer(actor)||originChoice(actor,'homeWorld') in HOME_WOUND_BONUS,
         carry:carriedWeight(actor),
         skillsOne:catalogRows(skills,'basic'), skillsTwo:catalogRows(skills,'advanced'),

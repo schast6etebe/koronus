@@ -364,7 +364,7 @@ async function carryArtifact() {
   if (!c) { // гонка к склепу
     for (const [j] of F) { if ((tomb.lock[j] || 0) > map().turn) continue; if (process.env.RESEARCH && !tomb.found[j]) continue;
       const at = force(j).armies.find(a => a.hex === tombHex() && !a.engaged && a.units.some(alive));
-      if (at) { const ok = rnd() < 0.6; tomb.raids.push({ t: map().turn, j, ok });
+      if (at) { const ok = rnd() < Number(process.env.SORTIE ?? 1); // вылазка в склеп: по умолчанию 100% (игроки проходят данж) tomb.raids.push({ t: map().turn, j, ok });
         if (ok) { await req('finale', { opened: true }); await req('finale', { give: { jid: j, kind: 'army', id: at.id } }); tomb.result += `; т${map().turn}: ${journals.get(j).name} — герои взяли артефакт`; return; }
         tomb.lock[j] = map().turn + 10; tomb.result += `; т${map().turn}: ${journals.get(j).name} — герои погибли`; continue; }
       const a = force(j).armies.filter(x => x.units.some(alive) && !x.engaged).sort((x, y) => H.distance(map().grid, x.hex, tombHex()) - H.distance(map().grid, y.hex, tombHex()))[0];
