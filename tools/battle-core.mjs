@@ -53,8 +53,16 @@ async function smartGear(t, u, foes, near) {
     const best = inR.map(f => ({ f, n: foes.filter(x => dist(off(x), off(f)) <= 1).length })).sort((a, b) => b.n - a.n)[0];
     if (best) for (const g of gr) if (await tryOrder(t, 'grenade', { point: best.f.center, item: g.id })) return true; }
   // лечение/ремонт: себе или соседу при < 60%
-  if ((p.heal || p.repair) && !used.medUsed && !u.medUsed) { const cand = [t, ...friends.filter(x => x !== t && dist(me, off(x)) <= 1)].filter(x => hpFrac(x) < 0.6).sort((a, b) => hpFrac(a) - hpFrac(b))[0];
-    if (cand && await tryOrder(t, 'heal', { targetId: cand.id })) return true; }
+  // 0.114.0: док лечит только пехоту, механик чинит только технику; к раненому подходит сам (до хода + 1 клетки)
+  if ((p.heal || p.repair) && !used.medUsed && !u.medUsed) { const INF = new Set(['infantry', 'lightInfantry', 'heavyInfantry']);
+    const fits = x => p.repair ? !INF.has(env.unit(x)?.kind) : INF.has(env.unit(x)?.kind);
+    const reach = Math.max(1, Number(u.movement) || 3) + 1;
+    const cand = [t, ...friends.filter(x => x !== t && dist(me, off(x)) <= reach)].filter(x => fits(x) && hpFrac(x) < 0.6 && (x !== t || !p.repair || (hpFrac(x) < 0.4 && apOf(t) >= 3)))
+      .sort((a, b) => hpFrac(a) - hpFrac(b))[0];
+    if (cand && (cand === t || dist(me, off(cand)) <= 1)) { if (await tryOrder(t, 'heal', { targetId: cand.id })) return true; }
+    else if (cand && apOf(t) >= 2) { const c = off(cand), occ = occupied();
+      const goals = hexesAround(c, 1).filter(h => !occ.has(`${h.i},${h.j}`) && dist(h, c) === 1).sort((a, b) => dist(me, a) - dist(me, b));
+      if (await moveTo(t, goals) && dist(off(t), off(cand)) <= 1 && await tryOrder(t, 'heal', { targetId: cand.id })) return true; } }
   // знамя: союзник в 2 клетках с просевшей моралью
   if (p.banner && R) { const low = friends.filter(x => x !== t && dist(me, off(x)) <= 2).map(x => ({ x, m: R.currentMorale(env.unit(x)) / Math.max(1, R.maxMorale(env.unit(x))) })).filter(o => o.m < 0.7).sort((a, b) => a.m - b.m)[0];
     if (low && await tryOrder(t, 'banner', { targetId: low.x.id })) return true; }

@@ -10,6 +10,9 @@ const AG = await import('../battle/scripts/army-gear.mjs');
 const UV = await import('../battle/scripts/unit-value.mjs');
 const RS = await import('../battle/scripts/roster.mjs');
 const VW = await import('../battle/scripts/vehicle-weapons.mjs');
+const OA = await import('../factions/scripts/ork-army.mjs');
+// Орки: родное снаряжение ступени эволюции (мешок дока, ключ-на-всё, глядун…) входит в отряд бесплатно.
+const kit = d => d.ft === 'orks' ? [...new Set([...(OA.ORK_BASE_GEAR[d.tpl] || []), ...d.gear])] : d.gear;
 
 const ARG = process.argv[2] || 'all-rt', N = Number(process.argv[3]) || 2, BUDGET = Number(process.argv[4]) || 240, MAX_ADD = Number(process.env.MAX_ADD || 4);
 const BF = { 'rogue-trader': 'rt1', orks: 'orks', chaos: 'chaos' };
@@ -22,7 +25,7 @@ const REF = [
 ].map(([ft, tpl, gear]) => ({ ft, tpl, gear }));
 const QUICK = process.env.QUICK1 ? [REF[5]] : [REF[0], REF[5], REF[3]];
 
-const des = d => ({ templateId: d.tpl, gear: d.gear, ...(d.secondary ? { secondary: d.secondary } : {}), ...(d.model ? { model: d.model } : {}) });
+const des = d => ({ templateId: d.tpl, gear: kit(d), ...(d.secondary ? { secondary: d.secondary } : {}), ...(d.model ? { model: d.model } : {}) });
 const priceOf = d => G.designPriceOf(dataFor(d.ft), des(d), []);
 function squad(d) { const data = dataFor(d.ft), p = priceOf(d), n = Math.max(1, Math.floor(BUDGET / Math.max(1, p)));
   return Array.from({ length: Math.min(27, n) }, (_, i) => ({ ...G.unitFromDesign(data, des(d), { rand: () => 0.5 }), id: `${d.tpl}-${i}`, __v: p })); }

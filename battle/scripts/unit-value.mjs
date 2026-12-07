@@ -12,11 +12,14 @@ export const REGULAR_PRICE = 20, SPECIAL_PRICE = 25;
 export const BLOOD_REGULAR = 10, BLOOD_SPECIAL = 20, VEHICLE_BLOOD = 20, METAL_SHARE = 0.1;
 // Замеренные цены отдельных шаблонов (без снаряжения).
 export const PRICE_FIX = Object.freeze({
-  'rt-heavy': 25, 'rt-melta': 20, 'rt-ogryn': 20, 'rt-chimera': 200, 'rt-russ': 350, 'rt-sentinel': 120,
+  'rt-heavy': 25, 'rt-ogryn': 20, 'rt-russ': 350,
   'rogal-steel-bastion': 40, // 0.112.4: «Расчёт и Баллистика»; лаборатория — эффективность 1,86 при цене 34
-  'ork-boyz': 23, 'ork-nobz': 25, 'ork-meganobz': 35, 'ork-tankbustas': 28, 'ork-gretchin': 6,
+  'ork-boyz': 45, 'ork-nobz': 25, 'ork-meganobz': 35, 'ork-tankbustas': 28, 'ork-gretchin': 6,
   'ork-buggy': 120, 'ork-battlewagon': 240, 'ork-deff-dread': 180,
   'chaos-helbrute': 200, 'chaos-defiler': 460,
+  // 0.114.0: цены под тиры (unit-tiers.mjs, tools/tier-tune.mjs)
+  'manibeg-glorious-blades': 48, 'rogal-wrath-ram': 360, 'rt-chimera': 168, 'rt-melta': 42, 'rt-sentinel': 92,
+  'ork-stormboyz': 16, 'ork-troveschik': 22,
 });
 // Незамеренная техника: шагоходы дешевле ступени (×0,55), тяжёлые шагоходы ×0,4 — так вышло у замеренных.
 const VEHICLE_KINDS = new Set(['lightVehicle', 'mediumTank', 'heavyTank', 'artillery', 'superHeavy', 'titan']);

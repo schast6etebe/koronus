@@ -1,0 +1,11 @@
+./system.json
+./README.md
+./IMPLEMENTATION-0.114.0.md
+./CHANGED-FILES-0.114.0.txt
+./tools/battle-core.mjs
+./tools/tier-tune.mjs
+./tools/gear-lab.mjs
+./factions/scripts/ground-view.mjs
+./battle/scripts/unit-tiers.mjs
+./battle/scripts/army-gear.mjs
+./battle/scripts/unit-value.mjs

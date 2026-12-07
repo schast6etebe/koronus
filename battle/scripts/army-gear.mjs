@@ -193,6 +193,7 @@ export const ARMY_GEAR = Object.freeze([
   // По лору (своё правило по числам). factions: imperial — династии и союзники Империума; chaos; orks. templates — только эти машины.
   item('vMinePlough', 'Минный трал', 'gear', 3, 'vehicleGear', { minePlough: true, kinds: VEH, factions: ['imperial', 'chaos'], aliases: ['трал'] }),
   item('vRoughTerrain', 'Модификация для бездорожья', 'gear', 3, 'vehicleGear', { roughTerrain: true, kinds: VEH, factions: ['imperial', 'chaos'] }),
+  item('vForcedEngine', 'Форсированный двигатель', 'gear', 3, 'vehicleGear', { move: 1, kinds: VEH, aliases: ['форсированный', 'усиленный двигатель'] }), // 0.114.0: +1 к движению в бою (своё правило)
   item('vCommand', 'Улучшенная связь (командная машина)', 'gear', 6, 'vehicleGear', { commandAura: 1, kinds: VEH, factions: ['imperial'], aliases: ['улучшенная связь', 'командная машина'] }),
   item('vCeramite', 'Керамитовое покрытие', 'gear', 6, 'vehicleGear', { ceramite: 3, kinds: VEH, templates: ['astartes-dread', 'chaos-helbrute'], templateNote: 'Астартес и легионы Хаоса', aliases: ['керамит'] }),
   item('vDaemonic', 'Демоническая одержимость', 'gear', 8, 'vehicleGear', { selfHeal: 5, move: -1, kinds: VEH, factions: ['chaos'] }),
