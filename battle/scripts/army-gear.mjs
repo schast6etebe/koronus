@@ -61,13 +61,13 @@ export const ARMY_GEAR = Object.freeze([
   item('grapnel', 'Кошка', 'gear', 2, 'mobility', { climb: true, aliases: ['абордажная кошка'] }),
   item('belay', 'Страховка', 'gear', 1, 'mobility', { belay: true }),
   // --- Броня: броня отряда пехоты = ровно значение брони (как в книге). Одна броня на отряд. ---
-  item('armorPrimitive', 'Примитивная броня', 'gear', 1, 'armor', { armorValue: 1, aliases: ['шкуры', 'кожаная броня'] }),
-  item('armorFlak', 'Флак-броня', 'gear', 3, 'armor', { armorValue: 4, aliases: ['гвардейская броня', 'флак'] }),
-  item('armorMesh', 'Сетчатая броня', 'gear', 4, 'armor', { armorValue: 4, light: true }),
-  item('armorCarapace', 'Панцирная броня', 'gear', 6, 'armor', { armorValue: 6, aliases: ['карапас'] }),
-  item('armorHeavyCarapace', 'Тяжёлая панцирная броня', 'gear', 8, 'armor', { armorValue: 7, move: -1 }),
-  item('armorPower', 'Силовая броня', 'gear', 12, 'armor', { armorValue: 8, sealed: true, detect: 1, sense: 'goggles' }),
-  item('armorTerminator', 'Терминаторская броня', 'gear', 18, 'armor', { armorValue: 10, sealed: true, move: -1, unstoppable: true }),
+  item('armorPrimitive', 'Примитивная броня', 'gear', 1, 'armor', { factions: ['orks', 'chaos'], armorValue: 1, aliases: ['шкуры', 'кожаная броня'] }),
+  item('armorFlak', 'Флак-броня', 'gear', 8 / 3, 'armor', { armorValue: 4, aliases: ['гвардейская броня', 'флак'] }),
+  item('armorMesh', 'Сетчатая броня', 'gear', 11 / 3, 'armor', { armorValue: 4, light: true }),
+  item('armorCarapace', 'Панцирная броня', 'gear', 16 / 3, 'armor', { armorValue: 6, aliases: ['карапас'] }),
+  item('armorHeavyCarapace', 'Тяжёлая панцирная броня', 'gear', 22 / 3, 'armor', { armorValue: 7, move: -1 }),
+  item('armorPower', 'Силовая броня', 'gear', 34 / 3, 'armor', { factions: ['imperial', 'chaos'], armorValue: 8, sealed: true, detect: 1, sense: 'goggles' }),
+  item('armorTerminator', 'Терминаторская броня', 'gear', 17, 'armor', { factions: ['imperial', 'chaos'], armorValue: 10, sealed: true, move: -1, unstoppable: true }),
   item('armorVoid', 'Пустотный костюм', 'gear', 3, 'armor', { armorValue: 2, sealed: true, climate: true }),
   item('armorSelenite', 'Пустотный костюм «Селенит»', 'gear', 5, 'armor', { armorValue: 3, sealed: true, climate: true, aliases: ['селенит'] }),
   item('armorFireWarrior', 'Броня огненного воина', 'gear', 6, 'armor', { armorValue: 5 }),
@@ -75,8 +75,8 @@ export const ARMY_GEAR = Object.freeze([
   item('armorAspect', 'Сетчатая броня аспекта', 'gear', 7, 'armor', { armorValue: 5, light: true }),
   item('armorGhost', 'Призрачная броня', 'gear', 7, 'armor', { armorValue: 4, light: true, firstHitReduce: 2 }),
   item('armorVotann', 'Пустотная броня Вотанна', 'gear', 8, 'armor', { armorValue: 6, sealed: true }),
-  item('armorOrk', 'Ржавая броня', 'gear', 3, 'armor', { armorValue: 4, aliases: ['тяжёлые доспехи'] }),
-  item('armorMega', 'Мега-броня', 'gear', 12, 'armor', { armorValue: 8, move: -1, meleeBonus: 1 }),
+  item('armorOrk', 'Ржавая броня', 'gear', 3, 'armor', { factions: ['orks'], armorValue: 4, aliases: ['тяжёлые доспехи'] }),
+  item('armorMega', 'Мега-броня', 'gear', 12, 'armor', { factions: ['orks'], armorValue: 8, move: -1, meleeBonus: 1 }),
   // --- Щиты: кнопка «Поднять щиты» — одностороннее укрытие спереди. ---
   item('battleShield', 'Боевой щит', 'gear', 3, 'shield', { shield: 1, aliases: ['щит'] }),
   item('assaultShield', 'Штурмовой щит', 'gear', 6, 'shield', { shield: 2, shieldMove: -1 }),
@@ -118,16 +118,16 @@ export const ARMY_GEAR = Object.freeze([
   item('shellSmoke', 'Дымовые снаряды', 'gear', 2, 'shell', { shell: 'smoke', kinds: ALL }),
   item('shellIncendiary', 'Зажигательные снаряды', 'gear', 3, 'shell', { shell: 'incendiary', kinds: ALL }),
   // --- Гранаты: кнопка «Граната», 1 ОД, дальность 3, по 1 заряду каждого вида за бой. Без рюкзака — один вид. ---
-  item('grenFrag', 'Осколочная граната', 'gear', 2, 'grenade', { grenade: { dmg: 0, pen: 0, frag: true }, aliases: ['фраг', 'осколочные гранаты', 'фраг-граната'] }),
-  item('grenKrak', 'Крак-граната', 'gear', 3, 'grenade', { grenade: { dmg: 3, pen: 5, vehicle: 2 }, aliases: ['крак', 'крак-гранаты'] }),
-  item('grenSmoke', 'Дымовая граната', 'gear', 1, 'grenade', { grenade: { zone: 'smoke', rounds: 2 }, aliases: ['дымовые гранаты'] }),
-  item('grenPhoton', 'Фотонная граната', 'gear', 2, 'grenade', { grenade: { flash: true }, aliases: ['вспышка', 'фотонные гранаты'] }),
-  item('grenGas', 'Газовая граната', 'gear', 2, 'grenade', { grenade: { zone: 'gas', rounds: 3 }, aliases: ['удушающий газ', 'газовые гранаты'] }),
-  item('grenFire', 'Зажигательная граната', 'gear', 2, 'grenade', { grenade: { zone: 'fire', rounds: 2 }, aliases: ['зажигательные гранаты'] }),
-  item('grenHallu', 'Галлюциногенная граната', 'gear', 3, 'grenade', { grenade: { morale: 5, gasProtect: true } }),
-  item('grenWeb', 'Паутинная граната', 'gear', 3, 'grenade', { grenade: { snare: true } }),
-  item('grenStikk', 'Стикбомбы', 'gear', 1, 'grenade', { grenade: { dmg: 0, pen: 0, frag: true, unreliable: true, range: 4 }, aliases: ['стикбомба'] }),
-  item('grenPlasma', 'Плазменная граната', 'gear', 3, 'grenade', { grenade: { dmg: 1, pen: 2, frag: true } }),
+  item('grenFrag', 'Осколочная граната', 'gear', 4, 'grenade', { grenade: { dmg: 0, pen: 0, frag: true }, aliases: ['фраг', 'осколочные гранаты', 'фраг-граната'] }),
+  item('grenKrak', 'Крак-граната', 'gear', 7, 'grenade', { grenade: { dmg: 3, pen: 5, vehicle: 2 }, aliases: ['крак', 'крак-гранаты'] }),
+  item('grenSmoke', 'Дымовая граната', 'gear', 2, 'grenade', { grenade: { zone: 'smoke', rounds: 2 }, aliases: ['дымовые гранаты'] }),
+  item('grenPhoton', 'Фотонная граната', 'gear', 3, 'grenade', { grenade: { flash: true }, aliases: ['вспышка', 'фотонные гранаты'] }),
+  item('grenGas', 'Газовая граната', 'gear', 3, 'grenade', { grenade: { zone: 'gas', rounds: 3 }, aliases: ['удушающий газ', 'газовые гранаты'] }),
+  item('grenFire', 'Зажигательная граната', 'gear', 3, 'grenade', { grenade: { zone: 'fire', rounds: 2 }, aliases: ['зажигательные гранаты'] }),
+  item('grenHallu', 'Галлюциногенная граната', 'gear', 4, 'grenade', { grenade: { morale: 5, gasProtect: true } }),
+  item('grenWeb', 'Паутинная граната', 'gear', 4, 'grenade', { grenade: { snare: true } }),
+  item('grenStikk', 'Стикбомбы', 'gear', 3, 'grenade', { factions: ['orks'], grenade: { dmg: 0, pen: 0, frag: true, unreliable: true, range: 4 }, aliases: ['стикбомба'] }),
+  item('grenPlasma', 'Плазменная граната', 'gear', 7, 'grenade', { grenade: { dmg: 1, pen: 2, frag: true } }),
   item('backpack', 'Рюкзак', 'gear', 1, 'other', { pack: 3, aliases: ['ранец с гранатами'] }),
   // --- Мины и заряды (1 ОД, соседняя клетка; заряды на бой). ---
   item('mineAP', 'Противопехотные мины', 'gear', 3, 'mine', { mine: { zone: 'mineAP', charges: 2 } }),
@@ -359,7 +359,7 @@ export function gearErrors(lines, { kind = 'infantry', faction = '', templateId 
     if (ids.includes(g.id)) { errors.push(`«${g.name}» уже есть: повторы одного предмета нельзя.`); continue; }
     ids.push(g.id);
     if (g.kinds && !g.kinds.includes(kind)) errors.push(`«${g.name}» — только для пехоты.`);
-    if (g.factions && !g.factions.includes(factionGroup(faction))) errors.push(`«${g.name}» — не для этой фракции (по лору).`);
+    if (g.factions && !g.factions.includes(factionGroup(faction))) errors.push(g.id === 'armorPrimitive' && factionGroup(faction) === 'imperial' ? 'Имперские отряды — высокий технологический уровень: примитивная броня им недоступна.' : `«${g.name}» — не для этой фракции (по лору).`);
     if (g.templates && templateId && !g.templates.includes(String(templateId))) errors.push(`«${g.name}» — только ${g.templateNote || 'для особых машин'} (по лору).`);
     if (g.eliteOnly && !elite) errors.push(`«${g.name}» — только для элитных отрядов (метку ставит ведущий).`);
   }

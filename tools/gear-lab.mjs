@@ -9,6 +9,7 @@ const G = await import('../factions/scripts/ground.mjs');
 const AG = await import('../battle/scripts/army-gear.mjs');
 const UV = await import('../battle/scripts/unit-value.mjs');
 const RS = await import('../battle/scripts/roster.mjs');
+const VW = await import('../battle/scripts/vehicle-weapons.mjs');
 
 const ARG = process.argv[2] || 'all-rt', N = Number(process.argv[3]) || 2, BUDGET = Number(process.argv[4]) || 240, MAX_ADD = Number(process.env.MAX_ADD || 4);
 const BF = { 'rogue-trader': 'rt1', orks: 'orks', chaos: 'chaos' };
@@ -21,9 +22,10 @@ const REF = [
 ].map(([ft, tpl, gear]) => ({ ft, tpl, gear }));
 const QUICK = process.env.QUICK1 ? [REF[5]] : [REF[0], REF[5], REF[3]];
 
-const priceOf = d => G.designPriceOf(dataFor(d.ft), { templateId: d.tpl, gear: d.gear }, []);
+const des = d => ({ templateId: d.tpl, gear: d.gear, ...(d.secondary ? { secondary: d.secondary } : {}), ...(d.model ? { model: d.model } : {}) });
+const priceOf = d => G.designPriceOf(dataFor(d.ft), des(d), []);
 function squad(d) { const data = dataFor(d.ft), p = priceOf(d), n = Math.max(1, Math.floor(BUDGET / Math.max(1, p)));
-  return Array.from({ length: Math.min(27, n) }, (_, i) => ({ ...G.unitFromDesign(data, { templateId: d.tpl, gear: d.gear }, { rand: () => 0.5 }), id: `${d.tpl}-${i}`, __v: p })); }
+  return Array.from({ length: Math.min(27, n) }, (_, i) => ({ ...G.unitFromDesign(data, des(d), { rand: () => 0.5 }), id: `${d.tpl}-${i}`, __v: p })); }
 /** Счёт сборки против противника: доля сохранённой стоимости (своя − чужая), от −1 до 1; обе стороны ходят первыми поровну. */
 async function duel(d, o, n) { let s = 0;
   for (let k = 0; k < n; k++) { const first = k % 2 ? 'b' : 'a';
@@ -44,7 +46,16 @@ async function explore(ft, tpl) {
     const arm = armorOptions(best); let bs = -9;
     for (const a of arm) { const d = { ...best, gear: [a] }, s = await score(d, QUICK, 1); if (s > bs) { bs = s; best = d; } }
   }
-  best.score = await score(best); log.push({ step: 'база', gear: best.gear, price: priceOf(best), score: +best.score.toFixed(3) });
+  // Техника: адаптивное вооружение — модель (Леман Русс и др.) и второстепенные стволы по слотам.
+  const models = VW.modelsOf(tpl), slots = VW.secondarySlots(tpl);
+  if (models.length || slots.length) {
+    let combos = [[]]; for (const opts of slots) combos = combos.flatMap(c => opts.map(o => [...c, o]));
+    const variants = (models.length ? models.map(m => m.id ?? m) : [null]).flatMap(m => combos.map(c => ({ ...best, ...(m ? { model: m } : {}), ...(c.length ? { secondary: c } : {}) })));
+    let bs = -9; const tried = [];
+    for (const v of variants.slice(0, 24)) { const sc = await score(v, QUICK, 1); tried.push({ model: v.model, secondary: v.secondary, price: priceOf(v), quick: +sc.toFixed(3) }); if (sc > bs) { bs = sc; best = v; } }
+    log.push({ step: 'вооружение', variants: tried });
+  }
+  best.score = await score(best); log.push({ step: 'база', gear: best.gear, model: best.model, secondary: best.secondary, price: priceOf(best), score: +best.score.toFixed(3) });
   for (let step = 0; step < MAX_ADD; step++) {
     const quick = [];
     for (const g of candidates(best).filter(n => AG.findGear(n)?.group !== 'armor')) { const d = { ...best, gear: [...best.gear, g] }; quick.push({ d, s: await score(d, QUICK, 1) }); }
@@ -53,7 +64,7 @@ async function explore(ft, tpl) {
     if (!top || top.s <= best.score + 0.02) break;
     best = { ...top.d, score: top.s }; log.push({ step: `+${best.gear.at(-1)}`, gear: best.gear, price: priceOf(best), score: +top.s.toFixed(3) });
   }
-  return { ft, tpl, name: t.name, kind: t.kind, best: { gear: best.gear, price: priceOf(best), score: +best.score.toFixed(3) }, log };
+  return { ft, tpl, name: t.name, kind: t.kind, best: { gear: best.gear, model: best.model, secondary: best.secondary, price: priceOf(best), score: +best.score.toFixed(3) }, log };
 }
 
 const FT = new Map([...RS.RT_ROSTER.map(t => [t.id, 'rogue-trader']), ...RS.DYNASTY_ROSTER.map(t => [t.id, 'rogue-trader']), ...RS.ORK_ROSTER.map(t => [t.id, 'orks']), ...RS.CHAOS_ROSTER.map(t => [t.id, 'chaos'])]);

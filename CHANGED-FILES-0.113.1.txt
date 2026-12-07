@@ -1,0 +1,10 @@
+./IMPLEMENTATION-0.113.1.md
+./system.json
+./README.md
+./CHANGED-FILES-0.113.1.txt
+./tools/battle-core.mjs
+./tools/sim-campaign.mjs
+./tools/gear-lab.mjs
+./tools/data/gear-lab.json
+./battle/scripts/army-gear.mjs
+./battle/scripts/main.mjs
