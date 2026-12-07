@@ -212,7 +212,7 @@ async function moveArmiesSmart(j) {
     // (джунгли, болото, горы — 15%; холмы, перевал, руины — 40%; равнина — 70%). Карреон охотится так всегда, остальные — в 30% случаев.
     const lanes = enemyArmies(j).filter(e => e.a.order?.path?.length && armyStr(e.a) <= str * 1.5);
     if (a.ambush) { if (lanes.some(l => l.a.order.path.includes(a.hex)) || threatAt(j, a.hex, 3) > 0) continue; await req('ambushOff', { jid: j, armyId: a.id }, uOf(j)); }
-    else if (lanes.some(l => l.a.order.path.includes(a.hex)) && !(base && a.hex === base.capital)) { if (await req('ambushOn', { jid: j, armyId: a.id }, uOf(j)) !== false && force(j).armies.find(x => x.id === a.id)?.ambush) { stats.ambushSet = (stats.ambushSet || 0) + 1; continue; } }
+    else if (lanes.some(l => l.a.order.path.includes(a.hex)) && !(base && a.hex === base.capital) && a.hex !== tombHex()) { if (await req('ambushOn', { jid: j, armyId: a.id }, uOf(j)) !== false && force(j).armies.find(x => x.id === a.id)?.ambush) { stats.ambushSet = (stats.ambushSet || 0) + 1; continue; } }
     if (!a.ambush && (doc(j).ambush || rnd() < 0.3)) {
       const spot = lanes.flatMap(l => l.a.order.path.map((h, i) => ({ h: h?.hex ?? h, i }))).filter(x => x.i >= 1 && H.distance(m.grid, a.hex, x.h) <= Math.min(6, x.i + 1))
         .map(x => ({ ...x, score: 100 - AMB.spotBase(m.terrain[x.h]) - 5 * H.distance(m.grid, a.hex, x.h) })).sort((x, y) => y.score - x.score)[0];
@@ -274,6 +274,7 @@ async function battlesEngine() {
           : { jid: S.jid, armyId: u.__army, unitId: u.id, hp: r.hp, status: r.status === 'destroyed' ? 'destroyed' : 'active', moralePenalty: 0 }); }
       stats.log.push(`т${map().turn}: ${journals.get(A.jid).name} ${A.units.length} отр. vs ${journals.get(B.jid).name} ${B.units.length} отр. → ${winner ? journals.get(winner).name : 'ничья'}; потери ${res.units.a.filter(x => x.status === 'destroyed').length}/${res.units.b.filter(x => x.status === 'destroyed').length}; раундов ${res.rounds}`);
     } else if (sides.length === 1) winner = sides[0].jid;
+    for (const sd of b.sides) { const nm = journals.get(sd.jid)?.name, fb = ((stats.fb ??= {})[nm] ??= { battles: 0, won: 0, draw: 0 }); fb.battles++; if (!winner) fb.draw++; else if (winner === sd.jid) fb.won++; }
     await R.strategyHandlers.tacticalResult.run({ sceneId: 'sc', battleId: b.id, updates, winner });
     stats.battles++;
   }
@@ -291,6 +292,7 @@ async function battles() {
         us.forEach((u, i) => updates.push({ jid: s.jid, armyId: a.id, unitId: u.id, hp: i < kill ? 0 : Math.max(1, Math.round(u.hp * (1 - share / 2))), status: i < kill ? 'destroyed' : 'active', moralePenalty: 0 })); } }
     const before = Object.fromEntries(F.map(([j]) => [j, cur(j)]));
     const res0 = Object.fromEntries(F.map(([j]) => [j, { ...(data(j).resources || {}) }]));
+    for (const sd of b.sides) { const nm = journals.get(sd.jid)?.name, fb = ((stats.fb ??= {})[nm] ??= { battles: 0, won: 0, draw: 0 }); fb.battles++; if (!winner) fb.draw++; else if (winner === sd.jid) fb.won++; }
     await R.strategyHandlers.tacticalResult.run({ sceneId: 'sc', battleId: b.id, updates, winner });
     const RM = Number(process.env.REWARD || 1); if (RM !== 1) for (const [j] of F) { if (!['orks', 'chaos'].includes(data(j).factionType)) continue; const d = structuredClone(data(j));
       for (const k of ['teeth', 'sacrifices', 'orkMetal', 'chaosMetal']) { const gain = (Number(d.resources[k]) || 0) - (Number(res0[j][k]) || 0); if (gain > 0) d.resources[k] = Math.round((Number(res0[j][k]) || 0) + gain * RM); } await save(j, d); }
@@ -361,6 +363,7 @@ async function carryArtifact() {
   if (!tomb.opened) return;
   const fin = map().finale || {}; if (fin.evacuated) return;
   const c = fin.artifact?.carrier;
+  if (c && tomb.lastCarrier !== c.jid) { tomb.lastCarrier = c.jid; (tomb.carriers ??= []).push(journals.get(c.jid)?.name); }
   if (c && !tomb.took) { tomb.took = map().turn; tomb.result += `; т${map().turn}: ${journals.get(c.jid)?.name} — герои вынесли артефакт`; }
   if (!c) { // 0.113.0: взлом склепа армией (strategy/breach.mjs ведёт счёт сам); боты ведут армии к склепу и держат точку
     const b = fin.breach, ins = fin.inside;
@@ -374,9 +377,14 @@ async function carryArtifact() {
     return;
   }
   if (c.kind !== 'army') return;
-  const base = map().regions.find(r => r.owner === c.jid && r.building === 'base'); const a = force(c.jid).armies.find(x => x.id === c.id); if (!base || !a || a.engaged) return;
-  if (a.hex === base.capital) { if (await req('evacuate', { jid: c.jid }, uOf(c.jid))) stats.winner = `${journals.get(c.jid).name}: артефакт вывезен на ходу ${map().turn}`; return; }
-  await route(c.jid, a, base.capital);
+  const base = map().regions.find(r => r.owner === c.jid && r.building === 'base'); const a = force(c.jid).armies.find(x => x.id === c.id);
+  const why = k => { const st = ((stats.carry ??= {})[journals.get(c.jid)?.name] ??= {}); st[k] = (st[k] || 0) + 1; };
+  if (!base) return why('нет базы'); if (!a) return why('нет армии-носителя'); if (a.engaged) return why('в бою');
+  if (a.hex === base.capital) { if (await req('evacuate', { jid: c.jid }, uOf(c.jid))) stats.winner = `${journals.get(c.jid).name}: артефакт вывезен на ходу ${map().turn}`; else why('эвакуация отказана'); return; }
+  if (a.ambush) { why('снял засаду'); await req('ambushOff', { jid: c.jid, armyId: a.id }, uOf(c.jid)); } // 0.113.1: носитель сначала снимает засаду
+  const p = M.planRoute(map(), a, a.hex, base.capital); if (!p?.length) return why('нет пути');
+  const ok = await req('order', { jid: c.jid, armyId: a.id, path: p.map(s => s.hex ?? s) }, uOf(c.jid)); why(ok ? 'идёт' : 'приказ отклонён');
+  (stats.carryDist ??= []).push(H.distance(map().grid, a.hex, base.capital));
 }
 // Охота за носителем: армии остальных идут к его гексу.
 async function hunt(j) {
@@ -419,5 +427,5 @@ const txt = chat.map(c => String(c.content || '')).join('\n'), sum = re => [...t
 const econ = { ritual: sum(/Ритуал: \d+ колонн\(ы\) пленных принесены в жертву — \+(\d+)/g), freed: (txt.match(/освободили|освобождена/g) || []).length, refund: sum(/вернули 20% стоимости — \+(\d+) жертв/g), brawl: sum(/хиты −50%, \+(\d+) зубов/g) };
 if (worker) await worker.terminate();
 const income = Object.fromEntries(F.map(([j, n]) => [n, stats.spent[j] || 0]));
-if (process.env.BRIEF) { console.log(JSON.stringify({ baseLost: Object.fromEntries(Object.entries(stats.baseLost || {}).map(([j, t]) => [journals.get(j).name, t])), engine: stats.engine, tpl: stats.tpl, exch: Object.fromEntries(Object.entries(stats.exch).map(([j, v]) => [journals.get(j).name, v])), spent: income, econ, end: map().turn, winner: stats.winner ? stats.winner.split(':')[0] : null, tomb: tomb.result, raids: tomb.raids, found: Object.fromEntries(Object.entries(tomb.found).map(([j, t]) => [journals.get(j).name, t])), theft: stats.theft, missions: stats.missions, ratStrikes: stats.ratStrikes || 0, ambush: stats.ambushBattles || 0, dos: stats.dos, auspexRaid: stats.auspexRaid || 0, auspexHeld: stats.auspexHeld || {}, sigHeroes: stats.heroes, auspex: stats.auspex || {}, errors: stats.errors, chaosAi: { tomb: stats.chTomb || 0, carrier: stats.chAim || 0, hunt: stats.chHunt || 0, strike: stats.chStrike || 0 }, starts: stats.starts, garrisons: Object.fromEntries(F.map(([j, n]) => [n, map().regions.filter(r => r.owner === j).reduce((t, r) => t + (r.garrison?.units?.filter(alive).length || 0), 0)])), exchange: stats.exchange || 0, ambushSet: stats.ambushSet || 0, carreonSpots: stats.spots || 0, battles: stats.battles, surv })); process.exit(0); }
+if (process.env.BRIEF) { console.log(JSON.stringify({ carry: stats.carry || {}, carryLog: (stats.carryDist || []).slice(-40), fb: stats.fb || {}, carriers: tomb.carriers || [], baseLost: Object.fromEntries(Object.entries(stats.baseLost || {}).map(([j, t]) => [journals.get(j).name, t])), engine: stats.engine, tpl: stats.tpl, exch: Object.fromEntries(Object.entries(stats.exch).map(([j, v]) => [journals.get(j).name, v])), spent: income, econ, end: map().turn, winner: stats.winner ? stats.winner.split(':')[0] : null, tomb: tomb.result, raids: tomb.raids, found: Object.fromEntries(Object.entries(tomb.found).map(([j, t]) => [journals.get(j).name, t])), theft: stats.theft, missions: stats.missions, ratStrikes: stats.ratStrikes || 0, ambush: stats.ambushBattles || 0, dos: stats.dos, auspexRaid: stats.auspexRaid || 0, auspexHeld: stats.auspexHeld || {}, sigHeroes: stats.heroes, auspex: stats.auspex || {}, errors: stats.errors, chaosAi: { tomb: stats.chTomb || 0, carrier: stats.chAim || 0, hunt: stats.chHunt || 0, strike: stats.chStrike || 0 }, starts: stats.starts, garrisons: Object.fromEntries(F.map(([j, n]) => [n, map().regions.filter(r => r.owner === j).reduce((t, r) => t + (r.garrison?.units?.filter(alive).length || 0), 0)])), exchange: stats.exchange || 0, ambushSet: stats.ambushSet || 0, carreonSpots: stats.spots || 0, battles: stats.battles, surv })); process.exit(0); }
 console.log(JSON.stringify({ engine: stats.engine, rows, battles: stats.battles, tomb: tomb.result, winner: stats.winner || null, signals: last, errors: stats.errors, spent: stats.spent, logTail: stats.log.slice(-12), logHead: stats.log.slice(0, 8) }, null, 1));
