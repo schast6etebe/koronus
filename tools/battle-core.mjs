@@ -2,6 +2,7 @@
 // Используется лабораторией боя и кампанией (через battle-worker.mjs, в отдельном потоке: у движка свои глобальные объекты).
 import { makeEnv, startBattle } from '../battle/tests/sim-env.mjs';
 import { makeUnit } from '../battle/scripts/rules.mjs';
+import { gearProfile, isInfantryKind } from '../battle/scripts/army-gear.mjs';
 
 globalThis.setTimeout = (f, ms, ...a) => { setImmediate(f, ...a); return 0; };
 export const env = makeEnv({ seed: Number(process.env.SEED) || 1 });
@@ -26,6 +27,42 @@ async function moveTo(t, goals) { const before = JSON.stringify(env.turn(t));
   return false; }
 async function tryAttack(t, foes) { for (const f of foes.slice(0, 4)) { const before = JSON.stringify(env.turn(t)); env.notes.length = 0;
     await env.order('attack', { tokenIds: [t.id], targetId: f.id }, sideOf(t)); if (JSON.stringify(env.turn(t)) !== before) return true; } return false; }
+// ---------- умный ИИ (SMART, по умолчанию включён) ----------
+// Пробует действие и смотрит, изменилось ли состояние хода (движок молча отказывает, если нельзя).
+async function tryOrder(t, kind, payload) { const before = JSON.stringify(env.turn(t)) + JSON.stringify(env.unit(t)?.used || {}); env.notes.length = 0;
+  await env.order('gearAction', { kind, tokenId: t.id, ...payload }, sideOf(t)); return JSON.stringify(env.turn(t)) + JSON.stringify(env.unit(t)?.used || {}) !== before; }
+const isVeh = x => !isInfantryKind(env.unit(x)?.kind);
+const hpFrac = x => { const u = env.unit(x); return (Number(u?.hp) || 0) / Math.max(1, Number(u?.maxHp) || 1); };
+/** Порядок целей: добить подранка в досягаемости, технику — только если оружие её берёт, иначе ближайший. */
+function targetOrder(t, foes) { const me = off(t), u = env.unit(t), range = Math.max(1, Number(u.weapon?.range) || 1), anti = Boolean(u.weapon?.antiVehicle || u.weapon?.features?.antiVehicle || !isInfantryKind(u.kind));
+  return [...foes].sort((a, b) => { const sa = (dist(me, off(a)) <= range ? 0 : 10) + (isVeh(a) && !anti ? 5 : 0) + hpFrac(a) * 2 + dist(me, off(a)) * 0.05,
+    sb = (dist(me, off(b)) <= range ? 0 : 10) + (isVeh(b) && !anti ? 5 : 0) + hpFrac(b) * 2 + dist(me, off(b)) * 0.05; return sa - sb; }); }
+/** Активное снаряжение: невидимость, препараты, литании, гранаты, лечение/ремонт, знамя, метка. true — ход потрачен. */
+async function smartGear(t, u, foes, near) {
+  const p = gearProfile(u), used = u.used || {}, me = off(t), friends = tokens().filter(x => alive(x) && sideOf(x) === sideOf(t));
+  const api = game.koronus?.battle?.api, R = api?.rules;
+  // невидимость: пока враг далеко и есть 2 ОД (подкрасться)
+  if (p.stealthLevel && api?.sim && !api.sim.isStealthed(t) && near >= 3 && apOf(t) >= 2) { const b = JSON.stringify(env.turn(t)); await api.sim.stealth(t); if (JSON.stringify(env.turn(t)) !== b) return true; }
+  // препарат перед сближением
+  const drug = (p.drugs || []).find(d => !used.drugs?.[d]); if (drug && near <= 4 && await tryOrder(t, 'drug', { item: drug })) return true;
+  // литании: потеряно 15+ морали
+  if (p.litany && !used.litany && R && R.maxMorale(u) - R.currentMorale(u) >= 15 && await tryOrder(t, 'litany', {})) return true;
+  // граната: в кучу врагов в досягаемости
+  const gr = (p.grenades || []).filter(g => !used.grenades?.[g.id]);
+  if (gr.length) { const inR = foes.filter(f => { const d = dist(me, off(f)); return d >= 1 && d <= (p.grenadeRange || 3); });
+    const best = inR.map(f => ({ f, n: foes.filter(x => dist(off(x), off(f)) <= 1).length })).sort((a, b) => b.n - a.n)[0];
+    if (best) for (const g of gr) if (await tryOrder(t, 'grenade', { point: best.f.center, item: g.id })) return true; }
+  // лечение/ремонт: себе или соседу при < 60%
+  if ((p.heal || p.repair) && !used.medUsed && !u.medUsed) { const cand = [t, ...friends.filter(x => x !== t && dist(me, off(x)) <= 1)].filter(x => hpFrac(x) < 0.6).sort((a, b) => hpFrac(a) - hpFrac(b))[0];
+    if (cand && await tryOrder(t, 'heal', { targetId: cand.id })) return true; }
+  // знамя: союзник в 2 клетках с просевшей моралью
+  if (p.banner && R) { const low = friends.filter(x => x !== t && dist(me, off(x)) <= 2).map(x => ({ x, m: R.currentMorale(env.unit(x)) / Math.max(1, R.maxMorale(env.unit(x))) })).filter(o => o.m < 0.7).sort((a, b) => a.m - b.m)[0];
+    if (low && await tryOrder(t, 'banner', { targetId: low.x.id })) return true; }
+  // метка: если хватает ОД ещё и на выстрел, а рядом есть свои дальнобойные
+  if (p.mark && apOf(t) >= 2 && friends.some(x => (Number(env.unit(x)?.weapon?.range) || 1) >= 4)) { const tgt = foes.find(f => !env.unit(f)?.mark && dist(me, off(f)) <= 8);
+    if (tgt && await tryOrder(t, 'mark', { targetId: tgt.id })) return true; }
+  return false;
+}
 // ИИ отряда: ближний бой — сблизиться и бить; стрелок — держать дистанцию оружия, из ближнего боя отходить.
 async function act(t) {
   for (let step = 0; step < 4 && alive(t) && apOf(t) >= 1; step++) {
@@ -39,14 +76,16 @@ async function act(t) {
         .sort((a, b) => Math.abs(Math.min(range, 4) - a.d) - Math.abs(Math.min(range, 4) - b.d) || dist(me, a.h) - dist(me, b.h)).map(x => x.h);
       if (await moveTo(t, goals)) continue;
     }
-    // снаряжение: граната по ближайшему врагу в 3 гексах, аптечка себе при < 60% хитов
+    if (process.env.SMART !== '0' && await smartGear(t, u, foes, near)) continue;
+    else if (process.env.SMART === '0') {
+    // снаряжение (старый ИИ): граната по ближайшему врагу в 3 гексах, аптечка себе при < 60% хитов
     if ((u.gear || []).includes('Осколочная граната') && !t.document.getFlag('koronus', 'usedGrenFrag') && near <= 3 && near >= 1) {
       const before = JSON.stringify(env.turn(t)); await env.order('gearAction', { kind: 'grenade', tokenId: t.id, point: foes[0].center, item: 'grenFrag' }, sideOf(t));
       if (JSON.stringify(env.turn(t)) !== before) { await t.document.setFlag('koronus', 'usedGrenFrag', true); continue; } await t.document.setFlag('koronus', 'usedGrenFrag', true); }
     if ((u.gear || []).includes('Медицинская сумка') && u.hp < u.maxHp * 0.6 && !t.document.getFlag('koronus', 'usedHeal')) {
       const before = JSON.stringify(env.turn(t)); await env.order('gearAction', { kind: 'heal', tokenId: t.id, targetId: t.id }, sideOf(t)); await t.document.setFlag('koronus', 'usedHeal', true);
-      if (JSON.stringify(env.turn(t)) !== before) continue; }
-    if (await tryAttack(t, foes)) continue;
+      if (JSON.stringify(env.turn(t)) !== before) continue; } }
+    if (await tryAttack(t, process.env.SMART === '0' ? foes : targetOrder(t, foes))) continue;
     // сближение до своей дистанции
     const want = isMelee(t) ? 1 : Math.max(2, range - 1), f = off(foes[0]);
     const goals = hexesAround(me, mv).filter(h => !occ.has(`${h.i},${h.j}`)).sort((a, b) => Math.abs(dist(a, f) - want) - Math.abs(dist(b, f) - want) || dist(me, a) - dist(me, b));

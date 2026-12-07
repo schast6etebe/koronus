@@ -2924,7 +2924,9 @@ Hooks.once('init',()=>{
     open(){ if(!panel) panel=new TacticalPanel(); panel.render({force:true}); },
     deploy: async (actorId,options={}) => deployUnit(game.actors.get(actorId),options),
     openBattle(){if(!panel)panel=new TacticalPanel();panel.render({force:true});},
-    rules:{lossTier,scaledDamage,finalDamage,canMerge,initiativeResult,zoneTotals,maxMorale,currentMorale,moraleRetreat,reactionReady,suppressionPenalty}
+    rules:{lossTier,scaledDamage,finalDamage,canMerge,initiativeResult,zoneTotals,maxMorale,currentMorale,moraleRetreat,reactionReady,suppressionPenalty},
+    // Для симуляций (умный ИИ лаборатории): действия, которые в игре идут с клиента ведущего без диалогов.
+    sim:{stealth:t=>enterStealth(t),isStealthed:t=>isStealthed(t)}
   };
 });
 Hooks.on('getSceneControlButtons',controls=>{

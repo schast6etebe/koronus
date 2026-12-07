@@ -59,6 +59,10 @@ async function req(op, payload, user = gm) { lastErr = null; game.user = user; t
   if (lastErr) { const k = op + ': ' + lastErr.replace(/\d+/g, 'N').slice(0, 90); stats.errors[k] = (stats.errors[k] || 0) + 1; return false; } return true; }
 const save = async (j, d) => journals.get(j).setFlag('koronus', 'data', d);
 const alive = u => u.status !== 'destroyed' && u.hp > 0;
+// Результаты лаборатории снаряжения: templateId → {best:{gear,price,score}}; ключ сборки — шаблон + снаряжение.
+const SMART_BUY = process.env.SMART_BUY === '1';
+const LAB = (() => { try { const fs = process.getBuiltinModule('fs'); const r = JSON.parse(fs.readFileSync(new URL('./data/gear-lab.json', import.meta.url), 'utf8')); return Object.fromEntries((r.results || []).map(x => [x.tpl, x])); } catch { return {}; } })();
+const labScore = ds => { const r = LAB[ds?.templateId]; if (!r) return null; const same = (r.best.gear || []).length === (ds.gear || []).length && (r.best.gear || []).every(g => (ds.gear || []).includes(g)); const base = r.log?.[0]; return same ? r.best.score : base && (base.gear || []).every(g => (ds.gear || []).includes(g)) ? base.score : null; };
 const power = u => (Number(u.hp) || 0) * (Number(u.basePower) || 4) * (1 + (u.gear?.length || 0) * 0.08 + ((u.chaosRoll?.grade || 0) * 0.04) + (u.upgrades || []).filter(k => String(k).startsWith('ork:')).length * 0.1);
 const armyStr = a => (a.units || []).filter(alive).reduce((s, u) => s + power(u), 0);
 
@@ -75,7 +79,9 @@ const DESIGNS = {
 };
 for (const [j, , type] of F) { const d = structuredClone(data(j)), b = G.barracksOf(d);
   if (type === 'rogue-trader') { d.resources.supplyPoints = CAP.rt; if (doc(j).slot) d.dynastySlot = doc(j).slot;
-    for (const [tid, gear] of (doc(j).designs || DESIGNS.rt)) { try { const ds = G.createDesign(d, { templateId: tid }); if (gear.length) G.updateDesign(d, ds.id, { gear }, { isGM: true }); G.addToRoster(d, ds.id).free = false; }
+    // Умная закупка (SMART_BUY=1): к проектам доктрины добавляются лучшие сборки лаборатории снаряжения (tools/data/gear-lab.json).
+    const labBuilds = SMART_BUY ? Object.values(LAB).filter(r => r.ft === 'rogue-trader' && (G.templateAvailable ? G.templateAvailable(d, G.templateById(r.tpl)) !== false : true)).map(r => [r.tpl, r.best.gear]) : [];
+    for (const [tid, gear] of [...(doc(j).designs || DESIGNS.rt), ...labBuilds]) { try { const ds = G.createDesign(d, { templateId: tid }); if (gear.length) G.updateDesign(d, ds.id, { gear }, { isGM: true }); G.addToRoster(d, ds.id).free = false; }
       catch (e) { stats.errors['design ' + tid + ': ' + e.message] = 1; } }
     // Рогал: всё дороже на 20%, флак пехоте бесплатно (цена шаблона ведущего с учётом подарка)
     if (doc(j).priceMul) { const b2 = G.barracksOf(d), flak = 9; for (const ds of b2.designs) { const t = G.templateById(ds.templateId); if (!t) continue;
@@ -146,11 +152,15 @@ async function economy(j) {
       if (owned >= D.specialCap) pool = pool.filter(o => !isSpec(o)); }
     if (!pool.length) break;
     const r0 = rnd(), byPrice = [...pool].sort((x, y) => x.price - y.price);
-    const pick = process.env.BOT === 'dumb' ? pool[Math.floor(rnd() * pool.length)]
+    let pick = process.env.BOT === 'dumb' ? pool[Math.floor(rnd() * pool.length)]
       : D.buy === 'mass' && r0 < 0.7 ? (pool.filter(o => UV.isRegularTpl(tplOf(o))).sort((x, y) => x.price - y.price)[Math.floor(rnd() * 2)] || byPrice[0])
       : D.buy === 'elite' && r0 < 0.6 ? byPrice[byPrice.length - 1]
       : D.buy === 'special' && r0 < 0.7 ? (pool.filter(isSpec)[Math.floor(rnd() * pool.filter(isSpec).length)] || byPrice[0])
       : r0 < 0.67 ? pool.sort((x, y) => eff(y) - eff(x))[0] : pool[Math.floor(rnd() * pool.length)];
+    if (SMART_BUY && r0 < 0.85) { // умный бот: лучшее по лаборатории (сила на равный бюджет), с уклоном в стиль фракции
+      const bias = o => (D.buy === 'mass' && UV.isRegularTpl(tplOf(o)) ? 0.1 : 0) + (D.buy === 'elite' && UV.isVehicleTpl(tplOf(o)) ? 0.1 : 0) + (D.buy === 'special' && isSpec(o) ? 0.1 : 0);
+      const scored = pool.map(o => ({ o, s: labScore(o.d) })).filter(x => x.s != null).sort((a, b) => (b.s + bias(b.o)) - (a.s + bias(a.o)));
+      if (scored.length) pick = scored[Math.floor(rnd() * Math.min(2, scored.length))].o; }
     if (!pick) break;
     const before = JSON.stringify(dd.resources);
     if (!(await req('buy', { jid: j, armyId: home.id, entryId: pick.r.id, count: 1 }, uOf(j)))) { if (/Закупка — только/.test(lastErr || '')) break; continue; }
