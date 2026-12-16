@@ -9,7 +9,7 @@ import {isStackedWeapon,stackedLabel} from '../../weapons/registry.mjs';
 import {isCombi,combiLabel,combineError,combineWeapons,swapBarrel,splitWeapons} from '../../weapons/combi.mjs';
 import {characterSheetTheme,displayedCharacterPortrait} from './themes.mjs';
 import {altRanksOf,ALT_RANK_BY_ID} from '../../origins/career-advances.mjs';
-import {draftRaceBonuses,startingCharacteristicUpdate,startingRollLines} from '../../core/starting-characteristics.mjs';
+import {draftRaceBonuses} from '../../core/starting-characteristics.mjs';
 import {xenosCareer,xenosDescription,xenosRolls,xenosFate} from '../../origins/xenos.mjs';
 import {isStormChoice,stormDescription,stormCost,stormRolls,stormValidation} from '../../origins/storm-model.mjs';
 import {rollStormOrigin} from '../../origins/storm-runtime.mjs';
@@ -1324,8 +1324,8 @@ Hooks.once('init',()=>{
         if(!this.isEditable)return;
         const editor=select.closest('[data-gwcs-editor]'),path=editor?.dataset.gwcsPath,key=editor?.dataset.gwcsOriginKey;
         try{
-          const start=key==='career'&&select.value?await startingCharacteristicUpdate(this.actor):null;
-          const update={...buildActorEdit(this.actor.system,path,select.value),...start?.update,[`flags.koronus.originSelections.${key}`]:{},[`flags.koronus.stormRolls.${key}`]:{},[`flags.koronus.originConfirmed.${key}`]:'','flags.koronus.combatData':withoutOriginAssets(this.actor,key)};
+          // 0.118.1: характеристики при выборе карьеры больше не бросаются автоматически — игрок вводит их сам.
+          const update={...buildActorEdit(this.actor.system,path,select.value),[`flags.koronus.originSelections.${key}`]:{},[`flags.koronus.stormRolls.${key}`]:{},[`flags.koronus.originConfirmed.${key}`]:'','flags.koronus.combatData':withoutOriginAssets(this.actor,key)};
           if(key==='career'&&this.actor.getFlag(MOD,'originSelections')?.legacy?.stormPath==='Несомненный наследник'){update['flags.koronus.originConfirmed.legacy']='';update['flags.koronus.originSelections.legacy.gifted']='';}
           if(key==='homeWorld'||key==='career'&&(xenosCareer(this.actor,{draft:true})||['Орксар','Чудила','Круут-наёмник','Воин Огня тау'].includes(select.value)))update['flags.koronus.originFateDie']=0;
           if(key==='birthright')update['flags.koronus.originScarRoll']=0;
@@ -1334,11 +1334,6 @@ Hooks.once('init',()=>{
           if(key==='motivation')update['flags.koronus.originRelicRoll']=0;
           if(key==='career'&&['Великий астропат','Чудила'].includes(originChoice(this.actor,'career'))&&select.value!==originChoice(this.actor,'career')&&Number(this.actor._source?.system?.psy?.rating)===1)update['system.psy.rating']=0;
           await updateOriginFate(this.actor,update);
-          if(start?.kind==='rolled'){
-            try{await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this.actor}),rolls:start.rolls,content:`<h3>Стартовые характеристики · ${cleanText(select.value)}</h3><p>${startingRollLines(start.dice,select.value).map(cleanText).join('<br>')}</p>`});}
-            catch(error){console.error('Коронус | сообщение о стартовых характеристиках',error);ui.notifications.warn('Характеристики сохранены, но сообщение о бросках не появилось в чате.');}
-          }
-          else if(start?.kind==='custom')ui.notifications.info('Сохранены вручную введённые характеристики; проверьте базу и расовую поправку в формулах.');
           if(['career','legacy'].includes(key))await syncCareerPowerItems(this.actor);
         }
         catch(e){ui.notifications.error(`Происхождение не сохранено: ${e.message||e}`);this.render({force:true});}
