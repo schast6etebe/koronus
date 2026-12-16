@@ -23,6 +23,7 @@ export function attackModifier(w,c={}){
   if(p.has('twinLinked'))n+=Math.min(60,20*Math.max(1,stacksOf(w,'twinLinked')));
   const band=effectiveBand(w,c);n+=c.ignoreLongRange&&['long','extreme'].includes(band)?0:({point:30,short:10,long:-10,extreme:-30}[band]||0);
   if(w.weaponClass==='Тяжёлое'&&!c.braced&&!w.braced)n-=w.gyroStabilized?20:30;
+  if(w.oneHandedBasic&&['Основное','Basic'].includes(w.weaponClass))n-=20; // 0.116.0: лёгкое оружие одной рукой
   if(c.smoke&&!c.ignoreSmoke)n-=20;
  }else{
   n+=Number(c.aim)||0;

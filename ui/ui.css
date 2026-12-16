@@ -48,3 +48,23 @@
 #kor-dock .kor-dock-battles li.live .st{color:#ff9a5c}
 #kor-dock .kor-dock-battles .here{color:#ffd166;padding:0 6px}
 #kor-dock .kor-dock-empty{margin:2px 0;color:#9c8f72;font-style:italic}
+
+/* 0.116.0: читаемый чат — свои цвета не зависят от темы интерфейса и модов */
+#chat-log .chat-message.kor-chat,#chat-popout .chat-message.kor-chat,.chat-message.kor-chat{background:#1f1d18;color:#ead9b5;border:1px solid #5a4a2c}
+.chat-message.kor-chat .message-header,.chat-message.kor-chat .message-sender,.chat-message.kor-chat .message-metadata,.chat-message.kor-chat .message-timestamp,.chat-message.kor-chat .whisper-to,.chat-message.kor-chat .flavor-text{color:#d9c6a0}
+.chat-message.kor-chat .message-content,.chat-message.kor-chat .message-content :is(p,h1,h2,h3,h4,li,b,strong,em,i,span,small,td,th,label,div){color:inherit}
+.chat-message.kor-chat .message-content a{color:#f0c46a}
+.chat-message.kor-chat.whisper{background:#25201a;border-color:#7d6a3f}
+.chat-message.kor-chat.blind{background:#1b1f21}
+.chat-message.kor-chat .dice-roll :is(.dice-formula,.dice-total){background:#2b2820;color:#f0e2c2;border:1px solid #6b5a39}
+.chat-message.kor-chat .dice-roll .dice-tooltip{display:block!important;height:auto;opacity:1}
+.chat-message.kor-chat .dice-roll .dice-tooltip :is(.part-formula,.part-total,.part-header){color:#ead9b5}
+.chat-message.kor-chat .dice-roll .dice-rolls .roll{color:#111}
+.kor-dice{margin-top:6px;padding:5px 6px;border-top:1px dashed #6b5a39;font-size:12px}
+.kor-dice-title{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#bfa978;margin-bottom:3px}
+.kor-dice-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:2px 0}
+.kor-dice-formula{color:#c9b791;margin-right:2px}
+.kor-die{display:inline-block;min-width:20px;padding:1px 4px;text-align:center;border:1px solid #8a7150;border-radius:3px;background:#332e24;color:#f3e6c6;font-weight:700}
+.kor-die-100{min-width:28px}
+.kor-die-off{opacity:.45;text-decoration:line-through}
+.kor-dice-total{margin-left:4px;color:#f6d98f}

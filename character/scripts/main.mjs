@@ -1,4 +1,5 @@
 import {actorWeaponProfile} from '../../weapons/actor-profile.mjs';
+import {OWN_STATS,readOwnSkills,addOwnSkill,setOwnStage,removeOwnSkill,ownSkillModifier,ownStageLabel} from './custom-skills.mjs';
 import {ORGANIC_CHOICES} from '../../talents/expansion.mjs';
 /** «Органическая машина»: сколько рангов, что уже выбрано, что осталось (без повторов). */
 function organicContext(actor){const rank=talentRank(actor,'Органическая машина');if(!rank)return null;
@@ -191,10 +192,21 @@ function enrichSkillGroups(rows,flags){
   }
   return rows;
 }
+/** 0.116.0 (своё правило): «Вождение» и «Пилотирование» на листе — одно умение «Управление техникой».
+ * Ключи в данных прежние (drive / pilot), у каждой специализации свой owner — бросок уходит в нужное умение. */
+function mergeVehicleSkills(rows){
+  for(const row of rows)for(const s of row.specialities||[])s.owner=row.key;
+  const drive=rows.find(r=>r.key==='drive'),pilot=rows.find(r=>r.key==='pilot');
+  if(!drive||!pilot)return rows;
+  drive.name='Управление техникой';drive.mergedVehicle=true;
+  drive.specialities=[...drive.specialities,...pilot.specialities];
+  drive.hasSpecialities=drive.specialities.length>0;
+  return rows.filter(r=>r!==pilot);
+}
 function visibleKnownGroups(rows){
-  return ['speakLanguage','drive','pilot'].map(key=>{
+  return ['speakLanguage','drive'].map(key=>{
     const row=rows.find(s=>s.key===key);
-    return {key,label:key==='speakLanguage'?'Языки':key==='drive'?'Вождение':'Пилотирование',
+    return {key,label:key==='speakLanguage'?'Языки':'Управление техникой',
       specialities:row?.specialities.filter(s=>s.stage>0).map(s=>({...s,stageLabel:['','Базовый','Изучен','+10','+20'][s.stage]||'—'}))||[],hasKnown:Boolean(row?.specialities.some(s=>s.stage>0))};
   });
 }
@@ -235,6 +247,7 @@ Hooks.once('init',()=>{
         gwSkillPip:GalacticCharacterSheet.setSkillLevel,
         gwSpecPip:GalacticCharacterSheet.setSpecialityLevel,
         gwCustomPip:GalacticCharacterSheet.setCustomLevel,
+        gwOwnSkillAdd:GalacticCharacterSheet.addOwnSkill,gwOwnSkillPip:GalacticCharacterSheet.ownSkillPip,gwOwnSkillRoll:GalacticCharacterSheet.ownSkillRoll,gwOwnSkillRemove:GalacticCharacterSheet.ownSkillRemove,
         gwAddCustom:GalacticCharacterSheet.addCustomSpeciality,
         gwRemoveCustom:GalacticCharacterSheet.removeCustomSpeciality,
         gwShowKnown:GalacticCharacterSheet.showKnownSpeciality,
@@ -339,15 +352,15 @@ Hooks.once('init',()=>{
         return source?{...stat,...source,short:STAT_RU_SHORT[stat.id]||stat.short,
           value:source.total,available:true,pips:statPips(source)}:{...stat,short:STAT_RU_SHORT[stat.id]||stat.short};
       });
-      const skills=enrichSkillGroups(russianSkillAbbreviations(displaySkillRows(system,stats,flags)),flags);
+      const skills=mergeVehicleSkills(enrichSkillGroups(russianSkillAbbreviations(displaySkillRows(system,stats,flags)),flags));
       const knownGroups=visibleKnownGroups(skills);
       const items=groupItems(actor.items?.contents||[]);
       const combat=combatRecord(actor);
       const activeCombat=game.combat||null;
       const initiativeCombatant=activeCombat?.combatants?.find(c=>c.actor?.uuid===actor.uuid);
       const inCombat=Boolean(initiativeCombatant);
-      const weaponViews=combat.weapons.map(w=>({...w,stacked:isStackedWeapon(w),stackedLabel:stackedLabel(w),isCombi:isCombi(w),combiUnder:isCombi(w)&&w.combi.role==='under',combiLabel:combiLabel(w),canCombi:!isCombi(w)&&w.kind==='ranged'&&combat.weapons.some(o=>!combineError(w,o)),...actorWeaponProfile(actor,effectiveWeapon(w)),damageType:displayedProfile(w).damageType,usesAmmunition:w.bookFamily==='launcher',hasOvercharge:(w.traits||[]).includes('overcharge'),canSuppress:w.kind==='ranged'&&!!w.modes?.auto&&Number(w.shots?.auto)>0,ammoProfileLabel:AMMUNITION.find(a=>a.id===w.ammoProfile)?.name||'',ammoReserve:reserveCount(combat,stockKey(w)),notes:w.ammoProfile?w.notes.replace('Заполните профиль боеприпаса перед атакой.','').trim():w.notes,
-        cooldownLabel:w.cooldownKind==='overheat'?'Перегрев':'Зарядка',kindLabel:displayedProfile(w).hybrid?'Пусковое · огненный взрыв':w.kind==='melee'?'Ближний бой':'Дальний бой',isRanged:w.kind==='ranged',
+      const weaponViews=combat.weapons.map(w=>({...w,stacked:isStackedWeapon(w),stackedLabel:stackedLabel(w),isCombi:isCombi(w),combiUnder:isCombi(w)&&w.combi.role==='under',combiLabel:combiLabel(w),canCombi:!isCombi(w)&&w.kind==='ranged'&&combat.weapons.some(o=>!combineError(w,o)),...actorWeaponProfile(actor,effectiveWeapon(w)),damageType:displayedProfile(w).damageType,usesAmmunition:w.bookFamily==='launcher',hasOvercharge:(w.traits||[]).includes('overcharge'),canSuppress:w.kind==='ranged'&&!!w.modes?.auto&&Number(w.shots?.auto)>0,ammoProfileLabel:AMMUNITION.find(a=>a.id===(w.ammoProfile||w.specialRounds))?.name||'',ammoReserve:reserveCount(combat,stockKey(w)),notes:w.ammoProfile?w.notes.replace('Заполните профиль боеприпаса перед атакой.','').trim():w.notes,
+        cooldownLabel:w.cooldownKind==='overheat'?'Перегрев':'Зарядка',kindLabel:(displayedProfile(w).hybrid?'Пусковое · огненный взрыв':w.kind==='melee'?'Ближний бой':'Дальний бой')+(w.oneHandedBasic&&w.equipped?' · одной рукой (−20)':''),isRanged:w.kind==='ranged',
         jam:w.quality==='best'?'нет':jamThreshold(w),weightKnown:w.weight!=null,reloadEffective:conflictSafeReload(w),
         selectedTraits:w.traits.map(id=>WEAPON_TRAITS.find(t=>t.id===id)||{id,name:`Прежнее свойство: ${id}`,detail:'Сохранено без изменений; отсутствует в 25 свойствах базовой книги.'}),
         fireModesLabel:fireModeOptions(w).map(([id,count])=>`${{single:'Одиночный',semi:'Короткая',auto:'Длинная'}[id]}: ${count}`).join(' · ')}));
@@ -395,6 +408,7 @@ Hooks.once('init',()=>{
         carry:carriedWeight(actor),
         skillsOne:catalogRows(skills,'basic'), skillsTwo:catalogRows(skills,'advanced'),
         skillsExtra:catalogRows(skills,'other'),skillsCore:[...catalogRows(skills,'basic'),...catalogRows(skills,'advanced')],
+        ...(()=>{const own=readOwnSkills(actor.getFlag(MOD,'customSkills')).map(o=>{const v=stats.find(x=>x.id===o.stat);const mod=ownSkillModifier(o,v?.value);return {...o,statShort:v?.short||o.stat,value:mod==null?'—':(Number(v?.value)||0)+mod,canRoll:mod!=null,stageLabel:ownStageLabel(o),pips:skillPips(o.stage,!o.advanced)};});return {ownCore:own.filter(o=>o.section==='core'),ownExtra:own.filter(o=>o.section==='extra')};})(),
         statSet:stats.filter(s=>s.available),
         combat,weaponViews,equipmentMovement:movement(actor),gearViews:equipmentViews(actor),cyberViews:gearViews('cyber'),
         armorViews,armorInventory:armorInventory(actor),armorFigure:armorFigure(armorViews,armorLevels,this.isEditable,toughnessBonus),...(()=>{const fig=statusFigureWithMarks(actor,combat,statusFigure(armorViews,armorLevels,toughnessBonus,combat.field,healthPercent));return {statusFigure:fig.figure,effectLegend:fig.legend};})(),toughnessBonus,equipmentPanel:equipmentPanel(actor,this.equipmentCategory,this.isEditable),cyberPanel:cyberPanel(actor,this.isEditable),combatField:combat.field,
@@ -535,7 +549,7 @@ Hooks.once('init',()=>{
       try{
         const query=await askSheetCheckContext(this.actor,{skill:key,stat:row.charId,speciality:subkey});if(!query)return;
         return request(this.actor,null,'feature:check',{query:{...query,sheetContext:true},label:displayName});
-      }catch(error){console.error(`${MOD} | roll skill`,error);ui.notifications.error(error.message||'Не удалось бросить навык.');}
+      }catch(error){console.error(`${MOD} | roll skill`,error);ui.notifications.error(error.message||'Не удалось бросить умение.');}
     }
     static async setSkillLevel(event,button){
       if(!this.isEditable)return ui.notifications.warn('Нет прав на редактирование.');
@@ -547,7 +561,7 @@ Hooks.once('init',()=>{
       const stage=requested===current?requested-1:requested;
       try{
         const granted=originEffects(this.actor).skills.filter(s=>s===key).length;
-        if(granted&&stage<granted)return ui.notifications.warn('Этот уровень навыка даёт происхождение; сначала смените источник.');
+        if(granted&&stage<granted)return ui.notifications.warn('Этот уровень умения даёт происхождение; сначала смените источник.');
         const updates=editSkill(this.actor.system,key,{kind:'tier',level:basic?stage-granted:Math.max(0,stage-1-granted)});
         if(!basic)updates[`flags.${MOD}.skillBasicAccess.${key}`]=stage===1;
         await this.actor.update(updates);
@@ -576,7 +590,41 @@ Hooks.once('init',()=>{
       if(current===undefined)return;
       const requested=Number(button.dataset.level),stage=requested===current?requested-1:requested;
       try{await this.actor.update({[`flags.${MOD}.customGroups`]:setCustomGroupStage(flags.customGroups,group,id,stage)});}
-      catch(error){ui.notifications.error(error.message||'Не удалось изменить пользовательский навык.');}
+      catch(error){ui.notifications.error(error.message||'Не удалось изменить пользовательское умение.');}
+    }
+    static async addOwnSkill(event,button){
+      if(!this.isEditable)return ui.notifications.warn('Нет прав на редактирование.');
+      const section=button.dataset.section==='extra'?'extra':'core';
+      const opts=Object.entries(OWN_STATS).map(([id,n])=>`<option value="${id}">${n}</option>`).join('');
+      const result=await foundry.applications.api.DialogV2.input({
+        window:{title:'Своё умение'},
+        content:`<div class="gwcs-formula-dialog"><label>Название <input name="name" maxlength="60" placeholder="Например: Учёное знание (Сады Коронуса)"></label><label>Характеристика <select name="stat">${opts}</select></label><label><input type="checkbox" name="advanced"> Продвинутое (без обучения бросать нельзя)</label><p>Умение появится в этом разделе. Ступени — как у обычных умений.</p></div>`,
+        ok:{label:'Добавить'}
+      });
+      if(!result)return;
+      try{
+        const id='own_'+foundry.utils.randomID(12).toLowerCase();
+        await this.actor.update({[`flags.${MOD}.customSkills`]:addOwnSkill(this.actor.getFlag(MOD,'customSkills'),{name:dialogValue(result,'name'),stat:dialogValue(result,'stat'),advanced:!!dialogValue(result,'advanced'),section},id)});
+      }catch(error){ui.notifications.error(error.message||'Не удалось добавить умение.');}
+    }
+    static async ownSkillPip(event,button){
+      if(!this.isEditable)return ui.notifications.warn('Нет прав на редактирование.');
+      try{await this.actor.update({[`flags.${MOD}.customSkills`]:setOwnStage(this.actor.getFlag(MOD,'customSkills'),button.dataset.own,Number(button.dataset.level))});}
+      catch(error){ui.notifications.error(error.message);}
+    }
+    static async ownSkillRemove(event,button){
+      if(!this.isEditable)return ui.notifications.warn('Нет прав на редактирование.');
+      const ok=await foundry.applications.api.DialogV2.confirm({window:{title:'Удалить умение?'},content:'<p>Удалить своё умение? Штатные умения не затрагиваются.</p>'});
+      if(!ok)return;
+      await this.actor.update({[`flags.${MOD}.customSkills`]:removeOwnSkill(this.actor.getFlag(MOD,'customSkills'),button.dataset.own)});
+    }
+    static async ownSkillRoll(event,button){
+      try{canAct(this.actor);}catch(e){return ui.notifications.warn(e.message);}
+      if(!actorHasRead(this.actor))return;
+      const own=readOwnSkills(this.actor.getFlag(MOD,'customSkills')).find(o=>o.id===button.dataset.own);if(!own)return;
+      if(own.advanced&&own.stage===0)return ui.notifications.warn('Продвинутое умение не изучено — проверку бросить нельзя.');
+      const query=await askSheetCheckContext(this.actor,{stat:own.stat});if(!query)return;
+      return request(this.actor,null,'feature:check',{query:{...query,sheetContext:true},label:own.name,ownSkill:own.id});
     }
     static async addCustomSpeciality(event,button){
       if(!this.isEditable)return ui.notifications.warn('Нет прав на редактирование.');
@@ -598,7 +646,7 @@ Hooks.once('init',()=>{
       const group=button.dataset.skill,id=button.dataset.speciality;
       if(!CUSTOM_GROUPS.includes(group))return;
       const ok=await foundry.applications.api.DialogV2.confirm({window:{title:'Удалить запись?'},
-        content:'<p>Удалить пользовательский язык или вид транспорта? Это действие не затронет штатные навыки Rogue Trader.</p>'});
+        content:'<p>Удалить пользовательский язык или вид транспорта? Это действие не затронет штатные умения Rogue Trader.</p>'});
       if(!ok)return;
       try{await this.actor.update({[`flags.${MOD}.customGroups`]:removeCustomGroupEntry(flagValues(this.actor).customGroups,group,id)});}
       catch(error){ui.notifications.error(error.message||'Не удалось удалить запись.');}
@@ -621,15 +669,15 @@ Hooks.once('init',()=>{
       const options=STAT_OPTIONS.map(s=>`<option value="${s.short}" ${s.short===selected?'selected':''}>${s.name}</option>`).join('');
       const currentFormula=flags.skillFormulas?.[key]||DEFAULT_SKILL_FORMULA;
       const other=Number(flags.skillOther?.[key])||0;
-      const result=await foundry.applications.api.DialogV2.input({window:{title:`Формула навыка: ${cleanText(skill.label||key)}`},
+      const result=await foundry.applications.api.DialogV2.input({window:{title:`Формула умения: ${cleanText(skill.label||key)}`},
         content:`<div class="gwcs-formula-dialog">
           <label>Характеристика<select name="char">${options}</select></label>
-          <label>Модификатор навыка (оригинальная система)<input name="modifier" type="number" value="${Number(skill.modifier)||0}" min="-500" max="500"></label>
+          <label>Модификатор умения (оригинальная система)<input name="modifier" type="number" value="${Number(skill.modifier)||0}" min="-500" max="500"></label>
           <label>Другие источники (для проверок в новом листе)<input name="other" type="number" value="${other}" min="-500" max="500"></label>
           <label>Формула проверки<input name="formula" type="text" maxlength="170" value="${cleanText(currentFormula)}"></label>
           <small>Переменные: @char, @train, @mod, @other, @situation; допустимы +, −, *, / и скобки. По умолчанию базовые необученные навыки используют половину характеристики.</small>
           <p>Характеристика и модификатор сохраняются в Rogue Trader. Своя формула — только для проверок Gothic Sheet.</p></div>`,
-        ok:{label:'Сохранить навык'}});
+        ok:{label:'Сохранить умение'}});
       if(!result)return;
       try{
         const modifier=integer(dialogValue(result,'modifier'),-500,500);
@@ -642,7 +690,7 @@ Hooks.once('init',()=>{
           [`flags.${MOD}.skillFormulas.${key}`]:formula,
           [`flags.${MOD}.skillOther.${key}`]:extras
         });
-      }catch(error){console.error(`${MOD} | skill formula`,error);ui.notifications.error(error.message||'Не удалось сохранить навык.');}
+      }catch(error){console.error(`${MOD} | skill formula`,error);ui.notifications.error(error.message||'Не удалось сохранить умение.');}
     }
     /** Те же способности, что в боевом окне токена: таланты, приёмы, психосилы, мутации, импланты. */
     static async useAbility(event,button){

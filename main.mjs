@@ -27,6 +27,7 @@ import './strategy/panel.mjs';
 import './character/scripts/main.mjs';
 import './ui/controls.mjs';
 import './ui/initiative-bar.mjs';
+import './ui/chat-look.mjs';
 import {registerSuppression} from './combat/suppression.mjs';
 import {registerHealing} from './character/healing.mjs';
 import {registerSession} from './talents/session.mjs';

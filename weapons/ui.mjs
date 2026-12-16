@@ -24,8 +24,8 @@ import {WEAPON_UPGRADES} from './upgrades.mjs';
 const upgradeName=id=>WEAPON_UPGRADES.find(u=>u.id===id)?.name||id;
 import { record, saveWeapon, request, serial } from "./runtime.mjs";
 import {fireModes} from "./quick-attack.mjs";
-import {ammoChoices} from './ammunition.mjs';
-import {reserveCount,stockKey} from './stock.mjs';
+import {ammoChoices,specialRoundChoices} from './ammunition.mjs';
+import {reserveCount,stockKey,profileKey,roundsKey} from './stock.mjs';
 import {selectedAttackTokens} from "./scene-context.mjs";
 import {distanceBand} from './rules.mjs';
 /** Отмеченная цель (T), когда своего токена на сцене нет. */
@@ -161,6 +161,19 @@ export async function weaponAction(actor, id, action, options={}) {
         render:(_event,dialog)=>dialog.element.querySelector('[name="offhandId"]').addEventListener('change',event=>{dialog.element.querySelector('[data-offhand-modes]').innerHTML=modeSelect('offhandMode',choices.find(g=>g.id===event.target.value));}),ok:{label:'Атаковать обоими'}});
       if(!result)return;
       return request(actor,w,'attack',{attackStyle:'dual',twinStrike:!!value(result,'twinStrike')&&!!twinStrikeTalent(actor,w,record(actor).weapons.find(g=>g.id===value(result,'offhandId'))),offhandId:value(result,'offhandId'),fireMode:value(result,'fireMode')||'single',offhandMode:value(result,'offhandMode')||'single',modifier:Number(value(result,'modifier'))||0,...((await import('./scene-context.mjs')).selectedDualTokens(actor)||{})});
+    }
+    if(action==='reload'&&w.kind==='ranged'&&w.bookFamily!=='launcher'&&!w.grenadeAmmoId){
+      // 0.116.0: выбор типа патронов (штатные или особые из запаса).
+      const data=record(actor),rounds=specialRoundChoices(w).filter(a=>reserveCount(data,profileKey(a.id))>0||a.id===w.specialRounds);
+      if(rounds.length){
+        const cur=w.nextSpecialRounds??w.specialRounds??'';
+        const list=[['',`Штатные патроны · запас ${reserveCount(data,roundsKey(w))}`],...rounds.map(a=>[a.id,`${a.name} · запас ${reserveCount(data,profileKey(a.id))}`])];
+        const result=await foundry.applications.api.DialogV2.input({window:{title:`Перезарядить · ${w.name}`},position:{width:520},
+          content:`<p>Заряжено ${w.ammo}/${w.ammoMax}${w.specialRounds?` (особые: ${esc(rounds.find(a=>a.id===w.specialRounds)?.name||w.specialRounds)})`:''}. При смене типа остаток магазина вернётся в запас.</p><label>Патроны<select name="specialRounds">${list.map(([id,label])=>`<option value="${esc(id)}" ${id===cur?'selected':''}>${esc(label)}</option>`).join('')}</select></label><p class="hint">Эффект особых патронов показывается при атаке; применяет ведущий.</p>`,
+          ok:{label:'Перезарядить'}});
+        if(!result)return;
+        return request(actor,w,'reload',{specialRounds:value(result,'specialRounds')||''});
+      }
     }
     if(action==='reload'&&w.bookFamily==='launcher'){
       const choices=ammoChoices(w);

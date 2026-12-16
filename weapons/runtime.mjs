@@ -3,8 +3,8 @@ import {actorWeaponProfile} from './actor-profile.mjs';
 import {ironcladWorn,ironcladPowered} from '../defenses/armor-catalog.mjs';
 import {takeAliveAdjust,killersEye,takeAliveAgainst,vigilAttack} from '../talents/alt-ranks.mjs';
 const safeBonus=(a,s)=>{try{return effectiveStat(a,s).bonus;}catch{return 0;}};
-import {ammoChoices,equipAmmunition} from './ammunition.mjs';
-import {stockKey,reserveCount,takeStock,stockLabel} from './stock.mjs';
+import {ammoChoices,equipAmmunition,specialRoundChoices,AMMUNITION} from './ammunition.mjs';
+import {stockKey,reserveCount,takeStock,stockLabel,addStock,profileKey,roundsKey} from './stock.mjs';
 import {originEffects} from '../origins/catalog.mjs';
 import {navigatorMutations} from '../mutations/model.mjs';
 import {fearLimit,fearStates,fearRestriction} from '../combat/fear-state.mjs';
@@ -107,7 +107,7 @@ import {markForceHit,forceUnbreakable} from "./force.mjs";
 import {armCounter,consumeCounter} from "../combat/counter.mjs";
 import {sceneOutnumber,manualOutnumber,outnumberBonus} from "../combat/outnumber.mjs";
 import "../core/talents.mjs";
-import { zones } from "../core/rules.mjs";
+import { zones ,outcome} from "../core/rules.mjs";
 import {
   statSources,
   calculateSkillTarget,
@@ -231,7 +231,7 @@ async function check(a, key, mod, log, label) {
         (a.system.fatigue.value > 0 && !protectionFor(a, "fatigue") ? 10 : 0),
     );
   log.lines.push(
-    `${label}: ${d.total}/${r.target}, ${r.success ? "успех" : "провал"}.`,
+    `${label}: ${d.total}/${r.target}, ${outcome(r)}.`,
   );
   return r;
 }
@@ -658,7 +658,7 @@ async function parry(defender, dw, attacker, aw, c, log, event) {
   const d = await log.roll("1d100"),
     r = test(d.total, parryBase + mod + navigatorDefense(defender, attacker) + requireResolved(modifiersFor(defender,{stat:"ws",purpose:"parry",targetUuid:attacker?.uuid},{target:attacker})).value);
   log.lines.push(
-    `${defender.name}: парирование ${d.total}/${r.target}, ${r.success ? "успех" : "провал"}.`,
+    `${defender.name}: парирование ${d.total}/${r.target}, ${outcome(r)}.`,
   );
   for (const id of ["unbalanced"])
     if (properties(dw).has(id))
@@ -765,7 +765,7 @@ async function defense(target, attacker, w, c, log, event) {
       );
     if (veteran != null && veteran > dodgeTarget(target)) log.lines.push("Рефлексы ветерана: вместо Уклонения — Пилотирование (прыжковый ранец).");
     log.lines.push(
-      `Уклонение ${target.name}: ${d.total}/${r.target}, ${r.success ? "успех" : "провал"}.`,
+      `Уклонение ${target.name}: ${d.total}/${r.target}, ${outcome(r)}.`,
     );
     if (r.success) await markRiskyDodge(target, attacker, c, log);
     if (r.success && exit) {
@@ -1055,7 +1055,8 @@ export async function execute(actor, w, action, c, event, internal = {}) {
     if(w.disposable)throw new Error("Одноразовую пусковую установку нельзя перезарядить.");
     if (!w.carried || (!w.equipped && w.weaponClass !== 'Метательное') || w.destroyed || w.jammed || w.cooldown)
       throw new Error("Сначала приведите оружие в рабочее состояние.");
-    if (w.kind !== "ranged" || (w.ammo === w.ammoMax && !w.reloadRemaining))
+    const changingRounds=w.bookFamily!=='launcher'&&c.specialRounds!==undefined&&String(c.specialRounds||'')!==String(w.specialRounds||'');
+    if (w.kind !== "ranged" || (w.ammo === w.ammoMax && !w.reloadRemaining && !changingRounds))
       throw new Error("Перезарядка не требуется.");
     const data=readCombat(actor.getFlag('koronus','combatData')),profileId=c.ammoProfile||w.nextAmmoProfile||w.ammoProfile;
     if(w.bookFamily==='launcher'&&profileId&&w.ammoProfile&&profileId!==w.ammoProfile&&w.ammo>0)
@@ -1063,7 +1064,24 @@ export async function execute(actor, w, action, c, event, internal = {}) {
     const profile=w.bookFamily==='launcher'&&profileId?ammoChoices(w).find(a=>a.id===profileId):null;
     if(w.bookFamily==='launcher'&&profileId&&!profile)throw Error('Этот снаряд не подходит к оружию.');
     if(w.needsAmmoProfile&&!profile)throw Error('Выберите снаряд перед перезарядкой.');
-    const key=stockKey(w,profileId),required=Math.max(0,w.ammoMax-w.ammo);
+    // 0.116.0: смена типа патронов у обычного оружия — остаток магазина возвращается в запас.
+    const roundsWanted=w.bookFamily!=='launcher'&&c.specialRounds!==undefined?String(c.specialRounds||''):w.bookFamily!=='launcher'&&w.nextSpecialRounds!==undefined?String(w.nextSpecialRounds||''):null;
+    let roundsSwap=false;
+    if(roundsWanted!==null){
+      const round=roundsWanted?specialRoundChoices(w).find(a=>a.id===roundsWanted):null;
+      if(roundsWanted&&!round)throw Error('Эти патроны не подходят к оружию.');
+      const curKey=w.specialRounds?profileKey(w.specialRounds):roundsKey(w),wantKey=round?profileKey(round.id):roundsKey(w);
+      if(curKey!==wantKey){
+        if(reserveCount(data,wantKey)<1)throw Error(`Нет при себе: ${stockLabel(wantKey,data)}. Добавьте их в «Снаряжение → Боеприпасы».`);
+        roundsSwap=true;
+      }
+    }
+    const swapKey=roundsWanted===null?null:roundsWanted?profileKey(roundsWanted):roundsKey(w);
+    if(roundsSwap&&w.ammo>0&&!w.reloadRemaining){
+      addStock(data,w.specialRounds?profileKey(w.specialRounds):roundsKey(w),w.ammo);
+      log.lines.push(`Магазин сменён: ${w.ammo} патронов возвращено в запас.`);w.ammo=0;
+    }
+    const key=swapKey||stockKey(w,profileId),required=Math.max(0,w.ammoMax-w.ammo);
     if(required>0&&reserveCount(data,key)<1)throw Error(`Нет подходящих боеприпасов при себе: ${stockLabel(key,data)}. Добавьте их в «Снаряжение → Боеприпасы».`);
     const needed = w.reloadRemaining || reloadUnits(actor, w);
     await spendAction(actor, needed === 0 ? 0 : 1, false, false, false, 'Перезарядка');
@@ -1072,7 +1090,13 @@ export async function execute(actor, w, action, c, event, internal = {}) {
       const count=Math.min(required,reserveCount(data,key));takeStock(data,key,count);
       if(profile)Object.assign(w,equipAmmunition(w,profile));
       w.ammo+=count;w.nextAmmoProfile='';
-    }else if(profileId)w.nextAmmoProfile=profileId;
+      if(roundsWanted!==null){
+        const round=roundsWanted?AMMUNITION.find(a=>a.id===roundsWanted):null;
+        w.specialRounds=round?round.id:'';delete w.nextSpecialRounds;
+        w.ammoProfileNotes=round?`Особые патроны «${round.name}»: ${round.notes} (применяет ведущий).`:'';
+        if(round)log.lines.push(`Заряжены особые патроны: ${round.name}.`);
+      }
+    }else{if(profileId)w.nextAmmoProfile=profileId;if(roundsWanted!==null)w.nextSpecialRounds=roundsWanted;}
     data.weapons=upsertById(data.weapons,w);
     await actor.update({'flags.koronus.combatData':data});
     log.lines.push(

@@ -7,7 +7,7 @@ import {damageTalentBonus,talentEffects,hasTalent,talentEntries,meleeModes,unarm
 import {effectiveStat,modifiersFor,requireResolved} from '../features/model.mjs';
 import {record,saveWeapon,createEventLog,rawDamage,LUMINEN_WEAPON_ID,isLuminen,applyWeaponHit,beginArmorAttack} from './runtime.mjs';
 import {properties,ammoCost,failure,hitCount,test,damageFormula,hitZone} from './rules.mjs';
-import {location,zones} from '../core/rules.mjs';
+import {location,zones,outcome} from '../core/rules.mjs';
 /** Дистанция без токенов: полоса (в упор, близко, обычная, далеко, предельная) — модификатор по книге и условная дистанция для свойств оружия. */
 export const RANGE_BANDS=[['point','В упор (до 2 м)',30],['short','Близко (до ½ дальности)',10],['normal','Обычная',0],['long','Далеко (до 3× дальности)',-10],['extreme','Предельная (больше 3×)',-30]];
 export function bandDistance(w,band){const r=Math.max(1,Number(w?.range)||10);return {point:1,short:Math.max(1.5,r*0.4),normal:r,long:r*2.5,extreme:r*3.5}[band]??r;}
@@ -27,7 +27,7 @@ import {assaultPlan,afterAssault,consumeFurious,brutalChargeBonus} from '../comb
 export const fireModes=fireModeOptions;
 export function dualWeapons(actor,primary,secondary){
  const weapons=[primary,secondary],specs=talentEntries(actor).filter(t=>t.base==='парное оружие').map(t=>t.spec);
- if(!primary||!secondary||primary.id===secondary.id||weapons.some(w=>!w.carried||!w.equipped||w.destroyed||w.jammed||w.cooldown>0||w.reloadRemaining>0||w.needsAmmoProfile||w.needsDamageType||handsRequired(w)!==1||w.kind==='ranged'&&w.weaponClass!=='Пистолет'))throw Error('Нужны два разных исправных одноручных оружия в разных руках; стрелковое — пистолет.');
+ if(!primary||!secondary||primary.id===secondary.id||weapons.some(w=>!w.carried||!w.equipped||w.destroyed||w.jammed||w.cooldown>0||w.reloadRemaining>0||w.needsAmmoProfile||w.needsDamageType||handsRequired(w)!==1||w.kind==='ranged'&&!(w.weaponClass==='Пистолет'||w.oneHandedBasic)))throw Error('Нужны два разных исправных одноручных оружия в разных руках; стрелковое — пистолет.');
  if(primary.heldHand===secondary.heldHand)throw Error('Укажите разную руку для каждого оружия.');
  for(const w of weapons){
   const valid=w.kind==='ranged'?['стрельба','дальний бой']:['рукопашная','ближний бой','холодное оружие'];
@@ -188,7 +188,7 @@ async function singleAttack(actor,w,c,event,internal={}){
  else if(isLuminen(weapon)){
   const tolerance=effectiveStat(actor,'t').value+requireResolved(modifiersFor(actor,{stat:'t',purpose:'weaponSave'})).value;
   const fatigueDie=await log.roll('1d100'),fatigueTest=test(fatigueDie.total,tolerance);
-  log.lines.push(`${weapon.name} — Выносливость ${fatigueDie.total}/${fatigueTest.target}: ${fatigueTest.success?'успех':'провал'}.`);
+  log.lines.push(`${weapon.name} — Выносливость ${fatigueDie.total}/${fatigueTest.target}: ${outcome(fatigueTest)}.`);
   if(!fatigueTest.success){await actor.update({'system.fatigue.value':(Number(actor.system.fatigue?.value)||0)+1});log.lines.push(`${weapon.name}: +1 уровень усталости.`);}
  }
  const finalTarget=Math.max(-100,target+bandMod);

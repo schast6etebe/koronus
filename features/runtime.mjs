@@ -63,7 +63,7 @@ import {
   displaySkillRows,
 } from "../character/scripts/progression.mjs";
 import { canAct, condition } from "../weapons/states.mjs";
-import { test, location, zones } from "../core/rules.mjs";
+import { test, location, zones ,outcome} from "../core/rules.mjs";
 import {animate} from "../weapons/effects.mjs";
 const esc = (s) => foundry.utils.escapeHTML(String(s));
 export function mainGM() {
@@ -277,21 +277,21 @@ export async function featureCheck(
   let d = await log.roll("1d100"),
     r = test(d.total, target);
   log.lines.push(
-    `${label || query.skill || stat}: ${d.total}/${target}, ${r.success ? "успех" : "провал"}. ${rollReport(mods)}`,
+    `${label || query.skill || stat}: ${d.total}/${target}, ${outcome(r)}. ${rollReport(mods)}`,
   );
   if (!r.success && !mods.reroll) {
     const {dreamArmed}=await import('../talents/session.mjs');
     if (dreamArmed(actor)) {
       const f=actor.getFlag('koronus','propheticDream');await actor.setFlag('koronus','propheticDream',{...f,used:true,armed:false});
       d = await log.roll('1d100'); r = test(d.total, target);
-      log.lines.push(`Пророческие сны: переброс ${d.total}/${target}, ${r.success ? 'успех' : 'провал'}.`);
+      log.lines.push(`Пророческие сны: переброс ${d.total}/${target}, ${outcome(r)}.`);
     }
   }
   if (!r.success && mods.reroll) {
     d = await log.roll("1d100");
     r = test(d.total, target);
     log.lines.push(
-      `Переброс (разрешённый): ${d.total}/${target}, ${r.success ? "успех" : "провал"}.`,
+      `Переброс (разрешённый): ${d.total}/${target}, ${outcome(r)}.`,
     );
   }
   if(r.success&&hasTalent(actor,'Живая легенда')&&(query.purpose==='influence'||query.social===true||['barter','charm','command','commerce','deceive','inquiry','interrogation','intimidate','performer'].includes(query.skill))){
@@ -2150,7 +2150,18 @@ registerFeatureAction("feature:check", async (actor, c, event) => {
   if (actor.getFlag("koronus", "weaponAim"))
     await actor.setFlag("koronus", "weaponAim", null);
   const log = createEventLog();
-  await featureCheck(actor, c.query || {}, log, { label: c.label });
+  let modifier = 0;
+  if (c.ownSkill) {
+    // 0.116.0: своё умение игрока — проверка характеристики со ступенью обучения.
+    const { readOwnSkills, ownSkillModifier, ownStageLabel } = await import("../character/scripts/custom-skills.mjs");
+    const own = readOwnSkills(actor.getFlag("koronus", "customSkills")).find((o) => o.id === c.ownSkill);
+    if (!own) throw new Error("Своё умение не найдено.");
+    const m = ownSkillModifier(own, effectiveStat(actor, own.stat).value);
+    if (m == null) throw new Error("Продвинутое умение не изучено.");
+    modifier = m;
+    log.lines.push(`Своё умение «${own.name}»: ${ownStageLabel(own)}${m ? ` (${m > 0 ? "+" : ""}${m})` : ""}.`);
+  }
+  await featureCheck(actor, c.query || {}, log, { label: c.label, modifier });
   return log;
 });
 registerFeatureAction("feature:equipment", equipmentAction);

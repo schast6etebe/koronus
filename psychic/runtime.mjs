@@ -1334,7 +1334,7 @@ async function finishPower(a, p, level, c, r, log, event, phen = {}) {
       await a.setFlag("koronus", "combatData", data);
       cast.weaponId = w.id;
       log.lines.push(
-        "Клинок добавлен к оружию во вкладке «Бой»; атака и парирование выполняются обычными кнопками.",
+        "Клинок добавлен к оружию во вкладке «Снаряжение»; атака и парирование выполняются обычными кнопками.",
       );
       break;
     }

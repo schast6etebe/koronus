@@ -134,7 +134,7 @@ async function makeWeapon(ctx,spec,env){
     penetration:await amount(spec.penetration||0,env),damageType:spec.damageType||'Энергетический',traits:spec.traits||[],warp:true,carried:true,equipped:true,hands:1,psychicCast:event,psychicWeapon:true,trained:true,
     ignoreArmor:!!spec.ignoreArmor,ignoreToughness:!!spec.ignoreToughness,notes:spec.notes||`Создано приёмом «${p.name}».`});
   data.weapons=data.weapons.filter(x=>x.id!==w.id);data.weapons.push(w);await a.setFlag(MOD,'combatData',data);cast.weaponId=w.id;
-  ctx.log.lines.push(`«${spec.name}» добавлено во вкладку «Бой» (урон ${w.damage}, ББ ${w.penetration}); атака — обычной кнопкой.`);
+  ctx.log.lines.push(`«${spec.name}» добавлено во вкладку «Снаряжение» (урон ${w.damage}, ББ ${w.penetration}); атака — обычной кнопкой.`);
 }
 
 /** Точка входа из finishPower. Возвращает эффекты на псайкера и флаг сохранения приёма. */

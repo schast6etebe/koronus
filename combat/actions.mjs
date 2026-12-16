@@ -1,3 +1,4 @@
+import {outcome} from '../core/rules.mjs';
 import {hasTalent as hasRuleTalent,trainedWith} from '../talents/model.mjs';
 import {record, saveWeapon, request, registerFeatureAction, createEventLog, serial, spendAction, dodgeTarget, flags} from '../weapons/runtime.mjs';
 import {canAct,condition} from '../weapons/states.mjs';
@@ -160,7 +161,7 @@ export async function combatAction(actor,c,event,author) {
     await spendAction(actor,0,c.operation);
     const roll=await log.roll('1d100'),r=test(roll.total,target+extra+mod+(Number(c.modifier)||0));
     r.success=roll.total<=5||(roll.total<96&&r.success);
-    log.lines.push(`${c.operation==='parry'?'Парирование':'Уклонение'}: ${roll.total} против ${r.target}, ${r.success?'успех':'провал'}. Потрачена реакция; ЧД не потрачены.`);
+    log.lines.push(`${c.operation==='parry'?'Парирование':'Уклонение'}: ${roll.total} против ${r.target}, ${outcome(r)}. Потрачена реакция; ЧД не потрачены.`);
     if(c.operation==='parry'&&r.success)await armCounter(actor,weapon,null,log,combat);
     log.lines.push(c.operation==='parry'?'Засчитывайте против допустимой рукопашной атаки. Свойства оружия противника и последствия успешного парирования проверяет ГМ.':'При очереди: успех избегает одного попадания и ещё одного за каждую степень успеха. Допустимость уклонения определяет ГМ.');
   }else if(c.operation==='talent'){

@@ -2,6 +2,8 @@ export function test(rolled,target){
  const margin=Math.abs(target-rolled);
  return {rolled,target,margin,success:rolled<=target,degrees:Math.floor(margin/10)};
 }
+/** «успех, ступеней успеха: 2» / «провал, ступеней провала: 1» (0.116.0). */
+export const outcome=r=>`${r.success?'успех':'провал'}, ступеней ${r.success?'успеха':'провала'}: ${r.degrees}`;
 export function location(roll){
  const reversed=(roll%10)*10+Math.floor((roll%100)/10)||100;
  return reversed<=10?'head':reversed<=20?'rightArm':reversed<=30?'leftArm':reversed<=70?'body':reversed<=85?'rightLeg':'leftLeg';

@@ -14,8 +14,8 @@ const statKeys = [
 export const CHARACTERISTICS = statKeys;
 export const TABS = [
   {id:'overview',name:'Сводка',icon:'fa-solid fa-chess-king'},
-  {id:'skills',name:'Навыки',icon:'fa-solid fa-snowflake'},
-  {id:'combat',name:'Бой',icon:'fa-solid fa-khanda'},
+  {id:'skills',name:'Умения',icon:'fa-solid fa-snowflake'},
+  {id:'combat',name:'Снаряжение',icon:'fa-solid fa-khanda'},
   {id:'talents',name:'Таланты',icon:'fa-solid fa-star-of-life'},
   {id:'psychic',name:'Псайкана',icon:'fa-solid fa-eye'},
   {id:'navigator',name:'Навигатор',icon:'fa-solid fa-compass'},

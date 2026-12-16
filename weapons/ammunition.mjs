@@ -35,3 +35,20 @@ export function equipAmmunition(w,ammo){
  return {...w,damage:ammo.damage,damageType:ammo.type,penetration:ammo.pen,traits:[...traits],ammoTraits:ammo.traits,
   propertyParameters:{...w.propertyParameters,radius:ammo.radius||3},ammoProfile:ammo.id,ammoProfileNotes:ammo.notes||'',needsAmmoProfile:false,needsDamageType:false};
 }
+
+// 0.116.0: особые патроны для обычного стрелкового оружия (смена типа при перезарядке).
+const ROUND_WORDS={bolt:/болт/i,stub:/стаб|автопист|автоган|ручн[ая]+ пушк|револьвер|автокарабин|твердотельн|винтовк/i,laser:/лаз/i,flame:/огнем|зажигат|прометий/i,
+ plasma:/плазм/i,melta:/мельт|инферно/i,primitive:/лук|арбалет|примитив/i,exotic:/игл|сюрикен|стрелом/i};
+const SHOTGUN=/дробовик|картечниц/i;
+/** Особые патроны, которые по тексту «Используется с» подходят к оружию (плюс «любое» оружие). */
+export function specialRoundChoices(w){
+  if(!w||w.kind!=='ranged'||w.bookFamily==='launcher'||w.grenadeAmmoId)return [];
+  const name=String(w.bookTemplate||w.name||''),fam=w.bookFamily||w.family||'';
+  return AMMUNITION.filter(a=>a.specialRounds).filter(a=>{
+    const ap=String(a.applies||'');
+    if(/любо[ейм]/i.test(ap)&&!/огнем|болтерн/i.test(ap.split(/люб/i)[0]))return true;
+    if(SHOTGUN.test(name))return SHOTGUN.test(ap);
+    if(name&&ap.toLowerCase().includes(name.toLowerCase()))return true;
+    return ROUND_WORDS[fam]?.test(ap)||false;
+  });
+}

@@ -127,6 +127,7 @@ export function upsertById(items,item){return items.some(w=>w.id===item.id)?item
 export function handsRequired(w,options={}){
   if(w?.natural||w?.cyberSource||w?.mountedTo)return 0;
   if([0,1,2].includes(w?.hands))return w.hands;
+  if(w?.oneHandedBasic&&w?.kind==='ranged'&&['Основное','Basic'].includes(w.weaponClass))return 1; // 0.116.0: лёгкое оружие одной рукой (−20)
   if(upgradeIds(w).has('wristMount'))return 0;
   if(options.oneHanded&&w?.kind==='ranged'&&['Основное','Basic','Пистолет','Лёгкое'].includes(w.weaponClass))return 1;
   if(w?.kind==='melee')return w.weaponClass==='Двуручное'||w.weaponClass==='Экзотическое'?2:1;
@@ -137,7 +138,15 @@ export function changeWeaponHands(weapons,id,options={}){
   const list=weapons.map(cleanWeapon),weapon=list.find(w=>w.id===id);
   if(!weapon)throw new Error('Оружие не найдено.');
   if(!weapon.carried)throw new Error('Сначала отметь оружие как «При себе».');
-  if(weapon.equipped){weapon.equipped=false;return list;}
+  if(weapon.equipped){weapon.equipped=false;weapon.oneHandedBasic=false;
+    const rest=list.filter(w=>w.equipped&&handsRequired(w,options)>0);if(rest.length===1&&rest[0].oneHandedBasic)rest[0].oneHandedBasic=false;return list;}
+  // 0.116.0: лёгкое (Basic) оружие можно взять в одну руку со штрафом −20 к стрельбе из него.
+  const basic=w=>w?.kind==='ranged'&&['Основное','Basic'].includes(w.weaponClass)&&!w.natural&&!w.mountedTo&&!upgradeIds(w).has('wristMount');
+  if(basic(weapon)&&handsUsed(list,options)+handsRequired(weapon,options)>2){
+    const held=list.filter(w=>w.equipped&&handsRequired(w,options)>0);
+    if(held.length===1&&basic(held[0])&&handsRequired(held[0],options)===2){held[0].oneHandedBasic=true;if(!held[0].heldHand)held[0].heldHand='rightArm';}
+    if(handsUsed(list,options)<2)weapon.oneHandedBasic=true;
+  }
   if(handsUsed(list,options)+handsRequired(weapon,options)>2)throw new Error('Руки заняты. Освободи нужное количество рук перед сменой оружия.');
   if(handsRequired(weapon,options)===1){
     const occupied=list.find(w=>w.equipped&&handsRequired(w,options)===1);
