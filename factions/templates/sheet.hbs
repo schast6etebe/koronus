@@ -171,7 +171,7 @@
                   {{#if title}}<span class="gwd-hero-title">{{title}}</span>{{/if}}<small>{{#if npc}}НПС{{else}}{{player}}{{/if}}</small></div>
                   {{#if npc}}{{#if @root.canEdit}}<button type="button" class="gwd-icon-btn" title="Убрать из героев" data-action="run" data-op="hero-npc-remove" data-key="{{key}}"><i class="fa-solid fa-xmark"></i></button>{{/if}}{{/if}}</div>
                 {{#if motto}}<blockquote class="gwd-hero-motto">«{{motto}}»</blockquote>{{/if}}
-                {{#if stats.length}}<div class="gwd-hero-stats">{{#each stats}}<span title="{{name}}"><small>{{short}}</small>{{value}}</span>{{/each}}</div>{{/if}}
+                {{#if stats.length}}<div class="gwd-hero-stats">{{#each stats}}<span title="{{name}}" class="{{#if top}}top{{/if}}"><small>{{short}}</small>{{value}}</span>{{/each}}</div>{{/if}}
                 {{#if duties.length}}<ul class="gwd-hero-duties">{{#each duties}}<li><i class="fa-solid {{icon}}"></i> {{text}}</li>{{/each}}</ul>{{/if}}
                 {{#if story}}<details class="gwd-hero-story"><summary>История</summary><p class="gwd-prewrap">{{story}}</p></details>{{/if}}
                 <div class="gwd-hero-deeds"><h4><i class="fa-solid fa-medal"></i> Славные деяния</h4>

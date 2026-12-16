@@ -47,3 +47,19 @@ test('0.116.2: числовые эффекты особых патронов п�
   assert.equal(upgradeAttackBonus({...stub,specialRounds:'stormTracer',mode:'auto'}),5);
   assert.equal(effectiveWeapon({...stub}).damage,'1d10+3','без особых патронов профиль прежний');
 });
+test('0.117.0: выбор руки, пистолетная рукоять, тяжёлое только двумя руками',async()=>{
+  const {setWeaponHand,weaponHandOptions}=await import('../character/scripts/combat.mjs');
+  const gun={...newWeapon('g'),id:'g',weaponClass:'Основное',carried:true,equipped:true};
+  assert.deepEqual(weaponHandOptions(gun),['both','rightArm','leftArm']);
+  let l=setWeaponHand([gun],'g','leftArm');assert.ok(l[0].oneHandedBasic);assert.equal(l[0].heldHand,'leftArm');
+  l=setWeaponHand(l,'g','both');assert.equal(l[0].oneHandedBasic,false);
+  const grip={...gun,id:'p',upgrades:['blackPistolGrip']};assert.equal(handsRequired(grip),1);assert.deepEqual(weaponHandOptions(grip),['rightArm','leftArm']);
+  assert.ok(!setWeaponHand([grip],'p','leftArm')[0].oneHandedBasic,'с рукоятью штрафа нет');
+  const heavy={...gun,id:'h',weaponClass:'Тяжёлое'};assert.deepEqual(weaponHandOptions(heavy),[]);
+  assert.throws(()=>setWeaponHand([heavy],'h','leftArm'),/двумя руками/);
+});
+test('0.117.0: в окне фракции у героя все девять характеристик',async()=>{
+  const {topStats}=await import('../factions/scripts/heroes-tab.mjs');
+  const sys={characteristics:Object.fromEntries(['weaponSkill','ballisticSkill','strength','toughness','agility','intelligence','perception','willpower','fellowship'].map((k,i)=>[k,{value:30+i}]))};
+  const st=topStats(sys);assert.equal(st.length,9);assert.equal(st.filter(s=>s.top).length,3);assert.equal(st[0].short,'НББ');
+});

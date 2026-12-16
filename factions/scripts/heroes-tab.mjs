@@ -53,7 +53,10 @@ export function removeDeed(data,key,id){const h=heroOf(data,key);h.deeds=(h.deed
 export function toggleNpcHero(data,key){const s=new Set(data.heroNpcs||[]);s.has(key)?s.delete(key):s.add(key);data.heroNpcs=[...s];return s.has(key);}
 
 /** Самые сильные характеристики из листа (до трёх). */
-export function topStats(system){return getCharacteristics(system||{}).filter(c=>c.available).sort((a,b)=>b.value-a.value).slice(0,3).map(c=>({short:c.short,name:c.name,value:c.value}));}
+// 0.117.0: все характеристики героя в порядке листа; три сильнейшие помечены.
+const STAT_RU={ws:'НББ',bs:'НС',s:'С',t:'СТ',ag:'ЛВ',int:'ИНТ',per:'ВОС',wp:'СВ',fel:'ОБ'};
+export function topStats(system){const all=getCharacteristics(system||{}).filter(c=>c.available);const top=new Set([...all].sort((a,b)=>b.value-a.value).slice(0,3).map(c=>c.id));
+  return all.map(c=>({short:STAT_RU[c.id]||c.short,name:c.name,value:c.value,top:top.has(c.id)}));}
 
 /**
  * Карточки героев. people: [{key,name,img,player,isLeader,npc,system}] — члены династии и выбранные НПС.

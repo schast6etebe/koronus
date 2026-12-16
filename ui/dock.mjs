@@ -13,6 +13,7 @@ const warn=e=>ui.notifications?.warn(e?.message||String(e));
 
 const GM_TOOLS=[
   {id:'gm',icon:'fa-solid fa-crown',label:'Режим ведущего',run:()=>import('../gm/ui.mjs').then(m=>m.openGMPanel())},
+  {id:'auto',icon:'fa-solid fa-robot',label:'Автоматизация',title:'Тактические проверки, авто-урон по цели, реакции неписей',run:()=>import('../gm/automation.mjs').then(m=>m.openAutomation())},
   {id:'env',icon:'fa-solid fa-wind',label:'Среда сцены',title:'Вакуум, гравитация, газ, жара, дым',run:()=>openEnvironment()},
   {id:'day',icon:'fa-solid fa-sun',label:'Прошли сутки',title:'Лечение, усталость, урон характеристикам, игровое время',run:()=>import('../character/healing.mjs').then(m=>m.openTimeDialog(24))},
   {id:'time',icon:'fa-solid fa-hourglass-half',label:'Прошло время',title:'Часы, сутки, недели: лечение, длительный уход, отдых',run:()=>import('../character/healing.mjs').then(m=>m.openTimeDialog(null))},

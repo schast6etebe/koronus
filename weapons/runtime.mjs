@@ -5,6 +5,7 @@ import {takeAliveAdjust,killersEye,takeAliveAgainst,vigilAttack} from '../talent
 const safeBonus=(a,s)=>{try{return effectiveStat(a,s).bonus;}catch{return 0;}};
 import {ammoChoices,equipAmmunition,specialRoundChoices,AMMUNITION} from './ammunition.mjs';
 import {ROUND_EFFECTS,roundsSummary} from './round-effects.mjs';
+import {autoDamageOn} from '../gm/automation.mjs';
 import {stockKey,reserveCount,takeStock,stockLabel,addStock,profileKey,roundsKey} from './stock.mjs';
 import {originEffects} from '../origins/catalog.mjs';
 import {navigatorMutations} from '../mutations/model.mjs';
@@ -202,6 +203,7 @@ const meters = (scene) => {
 export const onlyWounds = a => a?.type === "npc";
 export const CRITICAL_DEATH = 10;
 async function loseWounds(a, loss) {
+  if (!autoDamageOn()) return; // 0.117.0: авто-урон выключен — раны снимает ведущий
   if(loss>0)for(const id of ['riteFear','riteAwe']){const rite=a.getFlag('koronus',id);if(rite?.startedAt!=null&&!rite.active)await a.setFlag('koronus',id,null);}
   if (loss <= 0) return;
   const next = (Number(a.system.wounds.value) || 0) - loss;
@@ -516,6 +518,11 @@ export async function applyWeaponHit(attacker, w, target, zone, c, log, event) {
     log.lines.push(`Нокдаун: урон ${loss} не засчитывается. ${save.success?`${target.name} устоял на ногах.`:`${target.name} оглушён на 1 раунд.`}`);
     if(!save.success)await condition(target,'stunned',1);
     return {...dmg,damage:0};
+  }
+  if(!autoDamageOn()){
+    // 0.117.0: авто-урон выключен ведущим — только расчёт.
+    log.lines.push(`${target.name}, ${zones[zone]}: урон ${dmg.damage}, броня после ББ ${protection}, БВ ${tb} — потеря ран ${loss}. Авто-урон выключен: ведущий снимает раны и применяет критический урон сам.`);
+    return {...dmg,manualDamage:loss};
   }
   await loseWounds(target, loss);
   await killersEye(attacker,target,c,log,safeBonus(target,'ag'));

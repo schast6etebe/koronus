@@ -303,3 +303,6 @@
 .gwd-warn{color:#e07a5f;font-weight:600}
 .gwd-hero-skills{list-style:none;margin:4px 0;padding:0;font-size:11px;display:flex;flex-direction:column;gap:2px}.gwd-hero-skills li::before{content:'◆ ';color:#e0c060}
 .gwd-hero-flags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.gwd-style-list{display:grid;gap:2px;margin:6px 0}.gwd-style-list .gwd-row{display:grid;grid-template-columns:180px 1fr auto;gap:8px;align-items:center}
+
+/* 0.117.0: все характеристики героя */
+.gwd-hero-stats{flex-wrap:wrap;gap:4px}.gwd-hero-stats span{min-width:40px;font-size:14px;padding:2px 4px}.gwd-hero-stats span.top{border-color:#c9a45a;color:#ffe3a1}

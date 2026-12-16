@@ -127,6 +127,7 @@ export function upsertById(items,item){return items.some(w=>w.id===item.id)?item
 export function handsRequired(w,options={}){
   if(w?.natural||w?.cyberSource||w?.mountedTo)return 0;
   if([0,1,2].includes(w?.hands))return w.hands;
+  if(upgradeIds(w).has('blackPistolGrip')&&w?.kind==='ranged'&&['Основное','Basic'].includes(w.weaponClass))return 1; // 0.117.0: пистолетная рукоять — одной рукой без штрафа
   if(w?.oneHandedBasic&&w?.kind==='ranged'&&['Основное','Basic'].includes(w.weaponClass))return 1; // 0.116.0: лёгкое оружие одной рукой (−20)
   if(upgradeIds(w).has('wristMount'))return 0;
   if(options.oneHanded&&w?.kind==='ranged'&&['Основное','Basic','Пистолет','Лёгкое'].includes(w.weaponClass))return 1;
@@ -153,6 +154,30 @@ export function changeWeaponHands(weapons,id,options={}){
     if(occupied&&occupied.heldHand===weapon.heldHand)weapon.heldHand=occupied.heldHand==='rightArm'?'leftArm':'rightArm';
   }
   weapon.equipped=true;
+  return list;
+}
+/** 0.117.0: в какой руке оружие. hand: 'rightArm' | 'leftArm' | 'both'. Лёгкое в одной руке — «Взято в одну руку» (−20). */
+export const isBasicRanged=w=>w?.kind==='ranged'&&['Основное','Basic'].includes(w.weaponClass)&&!w.natural&&!w.mountedTo;
+export function weaponHandOptions(w,options={}){
+  if(!w?.equipped||handsRequired(w,options)===0)return [];
+  if(isBasicRanged(w)&&!upgradeIds(w).has('blackPistolGrip')&&!options.oneHanded)return ['both','rightArm','leftArm'];
+  return handsRequired(w,options)===1?['rightArm','leftArm']:[];
+}
+export function setWeaponHand(weapons,id,hand,options={}){
+  const list=weapons.map(cleanWeapon),w=list.find(x=>x.id===id);
+  if(!w)throw new Error('Оружие не найдено.');
+  if(!w.equipped)throw new Error('Сначала возьми оружие в руки.');
+  const allowed=weaponHandOptions(w,options);
+  if(!allowed.includes(hand))throw new Error(w.weaponClass==='Тяжёлое'?'Тяжёлое оружие держат только двумя руками.':'Это оружие нельзя так взять.');
+  const others=list.filter(x=>x!==w&&x.equipped&&handsRequired(x,options)>0);
+  if(hand==='both'){
+    if(others.length)throw new Error('Освободи вторую руку, чтобы держать оружие двумя руками.');
+    w.oneHandedBasic=false;return list;
+  }
+  if(isBasicRanged(w)&&!upgradeIds(w).has('blackPistolGrip')&&!options.oneHanded)w.oneHandedBasic=true;
+  w.heldHand=hand;
+  const clash=others.find(x=>handsRequired(x,options)===1&&x.heldHand===hand);
+  if(clash)clash.heldHand=hand==='rightArm'?'leftArm':'rightArm';
   return list;
 }
 export function setWeaponCarried(weapons,id){

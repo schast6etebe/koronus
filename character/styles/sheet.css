@@ -397,3 +397,14 @@
 /* 0.116.0: свои умения */
 .gwcs-own-add{margin-left:6px;padding:0 5px;min-height:0;line-height:18px;font-size:11px;width:auto}
 .gwcs-own-skill .gwcs-own-mark{font-size:10px;opacity:.7;margin-left:3px}
+
+/* 0.117.0: компактные окна атаки */
+.kor-feature-dialog.kor-compact{min-width:min(360px,calc(100vw - 24px))}
+.kor-feature-dialog.kor-compact .dialog-content{flex:0 1 auto;max-height:calc(100vh - 160px)}
+.kor-feature-dialog.kor-compact .window-content{overflow:visible}
+.gwcs-derived-trait{border-style:dashed!important;font-style:italic}
+/* 0.117.0: своя цитата под портретом */
+.gwcs-tagline{white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.35;position:relative;padding-right:22px;padding-left:22px}
+.gwcs-own-tagline .gwcs-tagline-text{font-style:italic}
+.gwcs-tagline-edit{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:20px;height:20px;min-height:0;padding:0;line-height:18px;font-size:10px;background:transparent;border:none;opacity:.6;color:inherit}
+.gwcs-tagline-edit:hover{opacity:1}

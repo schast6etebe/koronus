@@ -69,7 +69,7 @@ import {STAT_OPTIONS,statSources,statPips,editStat,editAdvance,editSkill,editSpe
 import {catalogRows,CATALOG_BY_KEY} from './skills-catalog.mjs';
 import {readCustomGroups,addCustomGroupEntry,setCustomGroupStage,removeCustomGroupEntry,CUSTOM_GROUPS} from './custom-groups.mjs';
 import {abilities as combatAbilities,runAbility} from '../../combat/hud.mjs';
-import {COMBAT_SECTIONS,WEAPON_TRAITS,GEAR_TRAITS,CYBER_TRAITS,ARMOR_ZONES,DAMAGE_TYPES,readCombat,newWeapon,cleanWeapon,cleanItem,displayArmor,upsertById,jamThreshold,compileDamageFormula,fireModeOptions,handsUsed,changeWeaponHands,setWeaponCarried} from './combat.mjs';
+import {COMBAT_SECTIONS,WEAPON_TRAITS,GEAR_TRAITS,CYBER_TRAITS,ARMOR_ZONES,DAMAGE_TYPES,readCombat,newWeapon,cleanWeapon,cleanItem,displayArmor,upsertById,jamThreshold,setWeaponHand,weaponHandOptions,handsRequired,compileDamageFormula,fireModeOptions,handsUsed,changeWeaponHands,setWeaponCarried} from './combat.mjs';
 
 const displayedProfile=w=>{try{return attackProfile(w);}catch{return {damageType:w.damageType};}};
 const conflictSafeReload=w=>{try{return reloadCost(w);}catch{return '⚠ конфликт';}};
@@ -149,7 +149,7 @@ function sourceName(actor) {
   return ORIGIN_ROWS.map(({key,label,options})=>{
     const value=String(path[key]?.value??'');
     const confirmed=actor.getFlag(MOD,'originConfirmed')?.[key]===value && !!value;
-    return {key,label,value,confirmed,branches:originBranches(actor,key),pending:key==='career'&&xenosCareer(actor,{draft:true})?xenosDescription(actor):isStormChoice(actor,key)?stormDescription(actor,key):ORIGIN_PENDING[key],storm:isStormChoice(actor,key),stormRolls:key==='career'?xenosRolls(actor):stormRolls(actor,key),psychicGuide:key==='legacy'&&value==='Ведьмина кровь'&&actor.getFlag(MOD,'originSelections')?.legacy?.stormPath==='Неоспоримая чистота',
+    return {key,label,value,confirmed,isHomeWorld:key==='homeWorld',branches:originBranches(actor,key),pending:key==='career'&&xenosCareer(actor,{draft:true})?xenosDescription(actor):isStormChoice(actor,key)?stormDescription(actor,key):ORIGIN_PENDING[key],storm:isStormChoice(actor,key),stormRolls:key==='career'?xenosRolls(actor):stormRolls(actor,key),psychicGuide:key==='legacy'&&value==='Ведьмина кровь'&&actor.getFlag(MOD,'originSelections')?.legacy?.stormPath==='Неоспоримая чистота',
       conscript:key==='trialsAndTravails'&&value==='Насильственная вербовка',
       conscriptChoice:actor.getFlag(MOD,'originSelections')?.trialsAndTravails?.conscriptChoice||'',
       canChooseMutation:key==='lureOfTheVoid'&&value==='Скверна'&&actor.getFlag(MOD,'originSelections')?.lureOfTheVoid?.path==='mutant',
@@ -290,6 +290,8 @@ Hooks.once('init',()=>{
         gwWeaponEdit:GalacticCharacterSheet.weaponEdit,
         gwWeaponCatalog:GalacticCharacterSheet.weaponCatalog,
         gwWeaponEquip:GalacticCharacterSheet.weaponEquip,
+        gwTagline:GalacticCharacterSheet.editTagline,
+        gwWeaponHand:GalacticCharacterSheet.weaponHand,gwWeaponTrained:GalacticCharacterSheet.weaponTrained,
         gwWeaponCarry:GalacticCharacterSheet.weaponCarry,
         gwWeaponOvercharge:GalacticCharacterSheet.weaponOvercharge,
         gwCompanionNew:async function(){const {requestCompanion}=await import('../../character/companions.mjs');try{await requestCompanion(this.actor);}catch(e){ui.notifications.warn(e.message);}},
@@ -361,7 +363,7 @@ Hooks.once('init',()=>{
       const initiativeCombatant=activeCombat?.combatants?.find(c=>c.actor?.uuid===actor.uuid);
       const inCombat=Boolean(initiativeCombatant);
       const weaponViews=combat.weapons.map(w=>({...w,stacked:isStackedWeapon(w),stackedLabel:stackedLabel(w),isCombi:isCombi(w),combiUnder:isCombi(w)&&w.combi.role==='under',combiLabel:combiLabel(w),canCombi:!isCombi(w)&&w.kind==='ranged'&&combat.weapons.some(o=>!combineError(w,o)),...actorWeaponProfile(actor,effectiveWeapon(w)),damageType:displayedProfile(w).damageType,isLauncher:w.bookFamily==='launcher',usesAmmunition:w.bookFamily==='launcher'||(w.kind==='ranged'&&!w.grenadeAmmoId&&!w.natural&&specialRoundChoices(w).length>0),hasOvercharge:(w.traits||[]).includes('overcharge'),canSuppress:w.kind==='ranged'&&!!w.modes?.auto&&Number(w.shots?.auto)>0,ammoProfileLabel:AMMUNITION.find(a=>a.id===(w.ammoProfile||w.specialRounds))?.name||'',ammoReserve:reserveCount(combat,stockKey(w)),notes:w.ammoProfile?w.notes.replace('Заполните профиль боеприпаса перед атакой.','').trim():w.notes,
-        cooldownLabel:w.cooldownKind==='overheat'?'Перегрев':'Зарядка',kindLabel:(displayedProfile(w).hybrid?'Пусковое · огненный взрыв':w.kind==='melee'?'Ближний бой':'Дальний бой')+(w.oneHandedBasic&&w.equipped?' · одной рукой (−20)':''),isRanged:w.kind==='ranged',
+        cooldownLabel:w.cooldownKind==='overheat'?'Перегрев':'Зарядка',handOptions:weaponHandOptions(w,attackGearContext(actor)),handLabel:!w.equipped?'':weaponHandOptions(w,attackGearContext(actor)).length===0?'Обе руки':w.oneHandedBasic||handsRequired(w,attackGearContext(actor))===1?(w.heldHand==='leftArm'?'Левая рука':'Правая рука'):'Обе руки',derivedTraits:[...(w.equipped&&w.oneHandedBasic&&!(w.upgrades||[]).includes('blackPistolGrip')?[{name:'Взято в одну руку',detail:'Лёгкое оружие держат одной рукой: −20 к стрельбе из него (учитывается само). Пистолетная рукоять или снаряжение для хвата одной рукой снимают штраф.'}]:[]),...(w.kind==='ranged'&&w.weaponClass==='Пистолет'?[{name:'Пистолет',detail:'Пистолетное оружие: держится одной рукой без условий и штрафов; подходит для стрельбы с двух рук.'}]:[])],kindLabel:(displayedProfile(w).hybrid?'Пусковое · огненный взрыв':w.kind==='melee'?'Ближний бой':'Дальний бой')+(w.oneHandedBasic&&w.equipped?' · одной рукой (−20)':''),isRanged:w.kind==='ranged',
         jam:w.quality==='best'?'нет':jamThreshold(w),weightKnown:w.weight!=null,reloadEffective:conflictSafeReload(w),
         selectedTraits:w.traits.map(id=>WEAPON_TRAITS.find(t=>t.id===id)||{id,name:`Прежнее свойство: ${id}`,detail:'Сохранено без изменений; отсутствует в 25 свойствах базовой книги.'}),
         fireModesLabel:fireModeOptions(w).map(([id,count])=>`${{single:'Одиночный',semi:'Короткая',auto:'Длинная'}[id]}: ${count}`).join(' · ')}));
@@ -393,7 +395,7 @@ Hooks.once('init',()=>{
         actorType:typeRU[actor.type]||'Герой',
         actorId:actor.id,
         stats,skills,resources,display,items,statOptions:STAT_OPTIONS,knownGroups,
-        background:sourceName(actor),originDie:actor.getFlag(MOD,'originWoundsDie')??'',
+        ownTagline:String(actor.getFlag(MOD,'tagline')||'').slice(0,240),background:sourceName(actor),originDie:actor.getFlag(MOD,'originWoundsDie')??'',
         originFateDie:actor.getFlag(MOD,'originFateDie')||'',tauFateFixed:xenosCareer(actor,{draft:true})==='Воин Огня тау',originFateReady:(!!actor.getFlag(MOD,'originFateDie')||xenosCareer(actor,{draft:true})==='Воин Огня тау')&&(xenosCareer(actor,{draft:true})?actor.getFlag(MOD,'originConfirmed')?.career!==originChoice(actor,'career'):actor.getFlag(MOD,'originConfirmed')?.homeWorld!==originChoice(actor,'homeWorld')),originScarDie:actor.getFlag(MOD,'originScarRoll')||'',originTrialScarDie:actor.getFlag(MOD,'originTrialScarRoll')||'',
         mutationFeatures:[...origin.mutations.map(name=>({name,origin:name===origin.mutation,manual:name!==origin.mutation,id:(Array.isArray(actor.getFlag(MOD,'extraMutations'))?actor.getFlag(MOD,'extraMutations'):[]).find(m=>m.name===name)?.id,...mutationInfo(name)}))].concat(navigatorMutations(actor).map(name=>({name,navigator:true,...mutationInfo(name)}))),
         originScarNeeded:['Нищий','Проходимец','Солдат удачи','Баловень судьбы'].includes(originChoice(actor,'birthright')),
@@ -774,6 +776,30 @@ Hooks.once('init',()=>{
         if(handsUsed(candidate,attackGearContext(this.actor))>2){ui.notifications.warn('Изменённый тип оружия занимает больше двух рук. Сначала убери другое оружие из рук.');return;}
         data.weapons=candidate;await saveCombatRecord(this.actor,data);
       }catch(error){ui.notifications.error(error.message||'Не удалось сохранить оружие.');}
+    }
+    static async editTagline(){
+      if(!this.isEditable)return;
+      const cur=String(this.actor.getFlag(MOD,'tagline')||'');
+      const result=await foundry.applications.api.DialogV2.input({window:{title:'Цитата под портретом'},position:{width:460},
+        content:`<div class="gwcs-formula-dialog"><label>Цитата персонажа<textarea name="tagline" maxlength="240" rows="4" placeholder="Например: «Император защищает, но и болтер не помешает»">${cleanText(cur)}</textarea></label><p>До 240 символов, переносится по строкам. Пустое поле вернёт цитату по умолчанию.</p></div>`,
+        ok:{label:'Сохранить'}});
+      if(!result)return;
+      const text=String(dialogValue(result,'tagline')??'').replace(/[\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().replace(/^[«"]+|[»"]+$/g,'').slice(0,240);
+      await this.actor.setFlag(MOD,'tagline',text);
+    }
+    static async weaponHand(event,button){
+      if(!this.isEditable)return;
+      const data=combatRecord(this.actor),w=data.weapons.find(x=>x.id===button.dataset.id);if(!w)return;
+      const ctx=attackGearContext(this.actor),opts=weaponHandOptions(w,ctx);if(!opts.length)return;
+      const cur=weaponHandOptions(w,ctx).includes('both')&&!w.oneHandedBasic?'both':w.heldHand==='leftArm'?'leftArm':'rightArm';
+      const next=opts[(opts.indexOf(cur)+1)%opts.length];
+      try{data.weapons=setWeaponHand(data.weapons,w.id,next,ctx);await saveCombatRecord(this.actor,data);}
+      catch(error){ui.notifications.warn(error.message);}
+    }
+    static async weaponTrained(event,button){
+      if(!this.isEditable)return;
+      const data=combatRecord(this.actor),w=data.weapons.find(x=>x.id===button.dataset.id);if(!w)return;
+      w.trained=!w.trained;data.weapons=upsertById(data.weapons,w);await saveCombatRecord(this.actor,data);
     }
     static async weaponEquip(event,button){
       if(!this.isEditable)return;

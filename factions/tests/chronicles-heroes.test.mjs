@@ -35,7 +35,7 @@ test('герои: стиль, деяния с датой, должности и 
     {armies:[{name:'Первая',commanderActorId:'p1',scene:'Дамар'}],fleets:[],mapHeroes:[{actorId:'p1',role:'Дипломат',wounded:false}]});
   assert.equal(h.styleLabel,'Дипломат');assert.equal(h.deeds[0].dateText.main,'41 014 г.');
   assert.ok(h.duties.some(d=>d.text==='Лорд-капитан'));assert.ok(h.duties.some(d=>d.text.includes('Первая')));
-  assert.equal(h.stats[0].short,'Fel');
+  assert.ok(h.stats.find(s=>s.short==='ОБ')?.top,'0.117.0: все характеристики, сильнейшая помечена');
   saveHero(data,'n:x',{style:'custom',customStyle:'Кулинар'});
   assert.equal(heroesView(data,[{key:'n:x',name:'Повар',npc:true}])[0].styleLabel,'Кулинар');
   assert.equal(toggleNpcHero(data,'n:x'),true);assert.equal(toggleNpcHero(data,'n:x'),false);

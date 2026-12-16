@@ -156,7 +156,7 @@ export async function weaponAction(actor, id, action, options={}) {
       const {twinStrikeTalent}=await import('./quick-attack.mjs');
       const twin=choices.map(g=>twinStrikeTalent(actor,w,g)).find(Boolean);
       const twinField=twin?`<label class="checkbox"><input type="checkbox" name="twinStrike" checked> ${twin}: один тест на оба оружия без −20 (подходящая пара, одиночный удар/выстрел)</label>`:'';
-      const result=await foundry.applications.api.DialogV2.input({...featureDialog('Множественные атаки · два оружия'),
+      const result=await foundry.applications.api.DialogV2.input({...featureDialog('Множественные атаки · два оружия',{compact:true}),
         content:`${twinField}<label>Второе оружие<select name="offhandId">${choices.map(gun=>`<option value="${esc(gun.id)}">${esc(gun.name)}</option>`).join('')}</select></label>${modeSelect('fireMode',w)}<div data-offhand-modes>${modeSelect('offhandMode',choices[0])}</div><label>Модификатор ГМ<input name="modifier" type="number" min="-100" max="100" placeholder="0"></label><p>Полное действие; два отдельных теста. Режим каждого пистолета выбирается независимо. С токенами урон применяется автоматически, без токенов — кнопкой «Урон».</p>`,
         render:(_event,dialog)=>dialog.element.querySelector('[name="offhandId"]').addEventListener('change',event=>{dialog.element.querySelector('[data-offhand-modes]').innerHTML=modeSelect('offhandMode',choices.find(g=>g.id===event.target.value));}),ok:{label:'Атаковать обоими'}});
       if(!result)return;
@@ -198,7 +198,7 @@ export async function weaponAction(actor, id, action, options={}) {
       // Зоны стрельбы на сцене, пока открыто окно атаки.
       let ringsShown=false;try{const {showRangeRings}=await import('./range-rings.mjs');const own=pairTok?fromUuidSync(pairTok.source):(canvas?.tokens?.controlled||[]).find(t=>t.actor?.uuid===actor.uuid)||actor.getActiveTokens?.()[0];if(own)ringsShown=showRangeRings(own,w);}catch{}
       const result=await foundry.applications.api.DialogV2.input({
-        ...featureDialog(`Атака · ${w.name}`),
+        ...featureDialog(`Атака · ${w.name}`,{compact:true}),
         content:`<div class="kor-weapon-attack">${bandSelect}${ammunition.length?`<label>Снаряд<select name="ammoProfile">${!w.needsAmmoProfile&&!loaded?`<option value="__default__">Штатный снаряд · заряжен</option>`:''}${ammunition.map(a=>`<option value="${esc(a.id)}" ${a.id===(options.ammoProfile||loaded)?'selected':''}>${esc(a.name)}${a.id===loaded?' · заряжен':''} · запас ${reserveCount(record(actor),stockKey(w,a.id))}</option>`).join('')}</select></label><p>Другой снаряд сначала зарядите кнопкой «Перезарядка». Выбор в атаке не заменяет перезарядку.</p>`:''}<label>Режим стрельбы<select name="fireMode">${modes.map(([id,n])=>`<option value="${esc(id)}" ${id===current?'selected':''}>${id==='single'?'Одиночный выстрел (1)':id==='semi'?`Короткая очередь (${n})`:`Длинная очередь (${n})`}</option>`).join('')}</select></label>${hasTalent(actor,'Снайпер')||hasTalent(actor,'Орлиный глаз')?select('calledZone','Точечная атака · полное действие',targetZones):''}<label>Модификатор ГМ<input name="modifier" type="number" step="1" min="-100" max="100" placeholder="0"></label><p>Если ГМ не назначил модификатор, оставьте поле пустым. Остальные ситуативные поправки равны 0.</p></div>`,
         ok:{label:'Бросить атаку'},
       }).finally(async()=>{if(ringsShown){const {clearRangeRings}=await import('./range-rings.mjs');clearRangeRings();}});
@@ -212,7 +212,7 @@ export async function weaponAction(actor, id, action, options={}) {
       const hated=talentEntries(actor).filter(t=>t.base==='ненависть');
       const hatred=hated.length?`<label>Ненависть: группа противника<select name="targetGroup"><option value="">Не применяется</option>${hated.map(t=>`<option value="${esc(t.spec)}">${esc(t.spec)}</option>`).join('')}</select></label>`:'';
       const form=await foundry.applications.api.DialogV2.input({
-        ...featureDialog(`Атака · ${w.name}`),
+        ...featureDialog(`Атака · ${w.name}`,{compact:true}),
         content:`${hatred}<label>Приём<select name="attackStyle">${meleeModes(actor,{tokens:!!selectedAttackTokens(actor)}).map(([id,label])=>`<option value="${esc(id)}">${esc(label)}</option>`).join('')}</select></label>${hasTalent(actor,'Точный удар')?select('calledZone','Точечная атака · полное действие',targetZones):''}${selectedAttackTokens(actor)?'':crowdFields(actor)}<label>Модификатор ГМ<input name="modifier" type="number" min="-100" max="100" placeholder="0"></label>`,ok:{label:'Бросить атаку'}});
       if(!form)return;
       return await request(actor,w,'attack',{targetGroup:value(form,'targetGroup')||'',attackStyle:value(form,'attackStyle')||'single',calledZone:value(form,'calledZone')||'',modifier:Number(value(form,'modifier'))||0,outnumber:value(form,'outnumber')||'',allyDoubleTeam:!!value(form,'allyDoubleTeam'),targetCombatMaster:!!value(form,'targetCombatMaster'),...(selectedAttackTokens(actor)||{targetOnly:targetOnlyUuid()})});

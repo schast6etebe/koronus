@@ -1,9 +1,11 @@
+import { tacticalChecksOn } from "../gm/automation.mjs";
 import { actionContext } from "./scope.mjs";
 export function activeCombat() {
   return actionContext()?.combat ?? globalThis.game?.combat ?? null;
 }
 // Internal context selection; there are no selectable game modes.
 export function gameplayMode() {
+  if (!tacticalChecksOn()) return "narrative"; // 0.117.0: ведущий выключил тактические проверки
   return (
     actionContext()?.mode ||
     (globalThis.canvas?.ready ||
