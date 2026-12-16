@@ -17,7 +17,7 @@ test('Supplement tables are exposed in their existing equipment and cyber catalo
     assert.equal(d.source.book,'Сквозь шторм RU 1.03');
   }
   assert.equal(IMPLANTS.filter(d=>d.source.table==='3-15').length,6);
-  assert.equal(ARMORS.filter(d=>d.source.table==='3-8').length,4);
+  assert.equal(ARMORS.filter(d=>d.source.table==='3-8'&&/Сквозь шторм/.test(d.source.book)).length,4);
   assert.equal(ARMORS.filter(d=>d.source.table==='3-20').length,4);
 });
 

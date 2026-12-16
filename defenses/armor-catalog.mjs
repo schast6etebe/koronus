@@ -37,6 +37,15 @@ export const ARMORS = [
   {...d('orkHeavy','Орочья тяжёлая броня','ork',['body','leftLeg','rightLeg'],4,8),source:{book:'Сквозь шторм RU 1.03',table:'3-20'}},
   {...d('orkHat','Орочья тяжёлая шапка','ork',['head'],2,3),source:{book:'Сквозь шторм RU 1.03',table:'3-20'}},
   {...d('orkMega','Мегаброня','power',all,14,60),zoneRatings:{head:6,body:14,leftArm:10,rightArm:10,leftLeg:10,rightLeg:10},source:{book:'Руководство по персонажам-оркам',table:'1-7'},note:'ОБ: голова 6, торс 14, руки и ноги 10. Под питанием: +30 к Силе и размер на шаг больше. Топлива хватает на 1к5 часов; отключённая мегаброня не даёт ходить. Доступность: —.'},
+  // «Вера и монета», таблица 3-8
+  {...d('faithVaporianMirror','Вапорианская зеркальная броня','carapace',body,5,15),source:{book:'Вера и монета RU',table:'3-8'},note:'+5 ОБ против энергетического урона; −30 к Скрытности и Бесшумному шагу (учитывается само). Доступность: Очень редкая.'},
+  {...d('faithZayth','Зейтская механизированная броня','power',all,6,45),source:{book:'Вера и монета RU',table:'3-8'},note:'+30 к Силе и Размер +1 при питании; −20 к Ловкости и к зрительному Восприятию (учитывается само). Респиратор на 10 ч; +20 к Выносливости против жары, радиации и ЭМИ (не автоматизировано). Доступность: Очень редкая.'},
+  {...d('faithArtificer','Ремесленная броня','power',all,10,70),source:{book:'Вера и монета RU',table:'3-8'},note:'+20 к Силе и Размер +1 при питании (учитывается само). Герметична, встроенные ауспик, фото-визор и амортизирующие перчатки; особенность «Коренастый». Питание на 24 ч. Доступность: Чрезвычайно редкая.'},
+  {...d('faithArtificerBlessed','Ремесленная броня (освящённая)','power',all,10,75),source:{book:'Вера и монета RU',table:'3-8'},note:'Как ремесленная броня; +20 к встречным проверкам Силы воли против психических техник (учитывается само), оружие носителя получает Освящённое (ведущий). Доступность: Почти уникальная.'},
+  {...d('faithSabbatHelm','Шлем модели «Шабаш»','carapace',['head'],5,2.5),source:{book:'Вера и монета RU',table:'3-8'},note:'Респиратор и фото-визор хорошего качества; +20 к Силе воли против психических техник (учитывается само). Доступность: Чрезвычайно редкая.'},
+  // «Звёзды неравенства», таблица 2-36
+  {...d('starsGrappleExo','Экзоскелет Дельфис модель II «Захват»','power',all,9,155),source:{book:'Звёзды неравенства RU',table:'2-36'},note:'+20 к Силе и Размер +1 при питании (учитываются сами); Сверхъестественная Сила (×2) — множителем в окне характеристик; «Коренастый»; −40 к основанным на Ловкости тестам и −20 к Ближнему и Дальнему бою (учитывается само); нельзя бегать. Герметичен, ауспик, хроно, вокс, микробусина, ребризер; питание 24 ч. Надеть — 30 минут. Доступность: Чрезвычайно редкая.'},
+  {...d('starsResciscum','Исследовательский костюм «Resciscum»','void',all,4,22),source:{book:'Звёзды неравенства RU',table:'2-36'},note:'Герметичный костюм: ауспик, вокс, ребризер, микробусина, анализ образцов; защита от вакуума и газов (учитывается сама). −10 к Лазанию, Плаванию, Ближнему и Дальнему бою и Ловкости (учитывается само). Доступность: Редкая.'},
   d("hide", "Толстая кожаная / меховая броня", "primitive", body, 2, 7),
   d("chain", "Кольчуга / шкура грокса", "primitive", body, 3, 15),
   d("feudal", "Латы с феодального мира", "primitive", all, 5, 30),
@@ -147,6 +156,15 @@ export function armorEffects(actor, query = {}) {
     add(jaw.id,{type:'modifier',skill:'intimidate',value:10});
   }
   if (poor) add(poor.id, { type: "modifier", stat: "ag", value: -10 });
+  // 0.115.0: «Вера и монета», «Звёзды неравенства»
+  for(const i of items){
+    if(i.profileId==='faithVaporianMirror'){add(i.id,{type:'armorAdd',value:5,conditions:{path:'query.damageType',in:['Энергетический'],reason:'Другой тип урона'}});for(const skill of ['concealment','silentMove'])add(i.id,{type:'modifier',skill,value:-30});}
+    if(i.profileId==='faithZayth'){add(i.id,{type:'modifier',stat:'ag',value:-20});add(i.id,{type:'modifier',stat:'per',value:-20,conditions:{path:'query.sense',eq:'visual',reason:'Не зрительная проверка'}});}
+    if(['faithArtificerBlessed','faithSabbatHelm'].includes(i.profileId)&&!(i.profileId==='faithSabbatHelm'&&i.parameters.helmetRemoved))add(i.id,{type:'modifier',stat:'wp',value:20,conditions:{path:'query.purpose',in:['psychicOpposed','psychicSave'],reason:'Не защита от психической техники'}});
+    if(i.profileId==='starsGrappleExo'){add(i.id,{type:'modifier',stat:'ag',value:-40});for(const stat of ['ws','bs'])add(i.id,{type:'modifier',stat,value:-20});}
+    if(i.profileId==='starsResciscum'){if(!i.parameters.helmetRemoved){add(i.id,{type:'protection',hazards:['gas','vacuum','water']});add(i.id,{type:'breathing'});}
+      for(const stat of ['ag','ws','bs'])add(i.id,{type:'modifier',stat,value:-10});for(const skill of ['climb','swim'])add(i.id,{type:'modifier',skill,value:-10});}
+  }
   const ironclad=items.find(i=>i.profileId==='ironclad');
   if(ironclad)add(ironclad.id,{type:'modifier',stat:'ag',value:-20});
   const heavy = items.find((i) => armorItemRating(i) > 7);
@@ -169,9 +187,9 @@ export function armorEffects(actor, query = {}) {
     add(power.id, {
       type: "attribute",
       stat: "s",
-      value: power.profileId === 'orkMega' ? 30 : ['power','ironclad'].includes(power.profileId) ? 20 : 10,
+      value: ['orkMega','faithZayth'].includes(power.profileId) ? 30 : ['power','ironclad','faithArtificer','faithArtificerBlessed','starsGrappleExo'].includes(power.profileId) ? 20 : 10,
     });
-    if (['power','ironclad','orkMega'].includes(power.profileId))
+    if (['power','ironclad','orkMega','faithZayth','faithArtificer','faithArtificerBlessed','starsGrappleExo'].includes(power.profileId))
       add(power.id, { type: "sizeAdd", value: 1 });
   }
   for (const i of items) {

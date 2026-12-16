@@ -4,6 +4,14 @@ const STORM_UPGRADES=[
   {id:'stormToxinSprayer',name:'Распылитель токсинов',weight:0.75,kind:'melee',families:['chain','primitive'],description:'Свободным действием на один раунд даёт Отравленное; запас — 10 применений. Цепное или примитивное холодное оружие. «Сквозь шторм», табл. 3-6; расход отмечайте вручную.'},
   {id:'stormExterminator',name:'Экстерминатор',weight:1,kind:'ranged',classes:['Пистолет','Основное'],description:'Однозарядный ручной огнемёт (10 м, 1/−/−, 1к10+4 Э, ББ 2, Огненное) на пистолете или лёгком оружии. Выстрел — частичное действие; не перезаряжается, нельзя стрелять из обоих в один раунд. «Сквозь шторм», табл. 3-6; отдельный выстрел ведёт игрок.'}
 ];
+// «Вера и монета», таблица 3-6.
+const FAITH_UPGRADES=[
+  {id:'faithAdamantineGuard',name:'Адамантиевая гарда',weight:1,kind:'melee',description:'+1 ступень успеха при успешном Ближнем бою на талант «Разоружение»; +2 очка брони держащей руке (не автоматизировано). «Вера и монета», табл. 3-6.'},
+  {id:'faithBlessedEdge',name:'Благословенный край',weight:0,kind:'melee',description:'Холодное оружие получает свойство Освящённое. «Вера и монета», табл. 3-6.'},
+  {id:'faithConsecratedPromethium',name:'Освящённый прометий',weight:1,kind:'ranged',families:['flame'],description:'Канистра для огнемёта: на 1к5 раундов оружие получает Освящённое и Очищающий огонь (включает ведущий). «Вера и монета», табл. 3-6.'},
+  {id:'faithDischargePack',name:'Электроразрядный блок',weight:1,kind:'melee',description:'Свободным действием на 1к5 раундов даёт Шоковое; затем блок нужно заменить или зарядить (включает ведущий). «Вера и монета», табл. 3-6.'},
+  {id:'faithPsyoculum',name:'Псиоккулюм',weight:1.5,kind:'ranged',description:'+10 к Дальнему бою против псайкеров и демонов; против них нет штрафов темноты, тумана, полумрака, теней и дыма (не автоматизировано). «Вера и монета», табл. 3-6.'},
+];
 const ORK_UPGRADES=[
   {id:'orkBigMagazine',name:'Большая обойма',weight:'half-add',kind:'ranged',description:'Размер магазина удваивается; вес оружия ×1,5. «Сквозь шторм», табл. 3-19.'},
   {id:'orkBigBarrel',name:'Большой ствол',weight:2.5,kind:'ranged',description:'Дальность поражения +10 м. «Сквозь шторм», табл. 3-19.'},
@@ -46,7 +54,7 @@ export const WEAPON_UPGRADES=Object.freeze([
     ['blackProtuberanceValves','Протуберанцевые клапаны',0.5,'Улучшение оружия из «Чёрных рынков»; особое действие по описанию книги.'],
     ['blackStabilizerRig','Стабилизирующая подвесная система',6,'Позволяет удерживать тяжёлое оружие; ограничения по описанию книги.'],
   ].map(([id,name,weight,description])=>({id,name,weight,description:`${description} ${id==='blackMicroWeapon'?'Изменение урона, веса и дальности учтено автоматически; остальные условия применяйте вручную.':id==='blackQuietDischarger'?'Снижение урона учтено автоматически; проверку слышимости проводите вручную.':'Особый эффект пока применяйте вручную.'} Источник: «Чёрные рынки», табл. 2-14.`})),
-  ...STORM_UPGRADES,...ORK_UPGRADES
+  ...STORM_UPGRADES,...ORK_UPGRADES,...FAITH_UPGRADES
 ]);
 export const UPGRADE_BY_ID=Object.freeze(Object.fromEntries(WEAPON_UPGRADES.map(row=>[row.id,row])));
 export function upgradeIds(w){return new Set((Array.isArray(w?.upgrades)?w.upgrades:[]).filter(id=>UPGRADE_BY_ID[id]));}

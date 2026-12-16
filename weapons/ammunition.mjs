@@ -2,6 +2,7 @@ import {STORM_AMMUNITION} from './storm-ammunition.mjs';
 import {STORM_SPECIAL_AMMUNITION} from './storm-special-ammunition.mjs';
 import {ADDITIONAL_AMMUNITION} from './additional-ammunition.mjs';
 import {CORE_SPECIAL_AMMUNITION} from './core-special-ammunition.mjs';
+import {FAITH_AMMUNITION} from './faith-ammunition.mjs';
 // Rogue Trader RU 1.03.01, table 5-6. Special-only grenades retain their
 // printed effects as notes; no damage is invented for a dash in the table.
 export const AMMUNITION=Object.freeze([
@@ -22,6 +23,7 @@ export const AMMUNITION=Object.freeze([
  ...STORM_SPECIAL_AMMUNITION,
  ...CORE_SPECIAL_AMMUNITION,
  ...ADDITIONAL_AMMUNITION,
+ ...FAITH_AMMUNITION,
  {id:'geodeGrenade',name:'Эгарийская жеода',launcher:'grenade',damage:'2d10+3',type:'Режущий',pen:4,traits:['blast'],radius:3,weight:0.5}
 ]);
 export const launcherKind=w=>w.launcherType||((w.bookTemplate||w.name).includes('Ракетная установка')?'rocket':'grenade');

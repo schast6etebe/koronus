@@ -12,10 +12,10 @@ function actor(career='Сенешаль'){const sys=explorer();sys.bio=sys.bio||
     async update(d){for(const [p,v] of Object.entries(d)){foundry.utils.setProperty(this,p,v);if(p==='system.experience.used')this._source.system.experience.used=v;}}};
   a.system.experience={total:20000,used:0};a._source={system:{experience:{used:0}}};return a;}
 globalThis.fromUuid=async()=>globalThis.__actor;
-test('таблицы всех 12 родов деятельности по 8 рангов и 34 альтернативных ранга',()=>{
+test('таблицы всех 12 родов деятельности по 8 рангов и 40 альтернативных рангов',()=>{
   assert.equal(Object.keys(CAREER_TABLES).length,12);
   for(const [c,t] of Object.entries(CAREER_TABLES)){assert.equal(t.ranks.length,8,c);assert.ok(t.ranks.every(r=>r.length>=10),c);}
-  assert.equal(ALT_RANKS.length,34);
+  assert.equal(ALT_RANKS.length,40);
   assert.ok(ALT_RANKS.every(a=>a.rows.length>=15&&a.minRank>=1),'у каждого альтранга есть таблица и минимальный ранг');
 });
 test('покупка строки и характеристики по таблице карьеры',async()=>{

@@ -533,6 +533,7 @@ export function audienceOf(actor) {
   const text = `${actor?.name || ""} ${actor?.system?.bio?.race || ""} ${actor?.system?.bio?.originPath?.career?.value || ""}`.toLowerCase();
   if (/стриксид|stryxis/.test(text)) return "stryxis";
   if (/орк|орксар|чудила|гретчин|грот|ork/.test(text)) return "orks";
+  if (/миссионер|экклезиарх|министорум|проповедник|паломник|сестр[аы] битвы|жрец импер|missionary|ecclesiarch/.test(text)) return "creed";
   return undefined;
 }
 export function modifiersFor(actor, query = {}, options = {}) {

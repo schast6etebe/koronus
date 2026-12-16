@@ -5,6 +5,7 @@ import {hasTalent} from './model.mjs';
 
 export const sceneStamp=()=>{const c=globalThis.game?.combat;return c?.started?`combat:${c.id}`:`scene:${globalThis.game?.scenes?.viewed?.id||'none'}`;};
 const wpBonus=a=>Math.floor((Number(a?.system?.characteristics?.willpower?.total??a?.system?.characteristics?.willpower?.value??a?.system?.characteristics?.willpower?.base)||0)/10);
+const perBonus=a=>Math.floor((Number(a?.system?.characteristics?.perception?.total??a?.system?.characteristics?.perception?.value??a?.system?.characteristics?.perception?.base)||0)/10);
 const intBonus=a=>Math.floor((Number(a?.system?.characteristics?.intelligence?.total??a?.system?.characteristics?.intelligence?.value??a?.system?.characteristics?.intelligence?.base)||0)/10);
 
 /** Действующая защита веры на актёре (до конца сцены). */
@@ -37,6 +38,8 @@ export function fateUses(actor){
   if(hasTalent(actor,'Очисти нечестивца'))push('purge','Очисти нечестивца · отбросить демона','Частичное действие и очко судьбы: состязание Силы воли с выбранной целью-демоном. При успехе её токен отбрасывается на 2×БСВ м и 2к5 раундов не может приблизиться.');
   if(hasTalent(actor,'Мастер-машиновед'))push('masterEnginseer','Мастер-машиновед · автоуспех Пользования техникой','Потратить очко судьбы: тест Пользования техникой проходит автоматически.');
   if(hasTalent(actor,'Знаток технологий'))push('techExpert','Знаток технологий · автоуспех Пользования техникой','Потратить очко судьбы: тест Пользования техникой автоматически успешен со ступенями, равными БИ.');
+  if(hasTalent(actor,'Зрение разума'))push('mindSight','Зрение разума · автоуспех Психического чутья','Потратить очко судьбы: тест Психического чутья автоматически успешен со ступенями, равными бонусу Восприятия.');
+  if(hasTalent(actor,'Проницательный взгляд'))push('discerningEye','Проницательный взгляд · автоуспех Оценки','Потратить очко судьбы: тест Оценки автоматически успешен со ступенями, равными бонусу Интеллекта; ведущий сообщает сведения о предмете.');
   if(hasTalent(actor,'Благословенная отвага'))push('lendFate','Благословенная отвага · передать очко судьбы','Свободное действие: одно очко судьбы переходит выбранному союзнику. Если он его не потратит, в конце сцены оно вернётся.');
   return uses;
 }
@@ -84,6 +87,8 @@ export async function useFateTalent(actor,id,ctx){
     const degrees=id==='techExpert'?intBonus(actor):0;
     log.lines.push(`${use.label.split(' · ')[0]}: тест Пользования техникой автоматически успешен${degrees?`, ступеней успеха: ${degrees}`:''}.`);
   }
+  if(id==='mindSight')log.lines.push(`Зрение разума: тест Психического чутья автоматически успешен, ступеней успеха: ${perBonus(actor)}.`);
+  if(id==='discerningEye')log.lines.push(`Проницательный взгляд: тест Оценки автоматически успешен, ступеней успеха: ${intBonus(actor)}. Ведущий сообщает сведения о предмете.`);
   if(id==='lendFate'){
     const ally=allies[0];
     await ally.update({'system.fate.value':(Number(ally.system.fate?.value)||0)+1});
