@@ -1030,3 +1030,13 @@ test("A hands-free Hell eye remains usable with a disabled bionic arm and never 
   assert.equal(b.system.wounds.value, 94);
   assert.equal(queue.length, 0);
 });
+test("0.117.2: подкожная броня видна в разборе зоны и без носимой брони, и с ней", async () => {
+  const { armorBreakdown } = await import("../features/model.mjs");
+  implant(a, "subskin");
+  let b0 = armorBreakdown(a, "body", 0);
+  assert.equal(b0.value, 2, "одна подкожная броня");
+  assert.ok(b0.sources.some((s) => s.name === "Подкожная броня" && s.value === 2), JSON.stringify(b0.sources));
+  a.flags.koronus.combatData.armor.body = { name: "Машина", rating: 2 };
+  b0 = armorBreakdown(a, "body", 2);
+  assert.equal(b0.value, 4, JSON.stringify(b0.sources));
+});

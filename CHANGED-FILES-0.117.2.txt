@@ -1,0 +1,5 @@
+./CHANGED-FILES-0.117.2.txt
+./system.json
+./IMPLEMENTATION-0.117.2.md
+./tests/inventory-upgrade.test.mjs
+./character/scripts/main.mjs

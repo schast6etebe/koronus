@@ -370,7 +370,7 @@ Hooks.once('init',()=>{
       const gearViews=group=>combat[group].map(x=>({...x,chosenTraits:x.traits.map(id=>(group==='gear'?GEAR_TRAITS:CYBER_TRAITS).find(t=>t.id===id)).filter(Boolean)}));
       const armorViews=displayArmor(Object.fromEntries(Object.entries(combat.armor).map(([z,a])=>[z,{...a,rating:effectiveArmor(actor,z,a.rating)}])));
       const toughnessBonus=effectiveStat(actor,'t').bonus;
-      for(const z of armorViews){const b=armorBreakdown(actor,z.id,combat.armor[z.id].rating);z.sources=b.sources.filter(e=>e.value).map(e=>`${e.name} ${e.value}`).join(' + ')+(b.sources.filter(e=>e.value).length>1?` = ${b.value} ОБ`:'')+(b.ordinary.filter(o=>o!==b.selected&&o.value>0).length?` · не складывается: ${b.ordinary.filter(o=>o!==b.selected&&o.value>0).map(o=>`${o.name} ${o.value}`).join(', ')}`:'');z.toughnessBonus=toughnessBonus;z.totalProtection=toughnessBonus+z.rating;z.visualRating=b.selected.value;}
+      for(const z of armorViews){const b=armorBreakdown(actor,z.id,combat.armor[z.id].rating);z.sources=(b.sources.filter(e=>e.value).map(e=>`${e.name} ${e.value}`).join(' + ')||'брони нет')+(b.sources.filter(e=>e.value).length>1?` = ${b.value} ОБ`:'')+(b.ordinary.filter(o=>o!==b.selected&&o.value>0).length?` · не складывается: ${b.ordinary.filter(o=>o!==b.selected&&o.value>0).map(o=>`${o.name} ${o.value}`).join(', ')}`:'');z.toughnessBonus=toughnessBonus;z.totalProtection=toughnessBonus+z.rating;z.visualRating=b.selected.value;}
       const armorLevels=DEFAULT_ARMOR_LEVELS.map((fallback,i)=>{try{const n=game.settings.get('koronus','armorVisualLevel'+i);return typeof n==='number'&&n>0?n:fallback;}catch{return fallback;}});
 
       const legacyNotes=String(actor.getFlag(MOD,'notes')||'');
