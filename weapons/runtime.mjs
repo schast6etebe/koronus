@@ -4,8 +4,8 @@ import {ironcladWorn,ironcladPowered} from '../defenses/armor-catalog.mjs';
 import {takeAliveAdjust,killersEye,takeAliveAgainst,vigilAttack} from '../talents/alt-ranks.mjs';
 const safeBonus=(a,s)=>{try{return effectiveStat(a,s).bonus;}catch{return 0;}};
 import {ammoChoices,equipAmmunition,specialRoundChoices,AMMUNITION} from './ammunition.mjs';
-import {ROUND_EFFECTS,roundsSummary} from './round-effects.mjs';
-import {autoDamageOn} from '../gm/automation.mjs';
+import {ROUND_EFFECTS,roundsSummary,roundsAttackBonus as roundsAttackModifier} from './round-effects.mjs';
+import {autoDamageOn,tacticalChecksOn} from '../gm/automation.mjs';
 import {stockKey,reserveCount,takeStock,stockLabel,addStock,profileKey,roundsKey} from './stock.mjs';
 import {originEffects} from '../origins/catalog.mjs';
 import {navigatorMutations} from '../mutations/model.mjs';
@@ -285,7 +285,8 @@ export async function spendAction(
       await a.setFlag("koronus", "weaponAim", null);
   };
   if(!dryRun&&(cost>0||reaction)&&(!activeCombat()?.started||!activeCombat().combatants.some(c=>c.actor?.uuid===a.uuid)))for(const id of ['riteFear','riteAwe']){const rite=a.getFlag('koronus',id);if(rite?.startedAt!=null&&!rite.active)await a.setFlag('koronus',id,null);}
-  if (!activeCombat()?.started) {
+  if (!activeCombat()?.started || !tacticalChecksOn()) {
+    // 0.117.4: при выключенных тактических проверках ход и ОД не отслеживаются.
     if (!dryRun) await clearAim();
     return;
   }
@@ -1112,7 +1113,7 @@ export async function execute(actor, w, action, c, event, internal = {}) {
     log.lines.push(
       w.reloadRemaining
         ? `Перезарядка: осталось ${w.reloadRemaining} частичных действий.`
-        : `Перезарядка завершена: в оружии ${w.ammo}/${w.ammoMax}, запас ${reserveCount(data,key)}.`,
+        : `Перезарядка завершена: в оружии ${w.ammo}/${capacity}, запас ${reserveCount(data,key)}.`,
     );
     animate(
       properties(w).has("customised") ? "customised" : "reload",
@@ -1273,6 +1274,12 @@ export async function execute(actor, w, action, c, event, internal = {}) {
   log.lines.push(
     `Дистанция ${Number(distance).toFixed(1)} м${bandId?` — ${bandName} (${c.ignoreLongRange&&['long','extreme'].includes(bandId)?'штраф снят':`${bandMod>0?'+':''}${bandMod}`})`:''} · укрытие ${c.cover || 0} ОБ · прицеливание ${c.aim || 0} · ББ ${w.penetration} · ${pair.mode === "tactical" ? "условия сцены" : "условия ведущего"}.`,
   );}
+  // 0.117.4: причины штрафов видны в карточке атаки.
+  {const notes=[];
+   if(c.trained===false||(c.trained===undefined&&w.trained===false))notes.push('без владения оружием −20');
+   if(w.kind==='ranged'&&w.oneHandedBasic&&['Основное','Basic'].includes(w.weaponClass)&&!(w.upgrades||[]).includes('blackPistolGrip'))notes.push('лёгкое оружие в одной руке −20');
+   if(w.specialRounds&&roundsAttackModifier(w))notes.push(`патроны ${roundsAttackModifier(w)>0?'+':''}${roundsAttackModifier(w)}`);
+   if(notes.length)log.lines.push(`Поправки: ${notes.join(', ')}.`);}
   if(hasRuleTalent(actor,'Бортовой боец')&&w.kind==='ranged'&&(c.fleetPlanetOpen||scene?.getFlag?.('koronus','environment')?.planetSurface&&!scene?.getFlag?.('koronus','environment')?.enclosed)&&distance>2*w.range){const extra=distance>3*w.range?30:10;c.modifier=(Number(c.modifier)||0)-extra;log.lines.push(`Бортовой боец: дополнительный штраф −${extra} при дальней стрельбе на открытой поверхности планеты.`);}
   const savedAim = actor.getFlag("koronus", "weaponAim");
   if (c.useAim) {
