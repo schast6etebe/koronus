@@ -27,6 +27,7 @@ import './strategy/panel.mjs';
 import './character/scripts/main.mjs';
 import './ui/controls.mjs';
 import './ui/initiative-bar.mjs';
+import './i18n/translator.mjs';
 import './ui/chat-look.mjs';
 import './gm/automation.mjs';
 import {registerSuppression} from './combat/suppression.mjs';

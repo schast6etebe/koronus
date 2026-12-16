@@ -1,0 +1,16 @@
+./CHANGED-FILES-0.118.0.txt
+./IMPLEMENTATION-0.118.0.md
+./system.json
+./README.md
+./main.mjs
+./ui/dock.mjs
+./ui/ui.css
+./tests/i18n-en.test.mjs
+./lang/en.json
+./character/scripts/main.mjs
+./i18n/translator.mjs
+./character/templates/sheet.hbs
+./i18n/en/strings.mjs
+./i18n/en/ui.mjs
+./i18n/en/data.mjs
+./i18n/en/terms.mjs

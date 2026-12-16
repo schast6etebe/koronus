@@ -1,23 +1,23 @@
 {
   "TYPES": {
     "Actor": {
-      "acolyte": "Исследователь",
-      "vehicle": "Машина",
-      "npc": "Персонаж ведущего",
-      "voidship": "Пустотный корабль",
-      "endeavour": "Предприятие",
-      "colony": "Колония",
-      "unit": "Тактический отряд"
+      "acolyte": "Explorer",
+      "vehicle": "Vehicle",
+      "npc": "GM Character",
+      "voidship": "Voidship",
+      "endeavour": "Endeavour",
+      "colony": "Colony",
+      "unit": "Tactical Unit"
     },
     "Item": {
-      "component": "Корабельный компонент",
-      "battery": "Макробатарея",
-      "objective": "Цель предприятия",
-      "talent": "Талант",
-      "trait": "Черта",
-      "psychicpower": "Психическая техника",
-      "navigatorpower": "Сила навигатора",
-      "gear": "Снаряжение"
+      "component": "Ship Component",
+      "battery": "Macrobattery",
+      "objective": "Endeavour Objective",
+      "talent": "Talent",
+      "trait": "Trait",
+      "psychicpower": "Psychic Technique",
+      "navigatorpower": "Navigator Power",
+      "gear": "Gear"
     }
   }
 }

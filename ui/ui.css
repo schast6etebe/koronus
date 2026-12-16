@@ -76,3 +76,6 @@
 .kor-auto-row small{opacity:.8;font-size:11px;line-height:1.35}
 .kor-auto-row select{width:170px}
 .kor-auto-note{font-size:11px;opacity:.7;margin:0}
+
+/* 0.118.0: переключатель языка */
+#kor-dock .kor-dock-lang{width:auto;min-width:28px;padding:0 5px;font-size:10px;font-weight:700;letter-spacing:.05em}

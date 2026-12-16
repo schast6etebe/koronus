@@ -2,6 +2,7 @@
 // Сворачивается в значок, прокручивается, перетаскивается за заголовок; состояние хранится у каждого пользователя.
 import {battleRows,dockState} from './dock-model.mjs';
 import {openEnvironment} from './environment.mjs';
+import {translateElement,uiLang,toggleLanguage} from '../i18n/translator.mjs';
 
 let openFactions=()=>game.koronus?.factions?.api?.open?.();
 export function setDockFactionsOpener(fn){openFactions=fn;}
@@ -34,7 +35,7 @@ function html(){
   let body=section('dyn','Династии',`<button type="button" class="kor-dock-btn" data-act="factions"><i class="fa-solid fa-users"></i> Листы фракций</button>`)
     +section('battles',`Идущие битвы (${rows.length})`,battles);
   if(game.user.isGM)body+=section('gm','Ведущий',GM_TOOLS.map(t=>`<button type="button" class="kor-dock-btn" data-tool="${t.id}" title="${esc(t.title||t.label)}"><i class="${t.icon}"></i> ${esc(t.label)}</button>`).join(''));
-  return `<header class="kor-dock-head" data-drag><i class="fa-solid fa-skull"></i><b>Коронус</b><button type="button" data-act="collapse" title="${state.collapsed?'Развернуть':'Свернуть'}"><i class="fa-solid fa-${state.collapsed?'chevron-up':'chevron-down'}"></i></button></header>
+  return `<header class="kor-dock-head" data-drag><i class="fa-solid fa-skull"></i><b>Коронус</b><button type="button" class="kor-dock-lang" data-act="lang" title="Язык интерфейса / Interface language">${uiLang()==='en'?'EN':'RU'}</button><button type="button" data-act="collapse" title="${state.collapsed?'Развернуть':'Свернуть'}"><i class="fa-solid fa-${state.collapsed?'chevron-up':'chevron-down'}"></i></button></header>
     <div class="kor-dock-content">${body}</div>`;
 }
 export function renderDock(){
@@ -45,6 +46,7 @@ export function renderDock(){
   el.style.left=`${state.left}px`;el.style.bottom=`${state.bottom}px`;
   const scroll=el.querySelector('.kor-dock-content')?.scrollTop||0;
   el.innerHTML=html();
+  translateElement(el);
   const c=el.querySelector('.kor-dock-content');if(c)c.scrollTop=scroll;
 }
 let pending=null;
@@ -55,6 +57,7 @@ function bind(){
     const b=ev.target.closest('button,[data-toggle]');if(!b||!el.contains(b))return;
     if(b.dataset.act==='collapse'){state.collapsed=!state.collapsed;save(state);return renderDock();}
     if(b.dataset.act==='factions'){try{openFactions();}catch(e){warn(e);}return;}
+    if(b.dataset.act==='lang'){Promise.resolve().then(toggleLanguage).catch(warn);return;}
     if(b.dataset.toggle){const id=b.dataset.toggle;state.closed=state.closed.includes(id)?state.closed.filter(x=>x!==id):[...state.closed,id];save(state);return renderDock();}
     if(b.dataset.jump){const scene=game.scenes.get(b.dataset.jump);if(!scene)return warn('Сцена не найдена.');
       Promise.resolve(scene.view()).catch(warn);return;}
