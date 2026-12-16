@@ -710,6 +710,12 @@ export function armorBreakdown(actor, zone, base = 0, query = {}) {
         source: e.source,
       });
   if (effects.some((e) => e.type === "armorNotPrimitive")) for (const a of ordinary) a.primitive = false;
+  // 0.117.1: ручная запись зоны (вне механик) по умолчанию складывается с надетой бронёй, а не перекрывает её.
+  const manualAdd = [];
+  if (actor.getFlag?.("koronus", "combatData")?.armor?.[zone]?.stack !== "max" && ordinary.length > 1 && ordinary[0].value > 0) {
+    const m = ordinary.shift();
+    manualAdd.push({ name: m.name, value: m.value, source: m.source, manual: true });
+  }
   const selected = ordinary.reduce((a, b) => (b.value > a.value ? b : a)),
     adds = [
       ...new Map(
@@ -721,6 +727,7 @@ export function armorBreakdown(actor, zone, base = 0, query = {}) {
           .map((e) => [e.definitionId, e]),
       ).values(),
     ].map((e) => ({ name: e.sourceName, value: e.value, source: e.source }));
+  adds.unshift(...manualAdd);
   if(originEffects(actor).mutationArmor)adds.push({name:'Мутант: Прочная шкура',value:originEffects(actor).mutationArmor,source:'mutation:naturalArmor'});
   return {
     value: selected.value + adds.reduce((n, e) => n + e.value, 0),
