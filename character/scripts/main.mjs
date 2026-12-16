@@ -54,8 +54,8 @@ import {openProperties,weaponAction,openConditions} from '../../weapons/ui.mjs';
 import {openWeaponCatalog} from '../../weapons/catalog-ui.mjs';
 import {manageAmmunition} from '../../weapons/stock-ui.mjs';
 import {openUpgrades} from '../../weapons/upgrades-ui.mjs';
-import {AMMUNITION,ammoChoices,equipAmmunition} from '../../weapons/ammunition.mjs';
-import {reserveCount,stockKey} from '../../weapons/stock.mjs';
+import {AMMUNITION,ammoChoices,equipAmmunition,specialRoundChoices} from '../../weapons/ammunition.mjs';
+import {reserveCount,stockKey,profileKey,roundsKey} from '../../weapons/stock.mjs';
 import {effectiveWeapon} from '../../weapons/upgrades.mjs';
 import {canAct,removeCondition} from '../../weapons/states.mjs';
 import {attackProfile,reloadCost} from '../../weapons/rules.mjs';
@@ -359,7 +359,7 @@ Hooks.once('init',()=>{
       const activeCombat=game.combat||null;
       const initiativeCombatant=activeCombat?.combatants?.find(c=>c.actor?.uuid===actor.uuid);
       const inCombat=Boolean(initiativeCombatant);
-      const weaponViews=combat.weapons.map(w=>({...w,stacked:isStackedWeapon(w),stackedLabel:stackedLabel(w),isCombi:isCombi(w),combiUnder:isCombi(w)&&w.combi.role==='under',combiLabel:combiLabel(w),canCombi:!isCombi(w)&&w.kind==='ranged'&&combat.weapons.some(o=>!combineError(w,o)),...actorWeaponProfile(actor,effectiveWeapon(w)),damageType:displayedProfile(w).damageType,usesAmmunition:w.bookFamily==='launcher',hasOvercharge:(w.traits||[]).includes('overcharge'),canSuppress:w.kind==='ranged'&&!!w.modes?.auto&&Number(w.shots?.auto)>0,ammoProfileLabel:AMMUNITION.find(a=>a.id===(w.ammoProfile||w.specialRounds))?.name||'',ammoReserve:reserveCount(combat,stockKey(w)),notes:w.ammoProfile?w.notes.replace('Заполните профиль боеприпаса перед атакой.','').trim():w.notes,
+      const weaponViews=combat.weapons.map(w=>({...w,stacked:isStackedWeapon(w),stackedLabel:stackedLabel(w),isCombi:isCombi(w),combiUnder:isCombi(w)&&w.combi.role==='under',combiLabel:combiLabel(w),canCombi:!isCombi(w)&&w.kind==='ranged'&&combat.weapons.some(o=>!combineError(w,o)),...actorWeaponProfile(actor,effectiveWeapon(w)),damageType:displayedProfile(w).damageType,isLauncher:w.bookFamily==='launcher',usesAmmunition:w.bookFamily==='launcher'||(w.kind==='ranged'&&!w.grenadeAmmoId&&!w.natural&&specialRoundChoices(w).length>0),hasOvercharge:(w.traits||[]).includes('overcharge'),canSuppress:w.kind==='ranged'&&!!w.modes?.auto&&Number(w.shots?.auto)>0,ammoProfileLabel:AMMUNITION.find(a=>a.id===(w.ammoProfile||w.specialRounds))?.name||'',ammoReserve:reserveCount(combat,stockKey(w)),notes:w.ammoProfile?w.notes.replace('Заполните профиль боеприпаса перед атакой.','').trim():w.notes,
         cooldownLabel:w.cooldownKind==='overheat'?'Перегрев':'Зарядка',kindLabel:(displayedProfile(w).hybrid?'Пусковое · огненный взрыв':w.kind==='melee'?'Ближний бой':'Дальний бой')+(w.oneHandedBasic&&w.equipped?' · одной рукой (−20)':''),isRanged:w.kind==='ranged',
         jam:w.quality==='best'?'нет':jamThreshold(w),weightKnown:w.weight!=null,reloadEffective:conflictSafeReload(w),
         selectedTraits:w.traits.map(id=>WEAPON_TRAITS.find(t=>t.id===id)||{id,name:`Прежнее свойство: ${id}`,detail:'Сохранено без изменений; отсутствует в 25 свойствах базовой книги.'}),
@@ -808,6 +808,20 @@ Hooks.once('init',()=>{
     static async weaponAmmo(event,button){
       if(!this.isEditable)return;
       const data=combatRecord(this.actor),w=data.weapons.find(row=>row.id===button.dataset.id);if(!w)return;
+      if(w.bookFamily!=='launcher'){
+        // 0.116.1: вид патронов для обычного оружия — штатные или особые; смена = перезарядка.
+        const rounds=specialRoundChoices(w),cur=w.specialRounds||'';
+        const list=[['',`Штатные патроны · запас ${reserveCount(data,roundsKey(w))}`,''],...rounds.map(a=>[a.id,`${a.name} · запас ${reserveCount(data,profileKey(a.id))}`,a.notes])];
+        const result=await foundry.applications.api.DialogV2.input({window:{title:`Патроны · ${w.name}`,resizable:true},position:{width:600},
+          content:`<div class="gwcs-formula-dialog"><p>Заряжено ${w.ammo}/${w.ammoMax}: <b>${cleanText(rounds.find(a=>a.id===cur)?.name||'штатные патроны')}</b>. Смена вида — это перезарядка (тратит действие в бою); остаток магазина вернётся в запас. Патроны берутся из «Снаряжение → Боеприпасы».</p>
+          <label>Вид патронов<select name="specialRounds">${list.map(([id,label])=>`<option value="${cleanText(id)}" ${id===cur?'selected':''}>${cleanText(label)}</option>`).join('')}</select></label>
+          <div class="gwcs-muted">${rounds.map(a=>`<p><b>${cleanText(a.name)}</b> (${cleanText(a.availability||'')}): ${cleanText(a.notes)}</p>`).join('')||'<p>Подходящих особых патронов в справочнике нет.</p>'}</div></div>`,
+          ok:{label:'Зарядить'}});
+        if(!result)return;
+        const want=dialogValue(result,'specialRounds')||'';
+        if(want===cur&&w.ammo===w.ammoMax)return ui.notifications.info('Эти патроны уже заряжены, магазин полон.');
+        try{return request(this.actor,w,'reload',{specialRounds:want});}catch(error){return ui.notifications.warn(error.message||String(error));}
+      }
       const choices=ammoChoices(w);
       const result=await foundry.applications.api.DialogV2.input({window:{title:`Боеприпас · ${w.name}`,resizable:true},position:{width:590},
         content:`<p>Заряжено ${w.ammo}/${w.ammoMax}. Выбор следующего снаряда не меняет магазин: после опустошения нажмите «Перезарядить». Боеприпасы должны быть в «Снаряжение → Боеприпасы».</p><label>Снаряд<select name="ammoProfile">${choices.map(a=>`<option value="${a.id}" ${a.id===(w.nextAmmoProfile||w.ammoProfile)?'selected':''}>${cleanText(a.name)} · запас ${reserveCount(data,stockKey(w,a.id))} · ${a.damage} · ББ ${a.pen}${a.radius?` · взрыв ${a.radius} м`:''}</option>`).join('')}</select></label>`,ok:{label:'Выбрать снаряд'}});
