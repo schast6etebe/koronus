@@ -56,6 +56,7 @@ import {manageAmmunition} from '../../weapons/stock-ui.mjs';
 import {openUpgrades} from '../../weapons/upgrades-ui.mjs';
 import {AMMUNITION,ammoChoices,equipAmmunition,specialRoundChoices} from '../../weapons/ammunition.mjs';
 import {reserveCount,stockKey,profileKey,roundsKey} from '../../weapons/stock.mjs';
+import {roundsSummary} from '../../weapons/round-effects.mjs';
 import {effectiveWeapon} from '../../weapons/upgrades.mjs';
 import {canAct,removeCondition} from '../../weapons/states.mjs';
 import {attackProfile,reloadCost} from '../../weapons/rules.mjs';
@@ -815,7 +816,7 @@ Hooks.once('init',()=>{
         const result=await foundry.applications.api.DialogV2.input({window:{title:`Патроны · ${w.name}`,resizable:true},position:{width:600},
           content:`<div class="gwcs-formula-dialog"><p>Заряжено ${w.ammo}/${w.ammoMax}: <b>${cleanText(rounds.find(a=>a.id===cur)?.name||'штатные патроны')}</b>. Смена вида — это перезарядка (тратит действие в бою); остаток магазина вернётся в запас. Патроны берутся из «Снаряжение → Боеприпасы».</p>
           <label>Вид патронов<select name="specialRounds">${list.map(([id,label])=>`<option value="${cleanText(id)}" ${id===cur?'selected':''}>${cleanText(label)}</option>`).join('')}</select></label>
-          <div class="gwcs-muted">${rounds.map(a=>`<p><b>${cleanText(a.name)}</b> (${cleanText(a.availability||'')}): ${cleanText(a.notes)}</p>`).join('')||'<p>Подходящих особых патронов в справочнике нет.</p>'}</div></div>`,
+          <div class="gwcs-muted">${rounds.map(a=>`<p><b>${cleanText(a.name)}</b> (${cleanText(a.availability||'')}): ${cleanText(a.notes)}${roundsSummary(a.id,w.weaponClass)?`<br><i>${cleanText(roundsSummary(a.id,w.weaponClass))}</i>`:''}</p>`).join('')||'<p>Подходящих особых патронов в справочнике нет.</p>'}</div></div>`,
           ok:{label:'Зарядить'}});
         if(!result)return;
         const want=dialogValue(result,'specialRounds')||'';

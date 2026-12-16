@@ -4,6 +4,7 @@ import {ironcladWorn,ironcladPowered} from '../defenses/armor-catalog.mjs';
 import {takeAliveAdjust,killersEye,takeAliveAgainst,vigilAttack} from '../talents/alt-ranks.mjs';
 const safeBonus=(a,s)=>{try{return effectiveStat(a,s).bonus;}catch{return 0;}};
 import {ammoChoices,equipAmmunition,specialRoundChoices,AMMUNITION} from './ammunition.mjs';
+import {ROUND_EFFECTS,roundsSummary} from './round-effects.mjs';
 import {stockKey,reserveCount,takeStock,stockLabel,addStock,profileKey,roundsKey} from './stock.mjs';
 import {originEffects} from '../origins/catalog.mjs';
 import {navigatorMutations} from '../mutations/model.mjs';
@@ -1081,7 +1082,9 @@ export async function execute(actor, w, action, c, event, internal = {}) {
       addStock(data,w.specialRounds?profileKey(w.specialRounds):roundsKey(w),w.ammo);
       log.lines.push(`Магазин сменён: ${w.ammo} патронов возвращено в запас.`);w.ammo=0;
     }
-    const key=swapKey||stockKey(w,profileId),required=Math.max(0,w.ammoMax-w.ammo);
+    const finalRounds=roundsWanted!==null?roundsWanted:String(w.specialRounds||'');
+    const capacity=w.bookFamily!=='launcher'&&finalRounds&&ROUND_EFFECTS[finalRounds]?.mag?ROUND_EFFECTS[finalRounds].mag:w.ammoMax;
+    const key=swapKey||stockKey(w,profileId),required=Math.max(0,capacity-w.ammo);
     if(required>0&&reserveCount(data,key)<1)throw Error(`Нет подходящих боеприпасов при себе: ${stockLabel(key,data)}. Добавьте их в «Снаряжение → Боеприпасы».`);
     const needed = w.reloadRemaining || reloadUnits(actor, w);
     await spendAction(actor, needed === 0 ? 0 : 1, false, false, false, 'Перезарядка');
@@ -1093,7 +1096,7 @@ export async function execute(actor, w, action, c, event, internal = {}) {
       if(roundsWanted!==null){
         const round=roundsWanted?AMMUNITION.find(a=>a.id===roundsWanted):null;
         w.specialRounds=round?round.id:'';delete w.nextSpecialRounds;
-        w.ammoProfileNotes=round?`Особые патроны «${round.name}»: ${round.notes} (применяет ведущий).`:'';
+        w.ammoProfileNotes=round?`Особые патроны «${round.name}». ${roundsSummary(round.id,w.weaponClass)||`${round.notes} (применяет ведущий).`}`:'';
         if(round)log.lines.push(`Заряжены особые патроны: ${round.name}.`);
       }
     }else{if(profileId)w.nextAmmoProfile=profileId;if(roundsWanted!==null)w.nextSpecialRounds=roundsWanted;}

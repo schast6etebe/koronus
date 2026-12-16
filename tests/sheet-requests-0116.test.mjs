@@ -36,3 +36,14 @@ test('особые патроны подбираются по оружию',()=>
   assert.ok(ids(bolter).includes('faithKraken')&&ids(bolter).includes('coreStormBolts'));
   assert.ok(!ids({kind:'ranged',bookFamily:'launcher',name:'Ракетница'}).length,'у пусковых — своя система снарядов');
 });
+test('0.116.2: числовые эффекты особых патронов применяются к профилю',async()=>{
+  const {effectiveWeapon,upgradeAttackBonus}=await import('../weapons/upgrades.mjs');
+  const bolter={...newWeapon('b'),name:'Болтер',bookFamily:'bolt',weaponClass:'Основное',damage:'1d10+5',penetration:4,traits:['tearing'],range:90};
+  const k=effectiveWeapon({...bolter,specialRounds:'faithKraken'});assert.equal(k.damage,'1d10+4');assert.equal(k.penetration,8);
+  const st=effectiveWeapon({...bolter,specialRounds:'coreStormBolts'});assert.equal(st.damageType,'Энергетический');assert.ok(st.traits.includes('shocking'));
+  const df=effectiveWeapon({...bolter,specialRounds:'faithDragonfire'});assert.ok(df.traits.includes('blast'));assert.equal(df.propertyParameters.radius,2);
+  const stub={...newWeapon('s'),name:'Автоган',bookFamily:'stub',weaponClass:'Основное',damage:'1d10+3',penetration:0,traits:[],range:90};
+  assert.equal(effectiveWeapon({...stub,specialRounds:'blackFuzeline'}).damage,'1d10+4');
+  assert.equal(upgradeAttackBonus({...stub,specialRounds:'stormTracer',mode:'auto'}),5);
+  assert.equal(effectiveWeapon({...stub}).damage,'1d10+3','без особых патронов профиль прежний');
+});

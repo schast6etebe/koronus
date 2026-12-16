@@ -1,3 +1,4 @@
+import {applyRounds,roundsAttackBonus} from './round-effects.mjs';
 // Rogue Trader RU 1.03.01, table 6-13, pp.134-136.
 const STORM_UPGRADES=[
   {id:'stormEmergencyValves',name:'Аварийные клапаны',weight:0.5,kind:'ranged',description:'При перегреве и удержании оружия: 1к10; на 4+ стрелок не получает урон и оружие не остывает раунд, на 1–3 перегрев попадает в торс с обычной ББ. Требует Перегревающееся. «Сквозь шторм», табл. 3-6; результат применяет ведущий.'},
@@ -89,6 +90,7 @@ export function toggleUpgrade(w,id){
 }
 export function effectiveWeapon(w){
   if(!w||w.effectiveUpgrades)return w;
+  w=applyRounds(w); // 0.116.2: числовые эффекты особых патронов
   const ids=upgradeIds(w),custom=w.customParameters||{},value=key=>Number.isFinite(Number(custom[key]))?Number(custom[key]):0;
   const baseWeight=w.weight==null?null:Number(w.weight),weights=[...ids].map(id=>UPGRADE_BY_ID[id].weight);
   let weight=baseWeight;
@@ -111,7 +113,7 @@ export function effectiveWeapon(w){
 export function upgradeAttackBonus(w){
   if(w?.kind!=='ranged')return 0;
   const ids=upgradeIds(w);
-  return ((ids.has('laserSight')||ids.has('omniSight')||ids.has('orkRedLight'))&&w.mode==='single'?10:0)+
+  return roundsAttackBonus(w)+((ids.has('laserSight')||ids.has('omniSight')||ids.has('orkRedLight'))&&w.mode==='single'?10:0)+
     (ids.has('motionPredictor')&&['semi','auto'].includes(w.mode)?10:0);
 }
 export function upgradeIgnoresDarkness(w){const ids=upgradeIds(w);return ids.has('photoSight')||ids.has('predatorSight')||ids.has('omniSight');}

@@ -1,0 +1,8 @@
+./system.json
+./CHANGED-FILES-0.116.2.txt
+./IMPLEMENTATION-0.116.2.md
+./weapons/upgrades.mjs
+./weapons/runtime.mjs
+./weapons/round-effects.mjs
+./tests/sheet-requests-0116.test.mjs
+./character/scripts/main.mjs
