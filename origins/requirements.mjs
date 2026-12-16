@@ -50,7 +50,9 @@ export async function talentRequirementIndex(){
   const add=(name,req)=>{const k=canonical(String(name).replace(/\s*\(.*$/,''));if(req&&!REQ_INDEX.has(k))REQ_INDEX.set(k,req);};
   for(const t of Object.values(CAREER_TABLES))for(const rank of t.ranks||[])for(const r of rank)if(r[2]==='Талант')add(r[0],r[3]);
   try{const {ALT_RANKS}=await import('./career-advances-data.mjs');for(const a of ALT_RANKS||[])for(const r of a.rows||[]){const x=Array.isArray(r)?r:[r.name,r.cost,r.type,r.req];if(x[2]==='Талант')add(x[0],x[3]);}}catch{}
-  for(const t of talents){const m=/Требования:\s*([^.]+)/.exec(t.notes||'');if(m)add(t.name,m[1]);}
+  for(const t of talents){const m=/Требования:\s*([^.]+)/.exec(t.notes||'');if(m)add(t.name,m[1]);
+    // 0.118.2: описание книги «Требования: нет» важнее строки отдельной таблицы (у эксплоратора «Крепкое телосложение» — «Имплантаты Механикус»).
+    if(m&&/^\s*нет\s*$/i.test(m[1])){const k=canonical(String(t.name).replace(/\s*\(.*$/,''));if(REQ_INDEX.get(k)==='Имплантаты Механикус')REQ_INDEX.delete(k);}}
   return REQ_INDEX;
 }
 export async function talentRequirement(name){return (await talentRequirementIndex()).get(canonical(String(name).replace(/\s*\(.*$/,'')))||'';}

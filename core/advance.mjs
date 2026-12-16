@@ -51,7 +51,8 @@ export async function applyPurchase(actor,form){
   const fullName=definition.name+(specialization?` (${specialization})`:'');
   if(talentEntries(actor).some(t=>canonical(t.name)===canonical(fullName))&&!repeatable.has(canonical(definition.name)))throw Error('Этот талант уже есть у персонажа.');
   // Требования: игрок берёт талант, только если выполняет их; иначе — с разрешения ведущего (флажок в окне траты опыта).
-  if(!globalThis.game?.user?.isGM&&!value(form,'approvedByGM')){const R=await import('../origins/requirements.mjs'),req=await R.talentRequirement(definition.name),chk=R.checkRequirements(actor,req);
+  // 0.118.2: покупка из таблицы рода деятельности уже проверена по строке этой таблицы.
+  if(!globalThis.game?.user?.isGM&&!value(form,'approvedByGM')&&!value(form,'tableChecked')){const R=await import('../origins/requirements.mjs'),req=await R.talentRequirement(definition.name),chk=R.checkRequirements(actor,req);
     if(req&&!chk.ok){if(value(form,'askGM')){const {requestTalentApproval}=await import('../origins/career-advances-ui.mjs');await requestTalentApproval(actor,{talent:definition.name,specialization,cost,rank:chosenRank,label:label||fullName,req,check:R.requirementLabel(chk)});throw Error('Запрос отправлен ведущему: талант появится после его одобрения.');}
       throw Error(`Требования «${definition.name}» не выполнены (${R.requirementLabel(chk)}). Отметьте «Просить разрешение ГМ», чтобы отправить запрос.`);}}
   grantId='xp-'+(globalThis.foundry?.utils?.randomID?.()||Date.now().toString(36));

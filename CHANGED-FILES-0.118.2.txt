@@ -1,0 +1,7 @@
+./IMPLEMENTATION-0.118.2.md
+./system.json
+./CHANGED-FILES-0.118.2.txt
+./tests/ork-sound-constitution.test.mjs
+./origins/requirements.mjs
+./origins/career-advances.mjs
+./core/advance.mjs

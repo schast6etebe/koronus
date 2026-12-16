@@ -100,7 +100,7 @@ export async function buyCareerAdvance(actor,idx,{specialization,force=false}={}
   if(r.req&&!force&&!globalThis.game?.user?.isGM){const chk=checkRequirements(actor,r.req);if(!chk.ok)throw Error(`Требования не выполнены (${requirementLabel(chk)}). Отметьте «Просить разрешение ГМ».`);}
   if(i+1>rank)throw Error(`Ранг ${i+1} ещё не открыт.`);
   const p=advancePlan(actor,r,i+1);if(p.owned)throw Error('Это улучшение уже куплено.');if(p.blocked)throw Error('Сначала купите предыдущую ступень умения.');
-  const form={...p.form};if(String(idx).split(':')[0]!=='c')form.altRank=String(idx).split(':')[0];if(p.choose){if(!specialization)throw Error('Укажите специализацию таланта.');form.specialization=specialization;}
+  const form={...p.form,tableChecked:true};if(String(idx).split(':')[0]!=='c')form.altRank=String(idx).split(':')[0];if(p.choose){if(!specialization)throw Error('Укажите специализацию таланта.');form.specialization=specialization;}
   await applyPurchase(actor,form);
   if(p.kind==='speciality')await actor.update(editSpeciality(actor.system,p.key,p.sub,p.tier));
   return p;
