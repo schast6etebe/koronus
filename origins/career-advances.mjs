@@ -120,6 +120,12 @@ export function owTalentList(){
   return OW_TALENT_LIST;
 }
 /** Строки окна: умения и таланты с ценой по склонностям персонажа. */
+/** 0.135.0: пси-рейтинг Only War растёт не быстрее, чем у астропата RT по рангам (таблица «Великий астропат»). */
+export function psyCapForRank(rank){
+  let cap=1;(CAREER_TABLES['Великий астропат']?.ranks||[]).slice(0,Math.max(1,rank)).forEach(r=>r.forEach(x=>{const m=/^Пси-рейтинг\s*\(?(\d+)\)?$/.exec(x[0]);if(m)cap=Math.max(cap,Number(m[1]));}));
+  return cap;
+}
+const psyRankFor=n=>{for(let r=1;r<=8;r++)if(psyCapForRank(r)>=n)return r;return null;};
 export function owRows(actor){
   const apt=owAptitudes(actor),psy=/пси-рейтинг/i;
   const skills=OW_SKILL_ROWS.map((r,j)=>({raw:[r.name,skillCost(apt,r),'Умение',r.req],idx:`ws:0:${j}`,m:matches(apt,r.apt),apt:r.apt,own:r.own,group:'skill'}));
@@ -127,11 +133,13 @@ export function owRows(actor){
     return {raw:[r.name,talentCost(apt,info),'Талант',info.req||r.req],idx:`wt:0:${j}`,m:matches(apt,info.apt),apt:info.apt,own:info.own,tier:info.tier,src:info.source,group:'talent'};});
   const extra=[];
   if(apt.includes('Псайкерство')){const pr=Math.max(0,...talentEntries(actor).filter(t=>psy.test(t.name)).map(t=>Number(/\((\d+)\)/.exec(t.name)?.[1])||0));
-    if(pr<10)extra.push({raw:[`Пси-рейтинг (${pr+1})`,200*(pr+1),'Талант',''],idx:`wp:0:${pr+1}`,m:2,apt:['Сила воли','Псайкерство'],own:false,tier:0,src:'Only War, стр. 90: 200 ОО × новый пси-рейтинг',group:'talent'});}
+    const rank=rankForXp(Number(actor.system?.experience?.used)||0),need=psyRankFor(pr+1),lock=!need||need>rank;
+    if(pr<10)extra.push({raw:[`Пси-рейтинг (${pr+1})`,200*(pr+1),'Талант',''],idx:`wp:0:${pr+1}`,m:2,apt:['Сила воли','Псайкерство'],own:false,tier:0,lock,
+      src:`Only War, стр. 90: 200 ОО × новый пси-рейтинг. Своё правило: не быстрее астропата RT — ${need?`пси-рейтинг ${pr+1} с ранга ${need}`:`пси-рейтинг ${pr+1} в RT недоступен`}${lock?' (пока закрыто)':''}.`,group:'talent'});}
   return [...extra,...skills,...tal];
 }
 function owView(actor,career,rank,left){
-  const rows=owRows(actor).map(x=>({...viewRow(actor,x.raw,x.idx,rank,true,left,VIA_CAREER),aptMatch:x.m,apt:x.apt,own:x.own,tier:x.tier||0,src:x.src||'',group:x.group}));
+  const rows=owRows(actor).map(x=>({...viewRow(actor,x.raw,x.idx,rank,!x.lock,left,VIA_CAREER),aptMatch:x.m,apt:x.apt,own:x.own,tier:x.tier||0,src:x.src||'',group:x.group}));
   return {ow:true,known:true,source:'Only War RU 1.05',rank,left,aptitudes:owAptitudes(actor),ranks:[],owSkills:rows.filter(r=>r.group==='skill'),owTalents:rows.filter(r=>r.group==='talent')};
 }
 const viewRow=(actor,raw,idx,rankNo,open,left,via)=>{const r=row(raw),p=advancePlan(actor,r,rankNo,via),chk=r.req?checkRequirements(actor,r.req):{ok:true,unmet:[],unknown:[],text:''};
@@ -159,6 +167,7 @@ function findRow(actor,idx){
   const [src,ri,j]=String(idx).split(':'),i=Number(ri),career=careerOf(actor);
   if(src==='ws'||src==='wt'||src==='wp'){if(!isOwCareer(career))throw Error('Эти строки — только для специальностей Only War.');
     const x=owRows(actor).find(r=>r.idx===String(idx));if(!x)throw Error('Неизвестное улучшение.');
+    if(x.lock)throw Error('Этот пси-рейтинг откроется на том же ранге, что и у астропата Rogue Trader.');
     return {r:row(x.raw),i:rankForXp(Number(actor.system?.experience?.used)||0)-1,via:VIA_CAREER};}
   if(src[0]==='e'){const id=src.slice(1);if(!elitesOf(actor).some(x=>x.id===id))throw Error('Этот элитный набор не взят.');
     const r=ELITE_BY_ID[id]?.rows?.[Number(j)];if(!r)throw Error('Неизвестное улучшение.');

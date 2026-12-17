@@ -42,6 +42,14 @@ test('псайкер: строка пси-рейтинга 200 × новый',()
   const a=actor('Санкционированный псайкер');a.flags.koronus.talents={x:{id:'x',name:'Пси-рейтинг (2)'}};
   const r=owRows(a).find(x=>/Пси-рейтинг/.test(x.raw[0]));assert.equal(r.raw[0],'Пси-рейтинг (3)');assert.equal(r.raw[1],600);
 });
+test('0.135.0: пси-рейтинг псайкера Only War — по рангам астропата RT',async()=>{
+  const {RANK_THRESHOLDS}=await import('../core/advance.mjs');
+  const a=actor('Санкционированный псайкер');a.flags.koronus.talents={x:{id:'x',name:'Пси-рейтинг (2)'}};
+  const r=owRows(a).find(x=>/Пси-рейтинг/.test(x.raw[0]));assert.ok(r.lock);
+  await assert.rejects(()=>buyCareerAdvance(a,r.idx),/астропата/);
+  a.system.experience.used=RANK_THRESHOLDS[1];a._source.system.experience.used=RANK_THRESHOLDS[1];
+  assert.ok(!owRows(a).find(x=>/Пси-рейтинг/.test(x.raw[0])).lock);
+});
 test('таланты Only War есть в справочнике',()=>{
   const n=new Set(talents.map(t=>t.name));for(const x of ['Шквал лазогня','Ледяное сердце','Неуклюжий','Бронник'].filter(x=>x!=='Неуклюжий'))assert.ok(n.has(x),x);
 });
