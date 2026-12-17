@@ -1,6 +1,6 @@
 // Подсказки на карте (как в Rogue Trader: Dark Heresy-подобных компьютерных играх): куда корабль может уйти манёвром
 // и какие клетки накрывает каждое орудие. Чистые функции без Foundry — рисует overlay.mjs.
-import {MANEUVERS,maneuverPlan,plotMove,turnStepOf,describeManeuver,liveStats,arcTo,weaponArcs,cellDistance,headingVector} from './rules.mjs';
+import {MANEUVERS,maneuverPlan,plotMove,turnStepOf,describeManeuver,liveStats,arcTo,weaponArcs,cellDistance,headingVector,pcLimits} from './rules.mjs';
 import {hazardsOnPath,HAZARD_STEP} from './zones.mjs';
 
 /** Сложность манёвра → цвет и подпись. */
@@ -88,4 +88,30 @@ export function groupByCell(options){
   options.forEach((o,i)=>{const k=`${o.end.x}:${o.end.y}`;let c=cells.get(k);if(!c){c={key:k,x:o.end.x,y:o.end.y,best:i,list:[]};cells.set(k,c);}
     c.list.push(i);if(easy(o)>easy(options[c.best]))c.best=i;});
   return [...cells.values()];
+}
+/**
+ * 0.125.0: варианты ПК-манёвра — все клетки, куда корабль может прийти за ход (от половины до полной скорости),
+ * с поворотами на 45° после «инерции». Тестов нет: цвет зелёный, оранжевый — путь через явление (его последствия наступят сами).
+ */
+export function pcManeuverOptions(s,start,rotation,{zones=[],cols=Infinity,rows=Infinity}={}){
+  const L=pcLimits(s),out=new Map();
+  const free={key:'free',label:'без теста',color:0x6fdc8c},warn={key:'hazard',label:'через явление',color:0xf09a4a};
+  const walk=(pos,rot,i,since,turns,path)=>{
+    if(i>=L.min){
+      const end={x:Math.max(0,Math.min(cols-1,pos.x)),y:Math.max(0,Math.min(rows-1,pos.y))},hazards=hazardsOnPath(zones,path);
+      const opt={input:{pc:true,dist:i,turns:turns.map(t=>({...t}))},label:`${i} ПЕ${turns.length?`, повороты: ${turns.map(t=>`${t.delta<0?'влево':'вправо'} после ${t.at}`).join(', ')}`:', прямо'}`,
+        kind:'standard',dist:i,turns,path:[...path],end,rotation:rot,mod:hazards.length?0:null,hazards:hazards.map(z=>z.id),difficulty:hazards.length?warn:free,notes:[],firePenalty:0,fallback:null};
+      const key=`${end.x}:${end.y}:${rot}`,prev=out.get(key);
+      const rank=o=>(o.mod==null?1:0)*1000-o.turns.length*10-o.dist*0.01;
+      if(!prev||rank(opt)>rank(prev))out.set(key,opt);
+    }
+    if(i>=L.max)return;
+    const [dx,dy]=headingVector(rot),np={x:pos.x+dx,y:pos.y+dy};
+    if(np.x<0||np.y<0||np.x>=cols||np.y>=rows)return;
+    const ni=i+1,ns=since+1,npath=[...path,np];
+    walk(np,rot,ni,ns,turns,npath);
+    if(L.canTurn&&ns>=L.inertia)for(const d of [-45,45])walk(np,(rot+d+360)%360,ni,0,[...turns,{at:ni,delta:d}],npath);
+  };
+  walk({...start},((Math.round(rotation/45)*45)%360+360)%360,0,0,[],[{...start}]);
+  return [...out.values()].sort((a,b)=>(b.mod??100)-(a.mod??100)||a.dist-b.dist);
 }

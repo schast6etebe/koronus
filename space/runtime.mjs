@@ -3,6 +3,7 @@
 import {shipyardOf,HULL_BY_ID} from '../factions/scripts/ships.mjs';
 import {ZONE_TYPES,HAZARD_STEP,hazardsOnPath,hazardFailure,zoneEffects} from './zones.mjs';
 import {crewRating,fleetsOf,shipsOf,applyBattleState} from '../factions/scripts/fleets.mjs';
+import {pcInvalid,pcLimits} from './rules.mjs';
 import {battleShip,escapeTurns,liveStats,arcTo,weaponArcs,plotMove,maneuverPlan,MANEUVERS,firingTarget,hitsFor,volleyDamage,armourFacing,applyHullDamage,applyCrit,
   cellDistance,componentStates,RAM_DIE,degrees,passed,loseCrewMorale,boardingTarget,hitRunTarget,hitRunDefence,EXTENDED,extendedOutcome,CRITS,headingVector,commandBonus,hasHolofield} from './rules.mjs';
 
@@ -141,6 +142,33 @@ const zoneRange=(s,t)=>{const a=s?.zoneMods?.maxRange,b=t?.zoneMods?.maxRange;re
 function turnOf(s){if(s.turn?.key!==roundKey())s.turn={key:roundKey(),fired:[]};return s.turn;}
 function shipCheck(s,base,label){return async()=>{const d=await rollF('1d100');return {roll:d.total,target:base,success:passed(base,d.total),degrees:Math.max(0,degrees(base,d.total)),label,die:d};};}
 
+/** 0.125.0: движение кораблей — «Как в ПК-игре» (без тестов, по умолчанию) или «По книге». */
+Hooks.once('init',()=>{game.settings.register('koronus','shipMovement',{name:'Космос: движение кораблей',hint:'Как в ПК-игре: от половины до полной скорости, поворот на 45° после прохода «инерции» клеток, без тестов Пилотирования. По книге: манёвры главы VIII с тестами.',scope:'world',config:true,type:String,choices:{pc:'Как в ПК-игре (без тестов)',book:'По книге (тесты Пилотирования)'},default:'pc'});});
+export const pcMovement=()=>{try{return !!game.settings.settings?.has?.('koronus.shipMovement')&&game.settings.get('koronus','shipMovement')!=='book';}catch{return false;}};
+/** ПК-манёвр: без тестов. Явления на пути срабатывают сами; пойманный приливом корабль стоит этот ход и освобождается. */
+async function pcManeuver(actor,s,token,input){
+  const turn=turnOf(s),lines=[],rolls=[],L=pcLimits(s);
+  if(s.effects.trapped){delete s.effects.trapped;turn.maneuvered=true;turn.maneuverMod=0;await saveState(actor,s);
+    return ChatMessage.create({speaker:ChatMessage.getSpeaker({token}),content:`<div class="kor-space-chat"><h3>${esc(s.name)}: манёвр</h3><p>Гравитационный прилив держит корабль: в этот ход он стоит на месте и вырывается к следующему.</p></div>`});}
+  const dist=input.dist??(input.full===false?L.min:L.max),turns=(input.turns||[]).map(t=>({at:Math.round(t.at),delta:Math.sign(t.delta)*45}));
+  const bad=pcInvalid(s,{dist,turns});if(bad)throw new Error(bad);
+  const start=cellOf(token),move=plotMove(start,token.rotation,{dist,turns});
+  for(const z of hazardsOnPath(zonesOf(),move.path)){const out=await hazardFailure(z,1,async f=>{const r=await rollF(f);rolls.push(r);return r.total;});lines.push(...out.lines);
+    if(out.damage){const hh=applyHullDamage(s,out.damage);if(hh.crit)lines.push(`Урон по полуразрушенному кораблю: ведущий применяет критическое попадание ${hh.crit}.`);}
+    if(out.trapped)s.effects.trapped=z.id;}
+  let d2=dist;if(s.base.straightBonus&&!turns.length){const b=await rollF(s.base.straightBonus);rolls.push(b);d2+=b.total;lines.push(`Орочий напор: +${b.total} ПЕ без поворота.`);}
+  const mv=d2===dist?move:plotMove(start,token.rotation,{dist:d2,turns});
+  const cols=Math.floor(S().width/grid())-1,rowsMax=Math.floor(S().height/grid())-1;
+  const end={x:Math.max(0,Math.min(cols,mv.position.x)),y:Math.max(0,Math.min(rowsMax,mv.position.y))};
+  if(end.x!==mv.position.x||end.y!==mv.position.y)lines.push('Корабль упёрся в край карты.');
+  await token.update({x:end.x*grid(),y:end.y*grid(),rotation:mv.rotation},{koronusSpace:true});
+  turn.maneuvered=true;turn.firePenalty=0;turn.maneuverMod=0;
+  refreshZones(s,end);
+  if(input.special==='evasive'){s.effects.evasive=-10;lines.push('Уклонение: −10 к стрельбе по кораблю и его собственной стрельбе до следующего хода.');}
+  lines.unshift(`Движение: ${d2} ПЕ${turns.length?`, повороты: ${turns.map(t=>`${t.delta>0?'вправо':'влево'} на 45° после ${t.at} ПЕ`).join(', ')}`:', прямо'}.`);
+  await saveState(actor,s);
+  await ChatMessage.create({speaker:ChatMessage.getSpeaker({token}),rolls,content:`<div class="kor-space-chat"><h3>${esc(s.name)}: манёвр</h3>${lines.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`});
+}
 handlers.maneuver={owner:true,async run({actorId,input}){
   const actor=game.actors.get(actorId),s=shipState(actor);
   if(!ownTurn(actor))throw new Error('Сейчас не ход этого корабля.');
@@ -148,6 +176,7 @@ handlers.maneuver={owner:true,async run({actorId,input}){
   if(s.hulk)throw new Error('Остов не маневрирует.');
   if(s.boarding)throw new Error('Корабль сцеплен абордажем: сначала расцепитесь.');
   const token=S().tokens.find(t=>t.actorId===actorId),live=liveStats(s),lines=[],rolls=[];
+  if(input?.pc||(pcMovement()&&input?.special!=='disengage'))return pcManeuver(actor,s,token,input||{});
   const probePlan=maneuverPlan(s,input,null);
   if(probePlan.kind==='invalid')throw new Error(probePlan.invalid);
   let test=null;const kind=probePlan.kind,def=MANEUVERS[kind];

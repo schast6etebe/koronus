@@ -409,3 +409,25 @@ export function extendedOutcome(s,id,{success,degrees:dos},param={}){
   if(id==='flankSpeed'){s.effects.flank=1+dos;out.push(`+${1+dos} ПЕ к движению в этом ходу.`);}
   return out;
 }
+
+// ---------- 0.125.0: движение «как в ПК-игре» (своё правило) ----------
+// Без тестов Пилотирования. Очки движения = скорость; за ход корабль проходит от половины скорости до полной.
+// Поворот на 45° — после того, как корабль прошёл по прямой «инерцию» клеток (в этом ходу, считая от начала хода или прошлого поворота).
+export const PC_INERTIA={transport:2,raider:1,frigate:1,lightCruiser:2,cruiser:3,battlecruiser:3,grandCruiser:4};
+/** Инерция корабля: по классу корпуса; манёвренность +20 и выше — на 1 меньше, −10 и ниже — на 1 больше (не меньше 1). */
+export function pcInertia(s){const live=liveStats(s),base=PC_INERTIA[s.hullClass]??3,m=Number(live.manoeuvrability)||0;
+  return Math.max(1,base-(m>=20?1:0)+(m<=-10?1:0));}
+export function pcLimits(s){const live=liveStats(s);let max=live.speed;if(s.effects?.flank)max+=s.effects.flank;
+  return {min:Math.max(1,Math.floor(live.speed/2)),max:Math.max(1,max),inertia:pcInertia(s),step:45,canTurn:live.canTurn};}
+/** Проверка пути ПК-манёвра: {dist, turns:[{at,delta}]}. Возвращает текст ошибки или null. */
+export function pcInvalid(s,{dist,turns=[]}){
+  const L=pcLimits(s);dist=Math.round(Number(dist));
+  if(!(dist>=L.min&&dist<=L.max))return `Путь — от ${L.min} до ${L.max} ПЕ.`;
+  if(turns.length&&!L.canTurn)return 'Манёвровые двигатели уничтожены: поворот невозможен.';
+  let last=0;for(const t of [...turns].sort((a,b)=>a.at-b.at)){
+    if(Math.abs(t.delta)!==45)return 'Поворот — на 45°.';
+    if(t.at<1||t.at>dist)return 'Поворот за пределами пути.';
+    if(t.at-last<L.inertia)return `Перед поворотом нужно пройти по прямой ${L.inertia} ПЕ.`;
+    last=t.at;}
+  return null;
+}

@@ -1,8 +1,10 @@
 // Панель космической битвы: управление ведущего и действия выбранного корабля.
+import {pcMovement} from './runtime.mjs';
+import {pcLimits} from './rules.mjs';
 import {spaceRequest,battleOf,shipState,isSpaceShip,battleChoices,liveStats,weaponArcs,arcTo,cellDistance,cellOf,MANEUVERS,HULL_BY_ID} from './runtime.mjs';
 import {thresholdEffects,escapeTurns,maxTurn,turnStepOf,freeTurnFrom,EXTENDED} from './rules.mjs';
 import {ZONE_TYPES,DENSITY} from './zones-runtime.mjs';
-import {maneuverOptions} from './preview.mjs';
+import {maneuverOptions,pcManeuverOptions} from './preview.mjs';
 import {showManeuverOptions,showCoverage,clearOverlay,COVERAGE_LEGEND} from './overlay.mjs';
 import {groupOfToken,CRAFT,ROLE_LABEL,WARHEADS,GUIDANCE,readyFor} from './ordnance-runtime.mjs';
 const {ApplicationV2,DialogV2}=foundry.applications.api;
@@ -94,8 +96,10 @@ class SpacePanel extends ApplicationV2{
   pickManeuver(i){if(!this.maneuverMode)return;this.maneuverMode.selected=i;this.render();}
   startManeuver(token){
     const s=shipState(token.actor),g=canvas.scene.grid.size,cell=cellOf(token);
-    const options=maneuverOptions(s,cell,token.rotation,{zones:battleOf()?.zones||[],cols:Math.floor(canvas.scene.width/g),rows:Math.floor(canvas.scene.height/g)});
-    this.maneuverMode={actorId:token.actorId,options,selected:options.findIndex(o=>o.kind==='standard'&&!o.turns.length&&o.input.full)};
+    const pc=pcMovement(),args=[s,cell,token.rotation,{zones:battleOf()?.zones||[],cols:Math.floor(canvas.scene.width/g),rows:Math.floor(canvas.scene.height/g)}];
+    const options=pc?pcManeuverOptions(...args):maneuverOptions(...args);
+    const straight=pc?options.filter(o=>!o.turns.length).sort((a,b)=>b.dist-a.dist)[0]:null;
+    this.maneuverMode={actorId:token.actorId,options,pc,limits:pc?pcLimits(s):null,selected:pc?options.indexOf(straight):options.findIndex(o=>o.kind==='standard'&&!o.turns.length&&o.input.full)};
     this.render();
   }
   async act(ev,b){
@@ -149,6 +153,19 @@ class SpacePanel extends ApplicationV2{
 }
 /** Список вариантов манёвра: щелчок по строке или по метке на карте выбирает вариант. */
 function maneuverBlock(m){
+  if(m.pc)return pcManeuverBlock(m);
+  return bookManeuverBlock(m);
+}
+/** 0.125.0: панель ПК-манёвра — без тестов и смены скорости. */
+function pcManeuverBlock(m){
+  const o=m.options[m.selected],L=m.limits||{};
+  return `<div class="ksp-maneuver"><h4>Манёвр: выберите клетку на карте</h4>
+    <div class="ksp-legend"><span><i style="background:#6fdc8c"></i>можно</span><span><i style="background:#f09a4a"></i>через явление</span><small>Путь ${L.min}–${L.max} ПЕ. Поворот на 45° после ${L.inertia} ПЕ по прямой (инерция корабля). Тестов нет. «+N» — в клетку можно прийти другим курсом: щёлкните клетку и выберите стрелку курса. Явление на пути срабатывает само.</small></div>
+    ${o?`<div class="ksp-pick-info"><b>${esc(o.label)}</b><small>${o.hazards.length?'Через явление: последствия наступят при проходе.':'Корабль точно окажется здесь.'}</small></div>`:''}
+    <div class="ksp-row">${btn('maneuverGo','fa-route','Выполнить','',o?'':'disabled')}${btn('maneuverGo','fa-person-running','Уклонение (−10) по этому пути','',o?'data-special="evasive"':'disabled')}</div>
+    <div class="ksp-row">${btn('maneuverCancel','fa-xmark','Отмена')}</div></div>`;
+}
+function bookManeuverBlock(m){
   const o=m.options[m.selected];
   const legend=[['без теста','#6fdc8c'],['+10','#9fe07a'],['+0','#f0d25a'],['−10','#f09a4a'],['−20','#e0534a']];
   return `<div class="ksp-maneuver"><h4>Манёвр: выберите конечную клетку на карте</h4>
