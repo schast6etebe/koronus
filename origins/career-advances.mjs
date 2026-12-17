@@ -16,6 +16,10 @@ const MOD='koronus';
 export const ALT_RANK_BY_ID=Object.fromEntries(ALT_RANKS.map(a=>[a.id,a]));
 export const VIA_CAREER='Улучшение рода деятельности';
 export const VIA_FREE='Свободная трата опыта';
+export const VIA_SKIPPED='Элитное улучшение с пропущенного ранга (×2, разрешил ведущий)';
+/** 0.136.0: по книге («Чёрные рынки», «Руководство по персонажам-тау») улучшения пропущенного ранга — элитные: с разрешения ведущего, цена по умолчанию вдвое выше. */
+const skippedRaw=raw=>{const r=row(raw);return [r.name,r.cost*2,r.type,r.req];};
+const isGM=()=>!!globalThis.game?.user?.isGM;
 /** 0.128.0: правило мира «Свободная трата опыта» (настройка koronus.freeXp; без настройки — выключено). */
 export function freeXpOn(){const g=globalThis.game;if(!g?.settings?.settings?.has?.('koronus.freeXp'))return false;try{return !!g.settings.get('koronus','freeXp');}catch{return false;}}
 const CAREER_NAMES=()=>Object.keys(CAREER_TABLES);
@@ -95,7 +99,7 @@ export function careerAdvanceView(actor,src='own'){
         const free=i+1<=rank&&!p.owned&&!p.blocked&&r.cost<=left;
         return {...r,idx:`${def?def.id:'c'}:${i}:${j}`,kind:p.kind,choose:!!p.choose,owned:p.owned,reqOk:chk.ok,reqLabel:requirementLabel(chk),canBuy:free&&chk.ok,needsGM:free&&!chk.ok};}),
       // 0.129.0: базовая таблица ранга, заменённого альтернативным, открывается со следующего ранга.
-      base:def&&table?.ranks?.[i]?{open:rank>i+1,opensAt:i+2,rows:(table.ranks[i]||[]).map((r,j)=>[r,j]).filter(([r])=>real(r)).map(([r,j])=>viewRow(actor,r,`c:${i}:${j}`,i+1,rank>i+1,left,VIA_CAREER))}:null});
+      base:def&&table?.ranks?.[i]?{open:rank>i+1,opensAt:i+2,elite:true,rows:(table.ranks[i]||[]).map((r,j)=>[r,j]).filter(([r])=>real(r)).map(([r,j])=>skippedView(actor,r,`b:${i}:${j}`,i+1,rank>i+1,left))}:null});
   }
   // 0.130.0: таблицы взятых элитных наборов — открыты всегда, покупка записывается на текущий ранг.
   const elites=eliteSections(actor,rank,left);
@@ -142,6 +146,9 @@ function owView(actor,career,rank,left){
   const rows=owRows(actor).map(x=>({...viewRow(actor,x.raw,x.idx,rank,!x.lock,left,VIA_CAREER),aptMatch:x.m,apt:x.apt,own:x.own,tier:x.tier||0,src:x.src||'',group:x.group}));
   return {ow:true,known:true,source:'Only War RU 1.05',rank,left,aptitudes:owAptitudes(actor),ranks:[],owSkills:rows.filter(r=>r.group==='skill'),owTalents:rows.filter(r=>r.group==='talent')};
 }
+/** Строка пропущенного ранга: цена ×2; игроку — только запрос ведущему, ведущий покупает сразу. */
+const skippedView=(actor,raw,idx,rankNo,open,left)=>{const x=skippedRaw(raw),v=viewRow(actor,x,idx,rankNo,open,left,VIA_SKIPPED),ok=open&&!v.owned&&!v.blocked&&v.cost<=left;
+  return {...v,elite:true,canBuy:ok&&v.reqOk&&isGM(),needsGM:ok&&!(v.reqOk&&isGM())};};
 const viewRow=(actor,raw,idx,rankNo,open,left,via)=>{const r=row(raw),p=advancePlan(actor,r,rankNo,via),chk=r.req?checkRequirements(actor,r.req):{ok:true,unmet:[],unknown:[],text:''};
   const ok=open&&!p.owned&&!p.blocked&&r.cost<=left;
   return {...r,idx,kind:p.kind,choose:!!p.choose,owned:p.owned,reqOk:chk.ok,reqLabel:requirementLabel(chk),canBuy:ok&&chk.ok,needsGM:ok&&!chk.ok};};
@@ -176,15 +183,19 @@ function findRow(actor,idx){
     const r=src[0]==='k'?CAREER_TABLES[CAREER_NAMES()[Number(src.slice(1))]]?.ranks?.[i]?.[Number(j)]:ALT_RANK_BY_ID[src.slice(1)]?.rows?.[Number(j)];
     if(!r)throw Error('Неизвестное улучшение.');if(src[0]==='f'&&i+1!==(Number(ALT_RANK_BY_ID[src.slice(1)].minRank)||1))throw Error('Неверный ранг.');
     return {r:row(r),i,via:VIA_FREE};}
+  if(src==='b'){const alt=altRanksOf(actor).find(x=>Number(x.rank)===i+1);if(!alt)throw Error('Этот ранг не заменён альтернативным.');
+    if(rankForXp(Number(actor.system?.experience?.used)||0)<=i+1)throw Error(`Этот ранг заменён альтернативным; его обычная таблица откроется с ранга ${i+2}.`);
+    const r=CAREER_TABLES[career]?.ranks?.[i]?.[Number(j)];if(!r)throw Error('Неизвестное улучшение.');return {r:row(skippedRaw(r)),i,via:VIA_SKIPPED,skipped:true};}
   if(src==='c'){const alt=altRanksOf(actor).find(x=>Number(x.rank)===i+1);
-    if(alt&&rankForXp(Number(actor.system?.experience?.used)||0)<=i+1)throw Error(`Этот ранг заменён альтернативным; его обычная таблица откроется с ранга ${i+2}.`);
+    if(alt)throw Error(`Этот ранг заменён альтернативным; улучшения его обычной таблицы покупаются только как элитные (с ранга ${i+2}, по разрешению ведущего, вдвое дороже).`);
     const r=CAREER_TABLES[career]?.ranks?.[i]?.[Number(j)];if(!r)throw Error('Неизвестное улучшение.');return {r:row(r),i};}
   const alt=altRanksOf(actor).find(x=>x.id===src&&Number(x.rank)===i+1);if(!alt)throw Error('Этот альтернативный ранг не выбран.');
   const r=ALT_RANK_BY_ID[src].rows[Number(j)];if(!r)throw Error('Неизвестное улучшение.');return {r:row(r),i};
 }
 export async function buyCareerAdvance(actor,idx,{specialization,force=false}={}){
-  const {r,i,via=VIA_CAREER,elite}=findRow(actor,idx),rank=rankForXp(Number(actor.system.experience?.used)||0);
+  const {r,i,via=VIA_CAREER,elite,skipped}=findRow(actor,idx),rank=rankForXp(Number(actor.system.experience?.used)||0);
   if(r.req&&!force&&!globalThis.game?.user?.isGM){const chk=checkRequirements(actor,r.req);if(!chk.ok)throw Error(`Требования не выполнены (${requirementLabel(chk)}). Отметьте «Просить разрешение ГМ».`);}
+  if(skipped&&!force&&!globalThis.game?.user?.isGM)throw Error('Улучшения с пропущенного ранга — элитные: нужно разрешение ведущего (кнопка «Запросить»).');
   if(i+1>rank)throw Error(`Ранг ${i+1} ещё не открыт.`);
   const p=advancePlan(actor,r,i+1,via);if(p.owned)throw Error('Это улучшение уже куплено.');if(p.blocked)throw Error('Сначала купите предыдущую ступень умения.');
   const s0=String(idx).split(':')[0],form={...p.form,tableChecked:true};if(s0!=='c'&&via===VIA_CAREER)form.altRank=s0;if(elite)form.elite=elite;if(p.choose){if(!specialization)throw Error('Укажите специализацию таланта.');form.specialization=specialization;}

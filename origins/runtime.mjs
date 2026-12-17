@@ -1,4 +1,4 @@
-import {xenosCareer,xenosFate,isOrkCareer} from './xenos.mjs';
+import {xenosCareer,xenosFate,isOrkCareer,OW_SCAR_ROLLS} from './xenos.mjs';
 import {talentRank} from '../talents/model.mjs';
 import {originEffects,confirmedOriginChoice,initialWounds,homeFate} from './catalog.mjs';
 import {owPath} from './only-war-careers.mjs';
@@ -65,5 +65,8 @@ export function applyOriginDerived(actor){
   }
   const renegade=actor.getFlag?.('koronus','stormRolls')?.career?.renegadeCorruption?.value;
   if(confirmedOriginChoice(actor,'career')==='Навигатор'&&actor.getFlag?.('koronus','originSelections')?.career?.house==='renegade'&&Number.isInteger(renegade)&&renegade>=1&&renegade<=5)system.corruption=Number(system.corruption||0)+renegade;
+  // 0.136.0: стартовые порча и безумие Only War (псайкер 1к5, «Осквернённые» и «Сломленные потерями» 1к10).
+  for(const [row,table] of Object.entries(OW_SCAR_ROLLS)){const name=confirmedOriginChoice(actor,row),d=table[name];if(!d)continue;
+    const v=actor.getFlag?.('koronus','stormRolls')?.[row]?.[d.id]?.value;if(Number.isInteger(v)&&v>=1&&v<=d.max)system[d.type]=Number(system[d.type]||0)+v;}
   if(isOrkCareer(xenosCareer(actor)))system.corruption=0;
 }

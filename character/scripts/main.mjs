@@ -159,7 +159,7 @@ function sourceName(actor) {
   return rows.map(({key,label,options})=>{
     const value=String(path[key]?.value??'');
     const confirmed=actor.getFlag(MOD,'originConfirmed')?.[key]===value && !!value;
-    return {key,label,value,confirmed,isHomeWorld:key===homeRow,branches:originBranches(actor,key),pending:key==='career'&&xenosCareer(actor,{draft:true})?xenosDescription(actor):key==='career'&&isOwCareer(value)?owDescription(actor):OW_ROW_KEYS.includes(key)?`${regimentDescription(key,value)||ORIGIN_PENDING[key]} Очки полка: ${points} из ${budget}${points>budget?' — больше нормы, нужно согласие ведущего':''}.`:isStormChoice(actor,key)?stormDescription(actor,key):ORIGIN_PENDING[key],storm:isStormChoice(actor,key),stormRolls:key==='career'?xenosRolls(actor):stormRolls(actor,key),psychicGuide:key==='legacy'&&value==='Ведьмина кровь'&&actor.getFlag(MOD,'originSelections')?.legacy?.stormPath==='Неоспоримая чистота',
+    return {key,label,value,confirmed,isHomeWorld:key===homeRow,branches:originBranches(actor,key),pending:key==='career'&&xenosCareer(actor,{draft:true})?xenosDescription(actor):key==='career'&&isOwCareer(value)?owDescription(actor):OW_ROW_KEYS.includes(key)?`${regimentDescription(key,value)||ORIGIN_PENDING[key]} Очки полка: ${points} из ${budget}${points>budget?' — больше нормы, нужно согласие ведущего':''}.`:isStormChoice(actor,key)?stormDescription(actor,key):ORIGIN_PENDING[key],storm:isStormChoice(actor,key),stormRolls:(key==='career'||key==='owDrawback')?xenosRolls(actor,key):stormRolls(actor,key),psychicGuide:key==='legacy'&&value==='Ведьмина кровь'&&actor.getFlag(MOD,'originSelections')?.legacy?.stormPath==='Неоспоримая чистота',
       conscript:key==='trialsAndTravails'&&value==='Насильственная вербовка',
       conscriptChoice:actor.getFlag(MOD,'originSelections')?.trialsAndTravails?.conscriptChoice||'',
       canChooseMutation:key==='lureOfTheVoid'&&value==='Скверна'&&actor.getFlag(MOD,'originSelections')?.lureOfTheVoid?.path==='mutant',
@@ -1144,7 +1144,7 @@ Hooks.once('init',()=>{
         return !selections[branch.id]||!branch.options.some(option=>option.id===selections[branch.id]);
       });
       if(missing.length)return ui.notifications.warn('Завершите выбор: '+missing.map(row=>row.label).join(', '));
-      if(key==='career'&&xenosRolls(this.actor).some(r=>!r.ready))return ui.notifications.warn('Сначала выполните броски: '+xenosRolls(this.actor).filter(r=>!r.ready).map(r=>r.label).join(', ')+'.');
+      if((key==='career'||key==='owDrawback')&&xenosRolls(this.actor,key).some(r=>!r.ready))return ui.notifications.warn('Сначала выполните броски: '+xenosRolls(this.actor,key).filter(r=>!r.ready).map(r=>r.label).join(', ')+'.');
       if(key==='career'&&xenosCareer(this.actor,{draft:true})&&xenosCareer(this.actor,{draft:true})!=='Воин Огня тау'&&!this.actor.getFlag(MOD,'originFateDie'))return ui.notifications.warn('Бросьте начальную судьбу в блоке под происхождением, затем подтвердите карьеру.');
       if(key==='career'&&selections.telepathy1&&selections.telepathy1===selections.telepathy2&&selections.telepathy1!=='none')return ui.notifications.warn('Два начальных приёма Телепатии должны быть разными.');
       if(key==='career'&&selections.implant1&&selections.implant1!=='none'&&selections.implant1===selections.implant2)return ui.notifications.warn('Выберите два разных стартовых импланта.');

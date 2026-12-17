@@ -68,7 +68,11 @@ export function withOriginAssets(actor,row){
     const definition=implantDefinition(implant);
     if(definition)implant.standardFeatures={profileId:definition.id,source:definition.source,effects:definition.effects,schema:1};
     data.cyber.push(implant);};
-  if(row==='career'&&value==='Техножрец-машиновед')for(const key of ['implant1','implant2'])owImplant(key,'good','Стартовый имплант техножреца (Only War); снимется при отмене специальности.');
+  if(row==='career'&&value==='Техножрец-машиновед'){
+    const miu=IMPLANT_BY_ID.miu;
+    if(miu){const implant=cleanImplant({id:id(),name:miu.name,profileId:miu.id,quality:'good',location:miu.location?.[0]||'',status:'installed',installed:true,active:true,parameters:{},resources:structuredClone(miu.resources||{}),originRow:row,notes:'Блок мыслеуправления хорошего качества — по книге техножрец-машиновед начинает с ним (Only War, стр. 93).'});
+      const definition=implantDefinition(implant);if(definition)implant.standardFeatures={profileId:definition.id,source:definition.source,effects:definition.effects,schema:1};data.cyber.push(implant);}
+    for(const key of ['implant1','implant2'])owImplant(key,'good','Стартовый имплант техножреца (Only War); снимется при отмене специальности.');}
   if(row==='owEquipment'&&value==='Кибернетические улучшения'){if(selections.cy==='one')owImplant('cy1','good','Доктрина «Кибернетические улучшения» (Only War).');else{owImplant('cy1','common','Доктрина «Кибернетические улучшения» (Only War).');owImplant('cy2','common','Доктрина «Кибернетические улучшения» (Only War).');}}
   if(row==='career'&&value==='Эксплоратор')for(const key of ['implant1','implant2']){
     const profile=IMPLANT_BY_ID[selections[key]];

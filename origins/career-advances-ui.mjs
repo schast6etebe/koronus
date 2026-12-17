@@ -40,7 +40,7 @@ function renderStats(v){
   return stats;
 }
 const rowHtml=x=>`<tr><td>${esc(x.name)}</td><td>${x.cost}</td><td><small>${esc(x.type)}${x.kind==='manual'?' · запись':''}${x.req?` · <span style="color:${x.reqOk?'#6a9':'#c75'}">${esc(x.reqLabel)}</span>`:''}</small></td><td>${x.owned?'✓':x.canBuy?`<button type="button" data-buy="${x.idx}" data-choose="${x.choose?1:''}">Купить</button>`:x.needsGM?`<label style="font-size:10px"><input type="checkbox" data-ask-check="${x.idx}"> просить разрешение ГМ</label><button type="button" data-ask="${x.idx}" data-choose="${x.choose?1:''}" disabled>Запросить</button>`:''}</td></tr>`;
-const baseHtml=r=>!r.base?'':r.base.open?`<p style="font-size:11px;margin:6px 0 2px"><b>Обычная таблица ранга ${r.rank}</b> — открыта, т. к. персонаж уже на ранге ${r.base.opensAt} или выше.</p><table style="width:100%">${r.base.rows.map(rowHtml).join('')}</table>`
+const baseHtml=r=>!r.base?'':r.base.open?`<p style="font-size:11px;margin:6px 0 2px"><b>Обычная таблица ранга ${r.rank} — элитные улучшения с пропущенного ранга</b>: цена вдвое выше табличной, берутся с разрешения ведущего (по книге).</p><table style="width:100%">${r.base.rows.map(rowHtml).join('')}</table>`
   :`<p style="font-size:11px;margin:6px 0 2px;opacity:.75">Обычная таблица ранга ${r.rank} откроется с ранга ${r.base.opensAt}.</p>`;
 function renderRanks(v){
   const ranks=v.ranks.map(r=>`<details${r.open?' open':''}><summary>Ранг ${r.rank}${r.alt?` — альтернативный ранг «${esc(r.alt.name)}» (${esc(r.alt.source)})`:''}${r.open?'':' (закрыт)'}</summary>
@@ -77,7 +77,7 @@ export async function careerAdvanceDialog(actor){
       if(pick.stat){await buyCareerStat(actor,pick.stat);ui.notifications.info(`${STATS[pick.stat]} повышена.`);continue;}
       let specialization;
       if(pick.choose){specialization=await foundry.applications.api.DialogV2.prompt({window:{title:'Специализация'},content:'<label>Специализация таланта <input name="s" autofocus></label>',ok:{callback:(e,b)=>b.form.elements.s.value.trim()}}).catch(()=>null);if(!specialization)continue;}
-      if(pick.ask){const row=[...v.ranks.flatMap(r=>[...r.rows,...(r.base?.rows||[])]),...(v.elites||[]).flatMap(e=>e.rows),...(v.owSkills||[]),...(v.owTalents||[])].find(x=>x.idx===pick.ask);await requestTalentApproval(actor,{idx:pick.ask,specialization,cost:row?.cost,rank:Number(pick.ask.split(':')[1])+1,label:row?.name||'улучшение',req:row?.req||'',check:row?.reqLabel||''});ui.notifications.info('Запрос отправлен ведущему.');continue;}
+      if(pick.ask){const row=[...v.ranks.flatMap(r=>[...r.rows,...(r.base?.rows||[])]),...(v.elites||[]).flatMap(e=>e.rows),...(v.owSkills||[]),...(v.owTalents||[])].find(x=>x.idx===pick.ask);await requestTalentApproval(actor,{idx:pick.ask,specialization,cost:row?.cost,rank:Number(pick.ask.split(':')[1])+1,label:row?.name||'улучшение',req:row?.req||'',check:row?.reqLabel||'',elite:pick.ask.startsWith('b:')});ui.notifications.info('Запрос отправлен ведущему.');continue;}
       const p=await buyCareerAdvance(actor,pick.buy,{specialization});ui.notifications.info(`Куплено: ${p.form.label} (${p.form.cost} ОО).`);
     }catch(e){ui.notifications.warn(e.message||String(e));}
   }
@@ -192,8 +192,8 @@ async function postRequest(actor,request,html){
     flags:{[MOD]:{advanceRequest:{...request,actorUuid:actor.uuid,actorName:actor.name,userId:game.user.id,status:'pending'}}}});
 }
 /** Запрос ведущему: улучшение/талант без выполненных требований. */
-export async function requestTalentApproval(actor,{talent,specialization='',cost,rank,label,req,check,idx=''}){
-  return postRequest(actor,{kind:'reqTalent',talent,specialization,cost,rank,label,idx},`<p><b>${esc(actor.name)}</b> просит разрешения взять «${esc(label)}» (${Number(cost)||0} ОО) без выполненных требований.</p><p><small>Требования: ${esc(req)}<br>${esc(check)}</small></p>`);
+export async function requestTalentApproval(actor,{talent,specialization='',cost,rank,label,req,check,idx='',elite=false}){
+  return postRequest(actor,{kind:'reqTalent',talent,specialization,cost,rank,label,idx,elite},elite?`<p><b>${esc(actor.name)}</b> просит разрешения взять «${esc(label)}» как элитное улучшение с пропущенного ранга за ${Number(cost)||0} ОО (вдвое дороже таблицы, по книге).</p>`+`<p><small>Требования: ${esc(req)}<br>${esc(check)}</small></p>`:`<p><b>${esc(actor.name)}</b> просит разрешения взять «${esc(label)}» (${Number(cost)||0} ОО) без выполненных требований.</p><p><small>Требования: ${esc(req)}<br>${esc(check)}</small></p>`);
 }
 export async function requestAltRank(actor){
   const career=careerOf(actor),have=altRanksOf(actor);
@@ -251,7 +251,7 @@ export async function approveAdvanceRequest(message,req){
   if(req.kind==='reqTalent'){
     if(req.idx){const {buyCareerAdvance}=await import('./career-advances.mjs');await buyCareerAdvance(actor,req.idx,{specialization:req.specialization,force:true});}
     else await applyPurchase(actor,{type:'talent',talent:req.talent,specialization:req.specialization,cost:Number(req.cost)||0,rank:Number(req.rank)||1,label:req.label,approvedByGM:true});
-    result=`Одобрено ведущим: «${req.label}» (${Number(req.cost)||0} ОО) без выполненных требований.`;
+    result=req.elite?`Одобрено ведущим: «${req.label}» (${Number(req.cost)||0} ОО) — элитное улучшение с пропущенного ранга.`:`Одобрено ведущим: «${req.label}» (${Number(req.cost)||0} ОО) без выполненных требований.`;
     await message.update({content:message.content.replace(/<p class="kor-gm-only">[\s\S]*?<\/p>/,`<p><b>${esc(result)}</b></p>`),[`flags.${MOD}.advanceRequest.status`]:'approved'});return;
   }
   if(req.kind==='alt'){

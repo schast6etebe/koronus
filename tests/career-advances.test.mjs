@@ -48,14 +48,21 @@ test('особое улучшение: ведущий меняет цену, т�
   assert.ok(Object.values(a.flags.koronus.talents).some(t=>t.name==='Мнемоник'));
   assert.equal(a.flags.koronus.xpHistory.at(-1).via,'Особое улучшение (одобрено ведущим)');
 });
-test('0.129.0: обычная таблица ранга под альтернативным открывается со следующего ранга',async()=>{
+test('0.136.0: таблица пропущенного ранга — элитные улучшения: открываются со следующего ранга, цена ×2, только с разрешения ведущего',async()=>{
   const a=actor('Эксплоратор');a.system.experience.used=7000;a._source.system.experience.used=7000;
   const arch=ALT_RANKS.find(x=>x.name==='Архиеретех');a.flags.koronus.altRanks=[{id:arch.id,rank:2}];
-  let v=careerAdvanceView(a);assert.ok(v.ranks[1].base&&!v.ranks[1].base.open);assert.ok(v.ranks[1].base.rows.every(r=>!r.canBuy));
-  await assert.rejects(buyCareerAdvance(a,'c:1:0'),/ранга 3/);
+  let v=careerAdvanceView(a);assert.ok(v.ranks[1].base&&!v.ranks[1].base.open);assert.ok(v.ranks[1].base.rows.every(r=>!r.canBuy&&!r.needsGM));
+  await assert.rejects(buyCareerAdvance(a,'b:1:0'),/ранга 3/);
+  await assert.rejects(buyCareerAdvance(a,'c:1:0'),/элитные/);
   a.system.experience.used=10000;a._source.system.experience.used=10000;
-  v=careerAdvanceView(a);assert.ok(v.ranks[1].base.open);assert.equal(v.ranks[1].rows.length,arch.rows.length);
-  const row=v.ranks[1].base.rows.find(r=>r.canBuy&&r.kind!=='manual'&&!r.choose);
-  await buyCareerAdvance(a,row.idx);assert.equal(a.system.experience.used,10000+row.cost);
+  v=careerAdvanceView(a);assert.ok(v.ranks[1].base.open&&v.ranks[1].base.elite);assert.equal(v.ranks[1].rows.length,arch.rows.length);
+  const plain=CAREER_TABLES['Эксплоратор'].ranks[1];
+  const row=v.ranks[1].base.rows.find(r=>r.reqOk&&r.kind!=='manual'&&!r.choose&&r.cost<=2000&&!r.owned);
+  assert.ok(row.canBuy&&!row.needsGM,'ведущий покупает сразу');
+  globalThis.game.user.isGM=false;
+  const pv=careerAdvanceView(a).ranks[1].base.rows.find(r=>r.idx===row.idx);assert.ok(pv.needsGM&&!pv.canBuy,'игроку — только запрос ведущему');
+  const base=plain.find(x=>x[0]===row.name);assert.equal(row.cost,base[1]*2,'цена вдвое выше табличной');
+  await assert.rejects(buyCareerAdvance(a,row.idx),/разрешение ведущего/);globalThis.game.user.isGM=true;
+  await buyCareerAdvance(a,row.idx,{force:true});assert.equal(a.system.experience.used,10000+row.cost);
   assert.equal(a.flags.koronus.xpHistory.at(-1).rank,2);
 });
