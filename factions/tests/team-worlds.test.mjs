@@ -34,7 +34,7 @@ test('мир: значения по умолчанию, картинка зав�
   assert.throws(()=>upsertWorld(data,{id:w.id,name:'Другое'}),/закрыт/);assert.throws(()=>deleteWorld(data,w.id),/закрыт/);
   assert.throws(()=>toggleWorldLock(data,w.id),/ведущий/);
   upsertWorld(data,{id:w.id,name:'Другое'},{isGM:true});assert.equal(data.worlds[0].locked,true);
-  const v=worldsView(data,{canEdit:true});assert.equal(v[0].editable,false);assert.equal(v[0].chips.length,Object.keys(WORLD_PARAMS).length-1);
+  const v=worldsView(data,{canEdit:true});assert.equal(v[0].editable,false);assert.equal(v[0].chips.length,Object.keys(WORLD_PARAMS).length-4,'без опасности и пустых особенностей');
   assert.equal(worldsView(data,{canEdit:true,isGM:true})[0].editable,true);
 });
 
@@ -44,4 +44,13 @@ test('корабельные должности: у каждой есть пре
   assert.ok(SHIP_ROLES.every(r=>r.benefit&&r.desc&&r.rank>=1&&r.rank<=4));
   assert.match(SHIP_ROLES.find(r=>r.key==='captain').benefit,/Ни шагу назад/);
   const v=rolesView({});assert.equal(v.ship.find(r=>r.key==='navigator').title,'Проводник по Варпу');assert.equal(v.ship[0].rank,'Первый ранг');
+});
+
+test('мир 0.123.2: до трёх особенностей, всё на поверхности крутится вместе с ней', ()=>{
+  const svg=worldSvg({id:'s',name:'Шрам',cls:'war',feature:'scar',feature2:'ruins',feature3:'shield',population:'dense'});
+  assert.ok(svg.includes('stroke="#ff6a2b"'),'шрам');assert.ok(svg.includes('stroke="#7fff9e"'),'руины');assert.ok(svg.includes('stroke-dasharray="7 3 2 3"'),'щит');
+  const surface=svg.split('class="gwd-holo-surface"');
+  assert.ok(surface.length>=3,'огни городов — в своём вращающемся слое');
+  assert.ok(surface[1].includes('#ff6a2b')&&surface[1].includes('#ff5a3c'),'шрам и пожары внутри вращающейся поверхности');
+  assert.ok(svg.includes('night'),'огни только на ночной стороне');
 });
