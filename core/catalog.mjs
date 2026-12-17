@@ -14,8 +14,8 @@ const governing={
 const specialties={speakLanguage:Object.keys(LANGUAGE_NAMES),drive:Object.keys(DRIVE_NAMES),
  navigation:['surface','stellar','warp'], pilot:['personal','flyers','spacecraft'], performer:['singer','dancer','storyteller'],
  secretTongue:['rogueTrader','underdeck','military'],ciphers:['rogueTrader','underworld'],
- trade:['armourer','explorator','shipwright'],commonLore:['imperium','imperialNavy','war','orks'],
- scholasticLore:['astromancy','beasts','philosophy'],forbiddenLore:['daemonology','warp','xenos']};
+ trade:['armourer','explorator','shipwright'],commonLore:['imperium','imperialNavy','war','orks','navisNobilite'],
+ scholasticLore:['astromancy','beasts','philosophy'],forbiddenLore:['daemonology','warp','xenos','navigators']};
 for(const [key,entries] of Object.entries(STORM_SPECIALITIES))specialties[key]=[...new Set([...(specialties[key]||[]),...Object.keys(entries)])];
 for(const [key,entries] of Object.entries(TAU_SPECIALITIES))specialties[key]=[...new Set([...(specialties[key]||[]),...Object.keys(entries)])];
 const keyed=(keys,value)=>Object.fromEntries(keys.map(key=>[key,value(key)]));

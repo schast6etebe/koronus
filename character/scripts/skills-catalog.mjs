@@ -45,7 +45,7 @@ export const OTHER_SPECIALITIES=Object.freeze({
   underworld:'Подполье',adeptusArbites:'Адептус Арбитес',adeptusMechanicus:'Адептус Механикус',
   administratum:'Администратум',ecclesiarchy:'Экклезиархия',imperialCreed:'Имперское кредо',
   imperialGuard:'Имперская гвардия',imperialNavy:'Имперский флот',imperium:'Империум',
-  koronusExpanse:'Простор Коронус',navisNobilite:'Навигаторские дома',rogueTraders:'Вольные торговцы',
+  koronusExpanse:'Простор Коронус',navisNobilite:'Навис Нобилите',navigators:'Навигаторы',rogueTraders:'Вольные торговцы',
   orks:'Орки',tech:'Технологии',war:'Война',warp:'Варп',surface:'Поверхность',stellar:'Звёздная навигация',
   military:'Военный',navigator:'Навигатор',underdeck:'Нижние палубы',archeotech:'Археотехника',
   cultMechanicus:'Культ Машины',technomat:'Техномат',
