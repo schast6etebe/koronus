@@ -78,3 +78,14 @@ export function weaponCoverage(weapon,slot,hullClass,cell,rotation,{cols=200,row
   return out;
 }
 export const SLOT_COLOR={prow:0xf0c64a,dorsal:0x7fd1ff,port:0xff6b6b,starboard:0x5fe08a,keel:0xc792ea};
+/**
+ * 0.124.0: варианты по конечным клеткам — одна метка на клетку. best — самый лёгкий курс (без теста, потом с лучшим модификатором,
+ * потом с меньшим числом поворотов); list — индексы всех курсов этой клетки.
+ */
+export function groupByCell(options){
+  const easy=o=>(o.mod==null?1000:o.mod)*10-o.turns.length;
+  const cells=new Map();
+  options.forEach((o,i)=>{const k=`${o.end.x}:${o.end.y}`;let c=cells.get(k);if(!c){c={key:k,x:o.end.x,y:o.end.y,best:i,list:[]};cells.set(k,c);}
+    c.list.push(i);if(easy(o)>easy(options[c.best]))c.best=i;});
+  return [...cells.values()];
+}
