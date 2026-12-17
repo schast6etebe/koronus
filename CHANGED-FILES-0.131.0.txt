@@ -1,0 +1,8 @@
+CHANGED-FILES-0.131.0.txt
+IMPLEMENTATION-0.131.0.md
+cyber/catalog.mjs
+system.json
+tests/only-war-gear-0131.test.mjs
+weapons/only-war-ammunition.mjs
+weapons/round-effects.mjs
+weapons/upgrades.mjs

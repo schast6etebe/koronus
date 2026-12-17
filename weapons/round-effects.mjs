@@ -34,6 +34,7 @@ export const ROUND_EFFECTS=Object.freeze({
   blackSlugs:{dmg:1,pen:2,remove:['scatter']},
   blackToxicPromethium:{add:['toxic']},
   blackFuzeline:{type:'Взрывной',byClass:{'Пистолет':0,'Основное':1,'Тяжёлое':3}},
+  owPoisonArrows:{add:['toxic'],manual:'Отравленное (2).'},
   faithBlessed:{add:['sanctified']},
   faithCapacitor:{dmg:-1,add:['shocking']},
   faithDragonfire:{dmg:-1,add:['blast'],radius:2,manual:'Цель проходит Рутинный (+20) тест Ловкости или загорается.'},
