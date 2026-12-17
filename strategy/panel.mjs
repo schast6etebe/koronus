@@ -1,3 +1,4 @@
+import {partOn} from '../core/parts.mjs';
 // Панель стратегической карты: вкладки «Армии», «Герои», «Поиск», «Регион», «Ведущий».
 // Карта рисуется и при закрытой или свёрнутой панели.
 import * as TU from './turn.mjs';
@@ -715,10 +716,11 @@ setTextureListener(()=>{clearTimeout(refresh._t);refresh._t=setTimeout(()=>{if(m
 Hooks.on('updateScene',(s,ch)=>{if(s.id===canvas?.scene?.id&&ch.flags?.[MOD])refresh();});
 Hooks.on('updateJournalEntry',(j,ch)=>{if(ch.flags?.[MOD])refresh();});
 Hooks.on('canvasReady',()=>{
+  if(!partOn('campaign')){clearStrategy();return;}
   if(mapOf(canvas.scene)){ensure().draw();if(!panel.rendered)openStrategyPanel();}
   else{clearStrategy();if(game.user.isGM&&canvas.scene?.getFlag(MOD,LINK))openStrategyPanel();else if(panel?.rendered)panel.render();}
 });
 Hooks.on('getSceneControlButtons',controls=>{
   if(!controls.tokens?.tools)return;
-  controls.tokens.tools.korStrategy={name:'korStrategy',title:'Стратегическая карта',icon:'fa-solid fa-map-location-dot',order:Object.keys(controls.tokens.tools).length,button:true,visible:true,onChange:()=>openStrategyPanel()};
+  controls.tokens.tools.korStrategy={name:'korStrategy',title:'Стратегическая карта',icon:'fa-solid fa-map-location-dot',order:Object.keys(controls.tokens.tools).length,button:true,visible:partOn('campaign'),onChange:()=>openStrategyPanel()};
 });

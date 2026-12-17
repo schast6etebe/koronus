@@ -1,3 +1,4 @@
+import {partOn} from '../../core/parts.mjs';
 import * as G from './ground.mjs';
 import {exchangeRates,orkExchange,brawlError} from './ork-army.mjs';
 import {traitsOf} from './dynasty-traits.mjs';
@@ -80,7 +81,10 @@ class DynastySheet extends foundry.applications.api.HandlebarsApplicationMixin(f
     ];
     const factionTabs=['main','team','heroes','fleet','forces','resources','specials','chronicles','relations'];
     if(!allTabs.some(([id])=>id===this.activeTab)||(!isTrader && !factionTabs.includes(this.activeTab))) this.activeTab='main';
-    const tabs=allTabs.filter(([id])=>isTrader||factionTabs.includes(id)).map(([id,label,icon])=>({id,label,icon,active:this.activeTab===id}));
+    // 0.119.0: выключенные части системы прячут свои вкладки.
+    const offTab=id=>(id==='forces'&&!partOn('ground'))||(id==='heroes'&&!partOn('campaign'));
+    if(offTab(this.activeTab))this.activeTab='main';
+    const tabs=allTabs.filter(([id])=>(isTrader||factionTabs.includes(id))&&!offTab(id)).map(([id,label,icon])=>({id,label,icon,active:this.activeTab===id}));
     return {...base,systemVersion:game.system?.version||"",hasDynasty:!!journal,journalName:journal?.name,canEdit:!!owner,isGM:game.user.isGM,allDynasties:all,tabs,
       isTrader, isOrks:type==='orks', isChaos:type==='chaos', factionType:type, factionLabel:factionLabel(data),
       needsExpansion:game.user.isGM&&(!factionAvailable('orks')||!factionAvailable('chaos')),

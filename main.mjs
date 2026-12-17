@@ -1,3 +1,4 @@
+import './core/parts.mjs';
 import './talents/runtime.mjs';
 import {personalInitiative} from './talents/initiative.mjs';
 import {psyRatingBonus} from './talents/alt-ranks.mjs';

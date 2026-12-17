@@ -3,6 +3,7 @@
 import {battleRows,dockState} from './dock-model.mjs';
 import {openEnvironment} from './environment.mjs';
 import {translateElement,uiLang,toggleLanguage} from '../i18n/translator.mjs';
+import {partOn} from '../core/parts.mjs';
 
 let openFactions=()=>game.koronus?.factions?.api?.open?.();
 export function setDockFactionsOpener(fn){openFactions=fn;}
@@ -14,6 +15,7 @@ const warn=e=>ui.notifications?.warn(e?.message||String(e));
 
 const GM_TOOLS=[
   {id:'gm',icon:'fa-solid fa-crown',label:'Режим ведущего',run:()=>import('../gm/ui.mjs').then(m=>m.openGMPanel())},
+  {id:'parts',icon:'fa-solid fa-puzzle-piece',label:'Части системы',title:'Выключить наземный бой или глобальную карту',run:()=>import('../core/parts.mjs').then(m=>m.openParts())},
   {id:'auto',icon:'fa-solid fa-robot',label:'Автоматизация',title:'Тактические проверки, авто-урон по цели, реакции неписей',run:()=>import('../gm/automation.mjs').then(m=>m.openAutomation())},
   {id:'env',icon:'fa-solid fa-wind',label:'Среда сцены',title:'Вакуум, гравитация, газ, жара, дым',run:()=>openEnvironment()},
   {id:'day',icon:'fa-solid fa-sun',label:'Прошли сутки',title:'Лечение, усталость, урон характеристикам, игровое время',run:()=>import('../character/healing.mjs').then(m=>m.openTimeDialog(24))},
@@ -27,7 +29,8 @@ function section(id,title,body){
   return `<section class="kor-dock-sec${closed?' closed':''}" data-sec="${id}"><h4 data-toggle="${id}"><i class="fa-solid fa-caret-${closed?'right':'down'}"></i> ${esc(title)}</h4><div class="kor-dock-body">${body}</div></section>`;
 }
 function html(){
-  const rows=battleRows(game.scenes?.contents||[],game.user,{journals:game.journal,viewedId:canvas?.scene?.id});
+  const rows=battleRows(game.scenes?.contents||[],game.user,{journals:game.journal,viewedId:canvas?.scene?.id})
+    .filter(r=>(r.kind!=='tactical'||partOn('ground'))&&(r.kind!=='strategy'||partOn('campaign')));
   const battles=rows.length?`<ul class="kor-dock-battles">${rows.map(r=>`<li class="${r.viewed?'viewed':''}${r.live?' live':''}">
       <i class="${r.icon}" title="${esc(r.label)}"></i><span class="name" title="${esc(r.name)}">${esc(r.name)}</span><span class="st">${esc(r.status)}</span>
       ${r.viewed?'<span class="here" title="Вы здесь"><i class="fa-solid fa-eye"></i></span>':`<button type="button" data-jump="${r.id}" title="Перейти на сцену"><i class="fa-solid fa-right-to-bracket"></i></button>`}</li>`).join('')}</ul>`

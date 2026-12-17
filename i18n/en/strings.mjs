@@ -782,5 +782,9 @@ export const EN_STRINGS={
 "Доспехи · книги Rogue Trader": "Armour · Rogue Trader books",
 "Оставить": "Keep",
 "Параметры": "Parameters",
-"Питание / выключить": "Power / turn off"
+"Питание / выключить": "Power / turn off",
+"Части системы": "System parts",
+"Наземный бой и армии": "Ground battles and armies",
+"Глобальная карта и кампания": "Global map and campaign",
+"Выключить наземный бой или глобальную карту": "Turn off ground battles or the global map"
 };

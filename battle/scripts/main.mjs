@@ -1,3 +1,4 @@
+import {partOn} from '../../core/parts.mjs';
 import {gmMode,gmManual} from '../../gm/permissions.mjs';
 import {fireStyle,sparks,moveTrail,clearTrails} from './combat-fx.mjs';
 import {tacticalTokenClass} from './drag.mjs';
@@ -466,7 +467,7 @@ function drawTacticalUIViewed() {
     console.error('GW Tactical | UI refresh failed', error);
   }
 }
-const refresh = () => { refreshQueued=false; drawTacticalUI(); };
+const refresh = () => { refreshQueued=false; if(!partOn('ground'))return; drawTacticalUI(); };
 function queueRefresh() {
   if(refreshQueued)return;
   refreshQueued=true;
@@ -515,6 +516,7 @@ function ensureQuickUI(){
   return quickUI;
 }
 function updateQuickUI(){
+  if(!partOn('ground'))return;
   if(!game?.ready) return;
   const el=ensureQuickUI();
   if(!canvas?.ready || !isSceneActive()) {el.hidden=true;return;}
@@ -603,6 +605,7 @@ function gwSquareRange(g,x,y,size){
 }
 /** Colored AP badges physically attached to tokens. */
 function paintTokenBadges(){
+  if(!partOn('ground'))return;
   if(!canvas?.ready || typeof PIXI==='undefined') return;
   for(const token of canvas.tokens?.placeables||[]){
     if(!isTactical(token.actor) || token.isVisible===false || hiddenForMe(token)){
@@ -2933,7 +2936,7 @@ Hooks.on('getSceneControlButtons',controls=>{
   if(!controls.tokens?.tools) return;
   controls.tokens.tools.gwTactical={
     name:'gwTactical',title:'Galactic Warfare — Битва',icon:'fa-solid fa-chess-rook',
-    order:Object.keys(controls.tokens.tools).length,button:true,visible:true,
+    order:Object.keys(controls.tokens.tools).length,button:true,visible:partOn('ground'),
     onChange:()=>{if(!panel)panel=new TacticalPanel();panel.render({force:true});}
   };
 });
