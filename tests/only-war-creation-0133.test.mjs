@@ -10,9 +10,9 @@ const {owFate,owStartXp,regimentBranches,OW_HOMES,OW_COMMANDERS,OW_TYPES,OW_TRAI
 const {originEffects,initialWounds,originFate,confirmedOriginChoice}=await import('../origins/catalog.mjs');
 function actor(path,sel={}){const sys=explorer();sys.bio.originPath=Object.fromEntries(Object.entries(path).map(([k,v])=>[k,{value:v}]));
   return {system:sys,flags:{koronus:{originConfirmed:{...path},originSelections:sel}},getFlag(n,k){return this.flags[n]?.[k];}};}
-test('данные полка базовой книги: 8 миров, 9 командиров, 8 типов, доктрины',()=>{
-  assert.equal(Object.keys(OW_HOMES).length,8);assert.equal(Object.keys(OW_COMMANDERS).length,9);assert.equal(Object.keys(OW_TYPES).length,8);
-  assert.equal(Object.keys(OW_TRAINING).length,8);assert.equal(Object.keys(OW_EQUIPMENT).length,8);
+test('данные полка: базовая + «Молот» + «Щит»',()=>{
+  assert.equal(Object.keys(OW_HOMES).length,20);assert.equal(Object.keys(OW_COMMANDERS).length,9);assert.equal(Object.keys(OW_TYPES).length,18);
+  assert.equal(Object.keys(OW_TRAINING).length,20);assert.equal(Object.keys(OW_EQUIPMENT).length,9);
 });
 test('без смешанного создания шаги одного пути скрыты',()=>{
   mixed=false;const ow=actor({career:'Стрелок'}),rt=actor({career:'Сенешаль'});

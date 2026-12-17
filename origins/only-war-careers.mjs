@@ -121,7 +121,21 @@ export const OW_NOTES=Object.freeze({
   'Псайкер':'Only War: персонаж — санкционированный псайкер; пси-рейтинг повышается за 200 ОО × новый пси-рейтинг.',
 });
 /** Выборы «или» в строке рода деятельности. */
-export function owBranches(actor){const c=careerName(actor);return isOwCareer(c)?OW_CAREERS[c].branches:[];}
+export function owBranches(actor){const c=careerName(actor);return isOwCareer(c)?[...OW_CAREERS[c].branches,...(EXTRA_BRANCHES[c]?.()||[])]:[];}
+// 0.134.0: стартовые психосилы псайкера (до 400 ОО) и импланты техножреца (два хорошего качества) — выбор в строке.
+let POWER_LIST=null,IMPLANT_LIST=null;
+export function setOwLists(powers,implants){POWER_LIST=powers;IMPLANT_LIST=implants;}
+export const OW_POWER_BUDGET=400;
+const EXTRA_BRANCHES={
+  'Санкционированный псайкер':()=>POWER_LIST?['pw1','pw2','pw3','pw4'].map((id,n)=>choice(id,`Начальная психосила ${n+1} (всего до 400 ОО)`,[['none','—'],...POWER_LIST.map(p=>[p.id,`${p.name} · ${p.cost} ОО`])])):[],
+  'Техножрец-машиновед':()=>IMPLANT_LIST?['implant1','implant2'].map((id,n)=>choice(id,`Имплант хорошего качества (${n+1})`,[['none','—'],...IMPLANT_LIST.map(i=>[i.id,i.name])])):[],
+};
+/** Сумма стартовых психосил и проверка повторов. */
+export function owPowerCheck(selections,powers){
+  const ids=['pw1','pw2','pw3','pw4'].map(k=>selections?.[k]).filter(v=>v&&v!=='none');
+  const sum=ids.reduce((n,id)=>n+(Number(powers.find(p=>p.id===id)?.cost)||0),0);
+  return {ids,sum,duplicate:new Set(ids).size!==ids.length,over:sum>OW_POWER_BUDGET};
+}
 /** Что даёт подтверждённая специальность: характеристики, умения, таланты (в формате xenosEffects). */
 export function owEffects(actor){
   const career=confirmedCareer(actor);if(!isOwCareer(career))return {career:'',stats:{},skills:[],talents:[]};

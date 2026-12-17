@@ -61,6 +61,15 @@ export function withOriginAssets(actor,row){
       data.gear.push(gear);
     }
   }
+  // 0.134.0: техножрец Only War — два импланта хорошего качества; доктрина «Кибернетические улучшения» — два средних или один хороший.
+  const owImplant=(key,quality,note)=>{const profile=IMPLANT_BY_ID[selections[key]];if(!profile)return;
+    const implant=cleanImplant({id:id(),name:profile.name,profileId:profile.id,quality,location:profile.location?.[0]||'',status:'installed',installed:true,active:true,
+      parameters:profile.sense?{sense:'visual'}:{},resources:structuredClone(profile.resources||{}),originRow:row,notes:note});
+    const definition=implantDefinition(implant);
+    if(definition)implant.standardFeatures={profileId:definition.id,source:definition.source,effects:definition.effects,schema:1};
+    data.cyber.push(implant);};
+  if(row==='career'&&value==='Техножрец-машиновед')for(const key of ['implant1','implant2'])owImplant(key,'good','Стартовый имплант техножреца (Only War); снимется при отмене специальности.');
+  if(row==='owEquipment'&&value==='Кибернетические улучшения'){if(selections.cy==='one')owImplant('cy1','good','Доктрина «Кибернетические улучшения» (Only War).');else{owImplant('cy1','common','Доктрина «Кибернетические улучшения» (Only War).');owImplant('cy2','common','Доктрина «Кибернетические улучшения» (Only War).');}}
   if(row==='career'&&value==='Эксплоратор')for(const key of ['implant1','implant2']){
     const profile=IMPLANT_BY_ID[selections[key]];
     if(selections[key]==='none')continue;
@@ -87,6 +96,8 @@ export async function syncCareerPowerItems(actor){
   if(confirmedOriginChoice(actor,'career')==='Великий астропат')for(const id of ['astralTelepathy',choices.telepathy1,choices.telepathy2])add(id,'career');
   // «Руководство по персонажам-оркам»: базовый приём дисциплины «Война!».
   if(confirmedOriginChoice(actor,'career')==='Чудила')add('waaaghSurge','career');
+  // 0.134.0: стартовые психосилы санкционированного псайкера Only War.
+  if(confirmedOriginChoice(actor,'career')==='Санкционированный псайкер')for(const k of ['pw1','pw2','pw3','pw4'])add(choices[k],'career');
   for(const power of stormEffects(actor).powers)add(power.id,power.row);
   const items=Array.from(actor.items||[]),removed=[],kept=new Set();
   for(const item of items.filter(i=>i.type==='psychicpower'&&['career','legacy'].includes(i.getFlag?.('koronus','originRow')))){

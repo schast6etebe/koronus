@@ -19,7 +19,7 @@ test('read-write native wounds, corruption, psy and skill modifier',()=>{
 test('writes original path and journal notes',()=>{
   assert.deepEqual(buildActorEdit(actorData(),'system.bio.originPath.homeWorld.value','Forge World'),{'system.bio.originPath.homeWorld.value':'Forge World'});
   assert.deepEqual(buildActorEdit(actorData(),'system.bio.notes','Logbook'),{'system.bio.notes':'Logbook'});
-  assert.equal(ORIGIN_FIELDS.length,12) // 0.133.0: +5 шагов Only War;
+  assert.equal(ORIGIN_FIELDS.length,13) // 0.133.0: +5 шагов Only War;
   assert.deepEqual(buildActorEdit(actorData(),'system.bio.originPath.legacy.value','Ведьмина кровь'),{'system.bio.originPath.legacy.value':'Ведьмина кровь'});
 });
 test('missing data, bypass and overflows are rejected',()=>{

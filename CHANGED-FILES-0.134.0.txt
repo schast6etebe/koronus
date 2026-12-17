@@ -1,0 +1,14 @@
+IMPLEMENTATION-0.134.0.md
+character/scripts/edits.mjs
+character/scripts/main.mjs
+character/tests/edits.test.mjs
+origins/assets.mjs
+origins/catalog.mjs
+origins/only-war-careers.mjs
+origins/only-war-regiment.mjs
+origins/xenos.mjs
+system.json
+tests/only-war-books-0134.test.mjs
+tests/only-war-creation-0133.test.mjs
+tests/origins.test.mjs
+CHANGED-FILES-0.134.0.txt

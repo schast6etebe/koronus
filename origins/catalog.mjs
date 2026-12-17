@@ -1,5 +1,5 @@
 import {XENOS_CAREERS,XENOS_NOTES,xenosBranches,xenosEffects,xenosCareer} from './xenos.mjs';
-import {OW_CAREER_NAMES,OW_CAREERS,OW_NOTES,owBranches,owEffects,isOwCareer,originRowActive,owPath,regimentEffects} from './only-war-careers.mjs';
+import {OW_CAREER_NAMES,OW_CAREERS,OW_NOTES,owBranches,owEffects,isOwCareer,originRowActive,owPath,regimentEffects,setOwLists} from './only-war-careers.mjs';
 import {OW_ROW_KEYS,OW_ROW_LABELS,OW_ROW_DATA,OW_REGIMENT_NOTES,regimentBranches,owFate,OW_HOMES} from './only-war-regiment.mjs';
 import {STORM_HOMES,STORM_FEATURES,stormGroups} from './storm-catalog.mjs';
 import {stormBranches,stormEffects,isStormChoice} from './storm-model.mjs';
@@ -10,6 +10,7 @@ import {POWERS} from '../psychic/catalog.mjs';
 import {IMPLANTS} from '../cyber/catalog.mjs';
 const expanded=(row,options)=>[...options,...stormGroups(row).filter(group=>!options.includes(group))];
 /** Base Rogue Trader origin path, pp. 14–21. Choices are deliberately unrestricted. */
+setOwLists(POWERS.filter(p=>['telepathy','divination','telekinesis'].includes(p.discipline)&&Number(p.cost)<=400),IMPLANTS);
 export const ORIGIN_ROWS = Object.freeze([
   {key:'homeWorld',label:'Родной мир',options:expanded('homeWorld',['Мир смерти','Пустота','Мир-кузница','Мир-улей','Имперский мир','Аристократия'])},
   {key:'birthright',label:'Уготованная судьба',options:expanded('birthright',['Нищий','Проходимец','Солдат удачи','Дитя веры','Учёный','Баловень судьбы'])},
@@ -29,7 +30,7 @@ export const ORIGIN_PENDING=Object.freeze({
   motivation:'Реликвия выдаётся после броска и подтверждения. Специализации «Ненависти», «Связей» и «Одарённого» ещё требуют выбора.',
   owHome:'Only War: родной мир полка задаёт характеристики, умения, таланты, раны; судьба — бросок к10 (1–7: 1, 8–9: 2, 10: 3).',
   owCommander:'Only War: личность командира даёт умение или талант.',owType:'Only War: тип полка — характеристики, умение, талант и полковой набор.',
-  owTraining:'Only War: доктрина подготовки — склонность, умения или таланты.',owEquipment:'Only War: доктрина снаряжения — особенности снабжения и набор.',
+  owTraining:'Only War: доктрина подготовки — склонность, умения или таланты.',owEquipment:'Only War: доктрина снаряжения — особенности снабжения и набор.',owDrawback:'Only War: недостаток полка — даёт очки полка, но вешает на персонажа ограничение.',
   career:'Перед подтверждением выберите все варианты «или». Подтверждение выдаёт стартовое имущество в соответствующие разделы. Книжные таблицы повышений не ограничивают выбор игрока.',
 });
 export const HOME_WOUND_BONUS = Object.freeze({

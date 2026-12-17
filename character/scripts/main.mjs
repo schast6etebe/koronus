@@ -12,7 +12,8 @@ import {altRanksOf,ALT_RANK_BY_ID} from '../../origins/career-advances.mjs';
 import {elitesOf,ELITE_BY_ID} from '../../origins/elite-packages.mjs';
 import {draftRaceBonuses} from '../../core/starting-characteristics.mjs';
 import {xenosCareer,xenosDescription,xenosRolls,xenosFate} from '../../origins/xenos.mjs';
-import {isOwCareer,owDescription,originRowActive,owPath} from '../../origins/only-war-careers.mjs';
+import {POWERS as OW_POWER_SOURCE} from '../../psychic/catalog.mjs';
+import {isOwCareer,owDescription,originRowActive,owPath,owPowerCheck,OW_POWER_BUDGET} from '../../origins/only-war-careers.mjs';
 import {OW_ROW_KEYS,regimentDescription,regimentCost,OW_REGIMENT_POINTS,owStartXp} from '../../origins/only-war-regiment.mjs';
 import {isStormChoice,stormDescription,stormCost,stormRolls,stormValidation} from '../../origins/storm-model.mjs';
 import {rollStormOrigin} from '../../origins/storm-runtime.mjs';
@@ -153,11 +154,12 @@ function sourceName(actor) {
   const rows=[...ORIGIN_ROWS.filter(r=>r.key==='career'),...ORIGIN_ROWS.filter(r=>r.key!=='career')].filter(r=>originRowActive(actor,r.key));
   // 0.133.0: блок ран и судьбы — под родным миром своего пути.
   const homeRow=owPath(actor)?'owHome':'homeWorld';
-  const points=OW_ROW_KEYS.reduce((n,k)=>n+(originRowActive(actor,k)?regimentCost(k,String(path[k]?.value||'')):0),0);
+  const points=OW_ROW_KEYS.filter(k=>k!=='owDrawback').reduce((n,k)=>n+(originRowActive(actor,k)?regimentCost(k,String(path[k]?.value||'')):0),0);
+  const budget=OW_REGIMENT_POINTS+(originRowActive(actor,'owDrawback')?regimentCost('owDrawback',String(path.owDrawback?.value||'')):0);
   return rows.map(({key,label,options})=>{
     const value=String(path[key]?.value??'');
     const confirmed=actor.getFlag(MOD,'originConfirmed')?.[key]===value && !!value;
-    return {key,label,value,confirmed,isHomeWorld:key===homeRow,branches:originBranches(actor,key),pending:key==='career'&&xenosCareer(actor,{draft:true})?xenosDescription(actor):key==='career'&&isOwCareer(value)?owDescription(actor):OW_ROW_KEYS.includes(key)?`${regimentDescription(key,value)||ORIGIN_PENDING[key]} Очки полка: ${points} из ${OW_REGIMENT_POINTS}${points>OW_REGIMENT_POINTS?' — больше нормы, нужно согласие ведущего':''}.`:isStormChoice(actor,key)?stormDescription(actor,key):ORIGIN_PENDING[key],storm:isStormChoice(actor,key),stormRolls:key==='career'?xenosRolls(actor):stormRolls(actor,key),psychicGuide:key==='legacy'&&value==='Ведьмина кровь'&&actor.getFlag(MOD,'originSelections')?.legacy?.stormPath==='Неоспоримая чистота',
+    return {key,label,value,confirmed,isHomeWorld:key===homeRow,branches:originBranches(actor,key),pending:key==='career'&&xenosCareer(actor,{draft:true})?xenosDescription(actor):key==='career'&&isOwCareer(value)?owDescription(actor):OW_ROW_KEYS.includes(key)?`${regimentDescription(key,value)||ORIGIN_PENDING[key]} Очки полка: ${points} из ${budget}${points>budget?' — больше нормы, нужно согласие ведущего':''}.`:isStormChoice(actor,key)?stormDescription(actor,key):ORIGIN_PENDING[key],storm:isStormChoice(actor,key),stormRolls:key==='career'?xenosRolls(actor):stormRolls(actor,key),psychicGuide:key==='legacy'&&value==='Ведьмина кровь'&&actor.getFlag(MOD,'originSelections')?.legacy?.stormPath==='Неоспоримая чистота',
       conscript:key==='trialsAndTravails'&&value==='Насильственная вербовка',
       conscriptChoice:actor.getFlag(MOD,'originSelections')?.trialsAndTravails?.conscriptChoice||'',
       canChooseMutation:key==='lureOfTheVoid'&&value==='Скверна'&&actor.getFlag(MOD,'originSelections')?.lureOfTheVoid?.path==='mutant',
@@ -1146,6 +1148,8 @@ Hooks.once('init',()=>{
       if(key==='career'&&xenosCareer(this.actor,{draft:true})&&xenosCareer(this.actor,{draft:true})!=='Воин Огня тау'&&!this.actor.getFlag(MOD,'originFateDie'))return ui.notifications.warn('Бросьте начальную судьбу в блоке под происхождением, затем подтвердите карьеру.');
       if(key==='career'&&selections.telepathy1&&selections.telepathy1===selections.telepathy2&&selections.telepathy1!=='none')return ui.notifications.warn('Два начальных приёма Телепатии должны быть разными.');
       if(key==='career'&&selections.implant1&&selections.implant1!=='none'&&selections.implant1===selections.implant2)return ui.notifications.warn('Выберите два разных стартовых импланта.');
+      if(key==='career'&&value==='Санкционированный псайкер'){const c=owPowerCheck(selections,OW_POWER_SOURCE);if(c.duplicate)return ui.notifications.warn('Начальные психосилы не должны повторяться.');if(c.over)return ui.notifications.warn(`Начальные психосилы стоят ${c.sum} ОО — по книге не больше ${OW_POWER_BUDGET}.`);}
+      if(key==='owEquipment'&&value==='Кибернетические улучшения'&&(!selections.cy1||selections.cy1==='none'||selections.cy==='two'&&(!selections.cy2||selections.cy2==='none'||selections.cy2===selections.cy1)))return ui.notifications.warn('Выберите импланты доктрины: два разных среднего качества или один хорошего.');
       if(key==='career'&&selections.implantUpgrade&&selections.implantUpgrade!=='none'&&selections[selections.implantUpgrade.slice(0,8)]==='none')return ui.notifications.warn('Для улучшения качества сначала выберите соответствующий имплант.');
       if(key==='trialsAndTravails'&&value==='Насильственная вербовка'&&!String(selections.conscriptChoice||'').trim())return ui.notifications.warn('Впишите выбранное умение или талант. Добавьте его персонажу вручную.');
       if(key===(owPath(this.actor)?'owHome':'homeWorld')&&!this.actor.getFlag(MOD,'originFateDie'))return ui.notifications.warn('Сначала бросьте очки судьбы.');

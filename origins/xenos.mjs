@@ -161,7 +161,7 @@ export function xenosCheckOptions(actor,q){
 export function xenosCheckEffects(actor,q={},options={}){
  const c=xenosCareer(actor),s=actor.getFlag?.('koronus','originSelections')?.career||{},out=[];
  // 0.132.0: огрин Only War — «Сверхъестественные Сила и Выносливость (+2)».
- {const oc=actor?.system?.bio?.originPath?.career?.value,cf=actor?.getFlag?.('koronus','originConfirmed');if(oc==='Огрин'&&cf?.career==='Огрин')for(const st of ['s','t'])out.push({type:'bonusAdd',stat:st,value:2,sourceName:`Сверхъестественная ${st==='s'?'Сила':'Выносливость'} (+2) · огрин`,definitionId:`ow:ogryn:${st}`});}
+ {const oc=actor?.system?.bio?.originPath?.career?.value,cf=actor?.getFlag?.('koronus','originConfirmed');const oh=actor?.system?.bio?.originPath?.owHome?.value;if((oc==='Огрин'&&cf?.career==='Огрин')||(oh==='Огринский мир'&&cf?.owHome==='Огринский мир'))for(const st of ['s','t'])out.push({type:'bonusAdd',stat:st,value:2,sourceName:`Сверхъестественная ${st==='s'?'Сила':'Выносливость'} (+2) · огрин`,definitionId:`ow:ogryn:${st}`});}
  const add=(value,name)=>out.push({type:'modifier',stat:q.stat,skill:q.skill,value,source:'origin:career',sourceName:name,definitionId:`xenos:${name}`,stackableWithOthers:true});
  if(q.skill==='medicae'&&isOrk(options.target))add(20,'Лечение орка');
  if(c==='Воин Огня тау'){

@@ -14,7 +14,7 @@ function actor(home='Мир смерти',birth='Нищий',motivation='Тяг�
   return {flags,system:{bio:{originPath:{homeWorld:{value:home},birthright:{value:birth},motivation:{value:motivation}}},characteristics:{toughness:{base:35,advance:0,modifier:5}}},getFlag(ns,key){return this.flags[key]}};
 }
 test('base book paths are unrestricted and home-world wounds follow the recorded d5',()=>{
-  assert.equal(ORIGIN_ROWS.length,12) // 0.133.0: +5 шагов Only War;
+  assert.equal(ORIGIN_ROWS.length,13) // 0.133.0: +5 шагов Only War;
   const a=actor();
   assert.equal(originEffects(a).stats.toughness,5);
   assert.equal(initialWounds(a,4),14); // 2 × 4 TB + 4 + 1 world + 1 ambition.
