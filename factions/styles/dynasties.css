@@ -364,3 +364,40 @@
 .gwd-chron-scroll .gwd-chronicle-meta .gwd-tag{background:#2e2716;border-color:#6d5a33;color:#d8c08a}
 .gwd-chron-scroll .gwd-chronicle p{color:#e2d7bd;font-size:13px;line-height:1.65;margin:4px 0 0}
 .gwd-chron-scroll.future{background:linear-gradient(180deg,#101d29f2,#0c151ef2)!important;border-color:#3d6a8f!important}
+/* 0.122.0: сводка фракции в «Обзоре» — готическая таблица в цветах фракции */
+.gwd-sum{position:relative;margin:12px 0 8px;border:1px solid color-mix(in srgb,var(--fx) 55%,transparent);border-radius:4px;background:linear-gradient(180deg,#07100dcc,#0b1512e6);box-shadow:0 0 0 3px #0008,0 0 18px color-mix(in srgb,var(--fx) 18%,transparent)}
+.gwd-sum::before,.gwd-sum::after{content:'';position:absolute;width:14px;height:14px;border:2px solid var(--fx);pointer-events:none}
+.gwd-sum::before{top:-4px;left:-4px;border-right:0;border-bottom:0}.gwd-sum::after{bottom:-4px;right:-4px;border-left:0;border-top:0}
+.gwd-sum-head{display:flex;justify-content:space-between;align-items:baseline;padding:7px 12px;border-bottom:1px solid color-mix(in srgb,var(--fx) 45%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--fx) 22%,transparent),transparent)}
+.gwd-sum-head span{font-family:var(--font-primary,serif);letter-spacing:.22em;font-size:12px;font-weight:800;color:var(--fx)}
+.gwd-sum-head small{color:var(--gwd-muted);font-size:10px}
+.gwd-sum-row{border-bottom:1px solid #ffffff10}
+.gwd-sum-row:last-child{border-bottom:0}
+.gwd-sum-row>summary{display:grid;grid-template-columns:22px 150px 1fr auto 14px;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;list-style:none;transition:background .15s}
+.gwd-sum-row>summary::-webkit-details-marker{display:none}
+.gwd-sum-row>summary:hover{background:color-mix(in srgb,var(--fx) 10%,transparent)}
+.gwd-sum-row>summary>i{color:var(--fx);text-align:center}
+.gwd-sum-label{font-family:var(--font-primary,serif);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#cfd6c6}
+.gwd-sum-value{color:#f1e6c7;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gwd-sum-meter{width:90px;height:6px;border-radius:3px;background:#ffffff14;overflow:hidden}
+.gwd-sum-meter i{display:block;height:100%;background:linear-gradient(90deg,var(--fx2),var(--fx));transition:width .6s ease}
+.gwd-sum-row>summary>em{color:var(--gwd-muted);font-size:10px;transition:transform .15s}
+.gwd-sum-row[open]>summary>em{transform:rotate(180deg);color:var(--fx)}
+.gwd-sum-row[open]>summary{background:color-mix(in srgb,var(--fx) 8%,transparent)}
+.gwd-sum-row.tone-pos .gwd-sum-value{color:#7fe08f}.gwd-sum-row.tone-warn .gwd-sum-value{color:#ffd166}.gwd-sum-row.tone-neg .gwd-sum-value{color:#ff7a6a}
+.gwd-sum-body{padding:4px 14px 10px 42px;animation:gwdFold .14s ease-out}
+.gwd-sum-body p{margin:3px 0;font-size:12px;color:#c9d1c2}
+.gwd-sum-worlds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.gwd-sum-worlds figure{margin:0;display:flex;align-items:center;gap:6px;border:1px solid #ffffff14;border-radius:4px;padding:4px;background:#0006}
+.gwd-sum-worlds svg{width:46px;height:46px;flex-shrink:0}
+.gwd-sum-worlds figcaption{display:flex;flex-direction:column;min-width:0}
+.gwd-sum-worlds figcaption b{font-size:12px;color:#f1e6c7}.gwd-sum-worlds figcaption small{font-size:10px;color:var(--gwd-muted)}
+.gwd-sum-worlds figcaption small.tithe{color:var(--fx)}
+.gwd-sum-rels{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}
+.gwd-sum-rels span{font-size:11px;border-radius:10px;padding:1px 8px;border:1px solid #ffffff1f}
+.gwd-sum-rels .ally{border-color:#3c9a4c;color:#9fe0a8}.gwd-sum-rels .foe{border-color:#b24636;color:#f0a090}
+.gwd-sum-rels small{opacity:.7}
+.gwd-sum-edit{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.gwd-sum-edit select,.gwd-sum-edit input{background:#1c2926!important;color:#e9eadd!important;border:1px solid #53665e!important;border-radius:4px!important;font-size:12px!important;min-height:28px}
+.gwd-sum-edit input{flex:1;min-width:160px}
+.gwd-ov-heroes.compact{margin-top:6px}

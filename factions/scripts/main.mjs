@@ -19,7 +19,7 @@ import {fleetCards,fleetTransferView,fleetReserveView} from './fleet-view.mjs';
 import {chroniclesView,upsertChronicle,dateFields,nowOf,setNow,advanceNow,KIND_LABELS} from './calendar.mjs';
 import {heroesView,saveHero,addDeed,removeDeed,toggleNpcHero,heroOf,stylesView} from './heroes-tab.mjs';
 import {ROLES as MAP_ROLES,ACTIONS as MAP_ACTIONS,PASSIVES as MAP_PASSIVES} from '../../strategy/heroes.mjs';
-import {overviewView} from './overview.mjs';
+import {overviewView,WARRANT_STATUS,WARRANT_AGE} from './overview.mjs';
 import {armiesView} from './army-view.mjs';
 import {worldsView,worldForm,bindWorldForm,upsertWorld,deleteWorld,toggleWorldLock,canEditWorld} from './worlds.mjs';
 import {shipName} from './ship-names.mjs';
@@ -151,6 +151,10 @@ class DynastySheet extends foundry.applications.api.HandlebarsApplicationMixin(f
     for(const g of groups)applyFold(g);
     for(const t of this.element.querySelectorAll('[data-fold]'))t.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();
       const g=t.dataset.fold;this._folds[g]=this._folds[g]===t.dataset.foldId?null:t.dataset.foldId;applyFold(g);});
+    // Сводка «Обзора»: раскрытые строки остаются раскрытыми после перерисовки.
+    this._sumOpen??=new Set();
+    for(const d of this.element.querySelectorAll('details[data-sum]')){d.open=this._sumOpen.has(d.dataset.sum);
+      d.addEventListener('toggle',()=>{if(d.open)this._sumOpen.add(d.dataset.sum);else this._sumOpen.delete(d.dataset.sum);});}
     // Поиск плиток (отношения): скрывает несовпадающие плитки и пустые группы.
     for(const inp of this.element.querySelectorAll('[data-tile-search]')){const root=inp.closest('[data-tile-root]')||this.element;
       const run=()=>{const q=inp.value.trim().toLowerCase();this._tileQuery=inp.value;
@@ -378,6 +382,10 @@ class DynastySheet extends foundry.applications.api.HandlebarsApplicationMixin(f
         toggleWorldLock(data,target.dataset.id,{isGM:game.user.isGM});
       } else if(op==='forces-save'){
         data.forcesNotes=safe(get('forcesNotes'),10000);
+      } else if(op==='warrant-save'){
+        if(!game.user.isGM)throw new Error('Патент меняет ведущий.');
+        const st=String(get('warrantStatus')||''),age=String(get('warrantAge')||'');
+        data.warrant={status:WARRANT_STATUS[st]?st:'valid',age:WARRANT_AGE[age]?age:'inherited',notes:safe(get('warrantNotes'),500)};
       } else if(op==='traits-save'){
         if(!game.user.isGM)throw new Error('Особенности фракции выбирает ведущий.');
         if(factionType(data)!=='rogue-trader')throw new Error('Особенности династий — только для вольных торговцев.');
@@ -915,7 +923,10 @@ function overviewContext(journal,data,profit){
   const fleets=fleetCards(data,{actorInfo});
   const heroes=dynastyMembers(data).map(m=>({name:m.name,img:m.img,isLeader:m.isLeader}));
   const lead=game.actors?.get(data?.leaderActorId);
-  return overviewView({data,name:journal?.name||'',armies,fleets,heroes,leader:lead?{name:lead.name,img:lead.img}:null,profit});
+  const v=overviewView({data,name:journal?.name||'',armies,fleets,heroes,leader:lead?{name:lead.name,img:lead.img}:null,profit,showArmies:partOn('ground')});
+  if(v.warrant&&game.user.isGM)v.warrantForm={status:Object.entries(WARRANT_STATUS).map(([id,s])=>({id,label:s.label,selected:id===v.warrant.status})),
+    age:Object.entries(WARRANT_AGE).map(([id,label])=>({id,label,selected:id===v.warrant.age})),notes:v.warrant.notes};
+  return v;
 }
 
 /** 0.120.0: галочки особенностей и уникальных отрядов для ведущего (заполнены выбором или старым слотом). */

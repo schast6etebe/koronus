@@ -37,22 +37,21 @@
                 <div class="gwd-ov-mood"><i class="fa-solid {{mood.icon}}"></i> <b>{{mood.label}}</b> — {{mood.text}}</div></div>
               {{#if leader}}<div class="gwd-ov-leader">{{#if leader.img}}<img src="{{leader.img}}" alt="">{{/if}}<small>{{#if @root.isTrader}}Вольный торговец{{else}}Глава{{/if}}</small><b>{{leader.name}}</b></div>{{/if}}
             </div>
-            <div class="gwd-ov-tiles">{{#each tiles}}<div class="gwd-ov-tile"><i class="fa-solid {{icon}}"></i><strong>{{value}}</strong><span>{{label}}</span>{{#if sub}}<small>{{sub}}</small>{{/if}}</div>{{/each}}</div>
             {{#if special}}<div class="gwd-ov-special"><span>{{special.label}}</span><div class="gwd-ov-meter"><i style="width:calc({{special.value}} * 10%)"></i></div><b>{{special.value}} / {{special.max}}</b></div>{{/if}}
-            <div class="gwd-ov-grid">
-              <div class="gwd-ov-panel"><h3><i class="fa-solid fa-shield-halved"></i> Армии</h3>{{#each armies}}<div class="gwd-ov-bar-row"><span>{{name}}{{#if engaged}} <em>⚔</em>{{/if}}<small>{{where}} · {{size}} отр.</small></span><div class="gwd-ov-bars"><i class="hp" style="width:{{hp}}%"></i><i class="mor" style="width:{{mor}}%"></i></div></div>{{else}}<p class="gwd-muted">Армий на картах нет.</p>{{/each}}</div>
-              <div class="gwd-ov-panel"><h3><i class="fa-solid fa-rocket"></i> Флоты</h3>{{#each fleets}}<div class="gwd-ov-bar-row"><span>{{name}}<small>{{where}} · {{size}} кор.</small></span><div class="gwd-ov-bars"><i class="hull" style="width:{{hull}}%"></i><i class="crew" style="width:{{crew}}%"></i></div></div>{{else}}<p class="gwd-muted">Флотов нет.</p>{{/each}}</div>
-              <div class="gwd-ov-panel gwd-ov-worlds"><h3><i class="fa-solid fa-earth-europe"></i> Владения</h3><div>{{#each worlds}}<figure>{{{svg}}}<figcaption>{{name}}</figcaption></figure>{{else}}<p class="gwd-muted">Миров пока нет.</p>{{/each}}</div>{{#if worldsMore}}<small class="gwd-muted">и ещё {{worldsMore}}</small>{{/if}}</div>
-              <div class="gwd-ov-panel"><h3><i class="fa-solid fa-people-arrows"></i> Отношения</h3>
-                {{#each allies}}<div class="gwd-ov-rel ally"><b>{{lv}}</b> {{name}} <small>{{label}}</small></div>{{/each}}
-                {{#each enemies}}<div class="gwd-ov-rel foe"><b>{{lv}}</b> {{name}} <small>{{label}}</small></div>{{/each}}
-                {{#unless allies.length}}{{#unless enemies.length}}<p class="gwd-muted">Со всеми нейтралитет.</p>{{/unless}}{{/unless}}</div>
-              <div class="gwd-ov-panel"><h3><i class="fa-solid fa-route"></i> Путь</h3><div class="gwd-ov-route">{{#each route}}<span class="{{status}}" title="{{name}}"><i></i><small>{{name}}</small></span>{{/each}}<span class="goal {{#if arrived}}arrived{{/if}}"><i></i><small>{{#if arrived}}Цель{{else}}???{{/if}}</small></span></div></div>
-              <div class="gwd-ov-panel"><h3><i class="fa-solid fa-user-shield"></i> Герои</h3><div class="gwd-ov-heroes">{{#each heroes}}<span class="{{#if isLeader}}leader{{/if}}" title="{{name}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-user"></i>{{/if}}</span>{{else}}<p class="gwd-muted">Героев пока нет.</p>{{/each}}</div></div>
-              <div class="gwd-ov-panel gwd-ov-wide"><h3><i class="fa-solid fa-book-open"></i> Хроники</h3>
-                {{#each future}}<div class="gwd-ov-chron future"><small>Грядущее · {{date}}</small><b>{{title}}</b></div>{{/each}}
-                {{#each chronicles}}<div class="gwd-ov-chron"><small>{{date}}</small>{{#if title}}<b>{{title}}</b>{{/if}}<p>{{text}}</p></div>{{else}}<p class="gwd-muted">Летопись пуста.</p>{{/each}}</div>
+            <div class="gwd-sum">
+              <div class="gwd-sum-head"><span>СВОДКА ФРАКЦИИ</span><small>нажмите строку, чтобы раскрыть</small></div>
+              {{#each summary}}<details class="gwd-sum-row {{#if tone}}tone-{{tone}}{{/if}}" data-sum="{{id}}">
+                <summary><i class="fa-solid {{icon}}"></i><span class="gwd-sum-label">{{label}}</span><span class="gwd-sum-value">{{value}}</span>{{#if meter}}<span class="gwd-sum-meter"><i style="width:{{meter}}%"></i></span>{{/if}}<em class="fa-solid fa-chevron-down"></em></summary>
+                <div class="gwd-sum-body">
+                  {{#each lines}}<p>{{this}}</p>{{/each}}
+                  {{#if worlds}}<div class="gwd-sum-worlds">{{#each worlds}}<figure>{{{svg}}}<figcaption><b>{{name}}</b><small>{{cls}} · {{control}}</small><small class="tithe"><i class="fa-solid fa-scale-unbalanced"></i> {{tithe}}</small></figcaption></figure>{{/each}}</div>{{/if}}
+                  {{#if allies}}<div class="gwd-sum-rels">{{#each allies}}<span class="ally"><b>{{lv}}</b> {{name}} <small>{{label}}</small>{{#if link}} <i class="fa-solid fa-link"></i>{{/if}}</span>{{/each}}</div>{{/if}}
+                  {{#if enemies}}<div class="gwd-sum-rels">{{#each enemies}}<span class="foe"><b>{{lv}}</b> {{name}} <small>{{label}}</small>{{#if link}} <i class="fa-solid fa-link"></i>{{/if}}</span>{{/each}}</div>{{/if}}
+                  {{#each bars}}<div class="gwd-ov-bar-row"><span>{{name}}{{#if engaged}} <em>⚔</em>{{/if}}<small>{{sub}}</small></span><div class="gwd-ov-bars"><i class="hp" style="width:{{a}}%"></i><i class="mor" style="width:{{b}}%"></i></div></div>{{/each}}
+                  {{#if warrant}}{{#if @root.overview.warrantForm}}{{#with @root.overview.warrantForm}}<form class="gwd-sum-edit"><select name="warrantStatus">{{#each status}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select><select name="warrantAge">{{#each age}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select><input name="warrantNotes" value="{{notes}}" maxlength="500" placeholder="Заметка: кем выдан, споры, условия"><button type="button" class="gwd-btn small primary" data-action="run" data-op="warrant-save">Сохранить</button></form>{{/with}}{{/if}}{{/if}}
+                </div></details>{{/each}}
             </div>
+            {{#if heroes.length}}<div class="gwd-ov-heroes compact">{{#each heroes}}<span class="{{#if isLeader}}leader{{/if}}" title="{{name}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-user"></i>{{/if}}</span>{{/each}}</div>{{/if}}
           </section>
           {{/with}}
           {{#if canEdit}}

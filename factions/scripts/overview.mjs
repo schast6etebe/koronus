@@ -1,7 +1,7 @@
 // Вкладка «Обзор»: витрина фракции — герб, состояние, силы, миры, отношения, путь, герои и последние хроники.
 // Цвета и настроение меняются от типа фракции и её дел. Чистые функции (данные Foundry передаются снаружи).
 import {formatDate,chroniclesView} from './calendar.mjs';
-import {worldsView} from './worlds.mjs';
+import {worldsView,WORLD_PARAMS} from './worlds.mjs';
 import {RELATION_FACTIONS,relationOf,levelLabel} from './relations.mjs';
 
 export const THEMES={
@@ -40,7 +40,7 @@ const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
 /**
  * Данные витрины. input: {data, name, armies:[armyCard], fleets:[fleetCard], heroes:[{name,img,isLeader}], leader:{name,img}, profit}.
  */
-export function overviewView({data,name,armies=[],fleets=[],heroes=[],leader=null,profit=0}){
+export function overviewView({data,name,armies=[],fleets=[],heroes=[],leader=null,profit=0,showArmies=true}){
   const type=data?.factionType||'rogue-trader',theme=THEMES[type]||THEMES['rogue-trader'];
   const chron=chroniclesView(data||{}),worlds=worldsView(data||{});
   const rel=RELATION_FACTIONS.map(f=>({key:f.key,name:f.name,level:relationOf(data||{},f.key).level})).filter(r=>r.level!==0);
@@ -62,5 +62,42 @@ export function overviewView({data,name,armies=[],fleets=[],heroes=[],leader=nul
     allies:allies.slice(0,4).map(r=>({...r,label:levelLabel(r.level),lv:`+${r.level}`})),enemies:enemies.slice(0,4).map(r=>({...r,label:levelLabel(r.level),lv:String(r.level)})),
     route:(data?.route||[]).slice(-7).map(n=>({name:n.name,status:n.status})),arrived:!!data?.arrived,
     heroes:heroes.slice(0,8),chronicles:chron.past.slice(0,3).map(e=>({title:e.title,text:String(e.text||'').slice(0,180),date:e.hasDate?e.dateText.main:e.at})),
-    future:chron.future.slice(0,1).map(e=>({title:e.title||String(e.text).slice(0,60),date:e.dateText.main})),special};
+    future:chron.future.slice(0,1).map(e=>({title:e.title||String(e.text).slice(0,60),date:e.dateText.main})),special,
+    summary:summaryRows({data,type,worlds,allies:allies.map(r=>({...r,label:levelLabel(r.level),lv:`+${r.level}`,link:relationOf(data||{},r.key).link})),enemies:enemies.map(r=>({...r,label:levelLabel(r.level),lv:String(r.level),link:relationOf(data||{},r.key).link})),
+      fleets:fleets.map(f=>({name:f.name,hull:f.hullPct,crew:f.crewPct,size:f.size,where:f.transit?`варп → ${f.transitName}`:f.locationName})),
+      armies:armies.map(a=>({name:a.name,hp:a.hpPct,mor:a.moralePct,size:a.size,engaged:a.engaged,where:a.region})),ships,units,supply,profit,showArmies,chron}),
+    warrant:type==='rogue-trader'?warrantOf(data):null};
+}
+
+// ---------- 0.122.0: сводка фракции (сворачиваемая таблица) ----------
+/** Статус патента вольного торговца и его древность — заполняет ведущий. Своё правило: справка, на игру не влияет. */
+export const WARRANT_STATUS={valid:{label:'Действует',tone:'pos'},doubt:{label:'Под сомнением',tone:'warn'},contested:{label:'Оспаривается',tone:'warn'},revoked:{label:'Отозван',tone:'neg'},lost:{label:'Утерян',tone:'neg'}};
+export const WARRANT_AGE={new:'Новый — первое поколение',inherited:'Наследственный — несколько поколений',ancient:'Древний — со времён Великого крестового похода'};
+export const warrantOf=data=>{const w=data?.warrant||{};return {status:WARRANT_STATUS[w.status]?w.status:'valid',age:WARRANT_AGE[w.age]?w.age:'inherited',notes:String(w.notes||'')};};
+/** Зажиточность по фактору прибыли (своё правило). */
+export const WEALTH_TIERS=[[0,'Нищая'],[20,'Скромная'],[35,'Состоятельная'],[50,'Богатая'],[70,'Могущественная'],[90,'Легендарная']];
+export const wealthOf=pf=>{let t=WEALTH_TIERS[0][1];for(const [min,l] of WEALTH_TIERS)if(pf>=min)t=l;return t;};
+/** Строки сводки: каждая — короткое значение в заголовке и подробности при раскрытии. */
+export function summaryRows({data,type,worlds,allies,enemies,fleets,armies,ships,units,supply,profit,showArmies=true,chron}){
+  const rows=[],pf=Number(profit)||Number(data?.resources?.profitFactor)||0;
+  if(type==='rogue-trader'){
+    rows.push({id:'wealth',icon:'fa-coins',label:'Зажиточность',value:`${wealthOf(pf)} · ФП ${pf}`,meter:Math.min(100,pf),
+      lines:[`Фактор прибыли: ${pf}`,`Снабжение: ${supply}`,`Ступени: ${WEALTH_TIERS.map(([m,l])=>`${l} ${m}+`).join(' · ')} (своё правило)`]});
+    const w=warrantOf(data),st=WARRANT_STATUS[w.status];
+    rows.push({id:'warrant',icon:'fa-scroll',label:'Патент',value:st.label,tone:st.tone,warrant:true,lines:[WARRANT_AGE[w.age],...(w.notes?[w.notes]:[])]});
+  }else{
+    const res=type==='orks'?[['Зубы',data?.resources?.teeth],['Орочий металл',data?.resources?.orkMetal]]:type==='chaos'?[['Жертвы',data?.resources?.sacrifices],['Металл Хаоса',data?.resources?.chaosMetal]]:[['Фактор прибыли',pf]];
+    rows.push({id:'wealth',icon:'fa-coins',label:'Запасы',value:res.map(([l,v])=>`${l} ${Number(v)||0}`).join(' · '),lines:[...res.map(([l,v])=>`${l}: ${Number(v)||0}`),`Снабжение: ${supply}`]});
+  }
+  const tithed=worlds.filter(x=>x.tithe&&x.tithe!=='none');
+  rows.push({id:'worlds',icon:'fa-earth-europe',label:'Миры',value:worlds.length?`${worlds.length} · десятина у ${tithed.length}`:'нет',
+    worlds:worlds.map(x=>({name:x.name,svg:x.svg,cls:WORLD_PARAMS.cls.options[x.cls]||'',tithe:WORLD_PARAMS.tithe.options[x.tithe||'none'],control:WORLD_PARAMS.control.options[x.control]||''}))});
+  const links=[...allies,...enemies].filter(r=>r.link).length;
+  rows.push({id:'relations',icon:'fa-people-arrows',label:'Связи',value:allies.length||enemies.length?`союзников ${allies.length} · врагов ${enemies.length}${links?` · связей ${links}`:''}`:'нейтралитет',
+    allies,enemies});
+  rows.push({id:'fleet',icon:'fa-rocket',label:'Флот',value:ships?`${ships} кор. · флотов ${fleets.length}`:'нет кораблей',bars:fleets.map(f=>({name:f.name,a:f.hull,b:f.crew,sub:`${f.where||''} · ${f.size} кор.`}))});
+  if(showArmies)rows.push({id:'army',icon:'fa-shield-halved',label:'Армии',value:units?`${units} отр. · армий ${armies.length}`:'нет отрядов',bars:armies.map(a=>({name:a.name,a:a.hp,b:a.mor,sub:`${a.where||''} · ${a.size} отр.`,engaged:a.engaged}))});
+  if(chron)rows.push({id:'chron',icon:'fa-book-open',label:'Последнее в летописи',value:chron.past[0]?.title||String(chron.past[0]?.text||'—').slice(0,40),
+    lines:chron.past.slice(0,3).map(e=>`${e.hasDate?e.dateText.main:e.at} — ${e.title||String(e.text||'').slice(0,120)}`)});
+  return rows;
 }

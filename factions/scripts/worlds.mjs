@@ -12,8 +12,11 @@ export const WORLD_PARAMS={
   control:{label:'Власть',icon:'fa-flag',options:O(['dynasty','Династия'],['imperium','Империум'],['independent','Независимый'],['contested','Спорный'],['xenos','Ксеносы'],['chaos','Хаос'])},
   rings:{label:'Кольца',icon:'fa-ring',options:O(['0','Нет'],['1','1'],['2','2'],['3','3'])},
   moons:{label:'Спутники',icon:'fa-moon',options:O(['0','Нет'],['1','1'],['2','2'],['3','3'])},
+  // 0.122.0: степень имперской десятины мира (справка для сводки фракции; на игру не влияет).
+  tithe:{label:'Десятина',icon:'fa-scale-unbalanced',options:O(['none','Не обложен'],['aptus-non','Аптус Нон (освобождён)'],['solutio-extremis','Солюцио Экстремис'],['solutio-tertius','Солюцио Терциус'],['solutio-secundus','Солюцио Секундус'],['solutio-prima','Солюцио Прима'],
+    ['decuma-tertius','Декума Терциус'],['decuma-secundus','Декума Секундус'],['decuma-prima','Декума Прима'],['decuma-particular','Декума Партикулар'],['exactis-tertius','Экзактис Терциус'],['exactis-secundus','Экзактис Секундус'],['exactis-prima','Экзактис Прима'],['exactis-particular','Экзактис Партикулар'],['exactis-extremis','Экзактис Экстремис'])},
 };
-export const WORLD_DEFAULTS={cls:'civilised',type:'terran',danger:'2',size:'medium',population:'moderate',climate:'temperate',atmosphere:'breathable',control:'dynasty',rings:'0',moons:'1'};
+export const WORLD_DEFAULTS={cls:'civilised',type:'terran',danger:'2',size:'medium',population:'moderate',climate:'temperate',atmosphere:'breathable',control:'dynasty',rings:'0',moons:'1',tithe:'none'};
 const uid=()=>globalThis.crypto?.randomUUID?.()||`w${Date.now().toString(36)}${Math.random().toString(36).slice(2,7)}`;
 
 /** Мир с проверенными значениями (старые записи {id,name,description} получают значения по умолчанию). */
