@@ -218,14 +218,15 @@
           </nav>
 
           {{#if fleetx.isFleets}}
-          <div class="gwd-card"><h3>Флоты · {{armies.totalShips}} кораблей</h3>
-            <p class="gwd-muted">Каждый корабль хранит прочность, экипаж, боевой дух и состояние узлов. Перевод между армиями в разных системах — варп-переход на {{armies.settings.warpTurns}} глоб. ход(а). Ремонт: +{{armies.settings.repairStep}}% прочности за глобальный ход за {{armies.settings.repairCostPercent}}%{{#if armies.navy.repairDelta}} +{{armies.navy.repairDelta}}% (Линейный флот){{/if}} цены корабля; вне станции снабжения — до {{armies.settings.repairOutside}}%.</p>
-            {{#if armies.writeOff}}<div class="gwd-warning"><b>Космодесант: цена союза.</b> Нужно списать кораблей: {{armies.writeOff.need}}. Пока не списано, верфь не строит.{{#if canEdit}} <button type="button" class="gwd-btn small danger" data-action="run" data-op="fleet-writeoff">Списать корабли</button>{{/if}}</div>{{/if}}
-            {{#if armies.navy.level}}<p class="gwd-muted">Линейный флот: отношения {{armies.navy.level}}. {{armies.navy.restore}}{{#if armies.navy.loan}} Заём у флота: {{armies.navy.loanCount}} / {{armies.navy.loanLimit}}.{{/if}}</p>{{/if}}
-            {{#if isGM}}{{#if armies.navy.loan}}<form class="gwd-inline-form"><select name="loanHull">{{#each armies.navy.profiles}}<option value="{{id}}">{{name}}</option>{{/each}}</select><input name="loanPf" type="number" min="0" value="1" title="Цена в ФП"><button type="button" class="gwd-btn small" data-action="run" data-op="fleet-loan"><i class="fa-solid fa-handshake"></i> Заём у флота за ФП</button></form>{{/if}}{{/if}}
-            {{#if canEdit}}<form class="gwd-inline-form"><input name="fleetName" maxlength="80" placeholder="Название армии"><select name="fleetLocation"><option value="">— система —</option>{{#each armies.routeNodes}}<option value="{{id}}">{{name}}{{#if station}} · снабжение{{/if}}</option>{{/each}}</select><button type="button" class="gwd-btn small primary" data-action="run" data-op="army-create"><i class="fa-solid fa-plus"></i> Создать армию</button></form>{{/if}}
-          </div>
-          {{#each fleetx.fleets}}
+          <div class="gwd-fleet-top"><h3><i class="fa-solid fa-rocket"></i> Флоты · {{armies.totalShips}} кораблей</h3>
+            {{#if canEdit}}<button type="button" class="gwd-btn primary" data-action="run" data-op="fl-new"><i class="fa-solid fa-plus"></i> Флот</button>{{/if}}</div>
+          {{#if armies.writeOff}}<div class="gwd-warning"><b>Космодесант: цена союза.</b> Нужно списать кораблей: {{armies.writeOff.need}}. Пока не списано, верфь не строит.{{#if canEdit}} <button type="button" class="gwd-btn small danger" data-action="run" data-op="fleet-writeoff">Списать корабли</button>{{/if}}</div>{{/if}}
+          <div class="gwd-fleet-tiles">{{#each fleetx.fleets}}<button type="button" class="gwd-fleet-tile{{#if transit}} transit{{/if}}" data-fold="fleet" data-fold-id="{{id}}" title="{{name}}">
+            <span class="emb">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-rocket"></i>{{/if}}</span>
+            <span class="txt"><b>{{name}}</b><small>{{#if transit}}<i class="fa-solid fa-hurricane"></i> варп → {{transitName}} ({{transit.turnsLeft}}){{else}}<i class="fa-solid fa-location-dot"></i> {{locationName}}{{/if}}</small>
+              <span class="bars"><i class="hull" style="width:{{hullPct}}%" title="Прочность {{hullPct}}%"></i><i class="crew" style="width:{{crewPct}}%" title="Экипаж {{crewPct}}%"></i><i class="mor" style="width:{{moralePct}}%" title="Боевой дух {{moralePct}}%"></i></span></span>
+            <span class="cnt" title="Кораблей">{{size}}</span></button>{{else}}<p class="gwd-muted">Флотов нет. Нажмите «+ Флот» и распределите корабли из резерва.</p>{{/each}}</div>
+          {{#each fleetx.fleets}}<div class="gwd-fold-panel" data-fold-panel="fleet" data-fold-id="{{id}}" hidden>
           <div class="gwd-army">
             <div class="gwd-army-head">
               <span class="gwd-army-emb">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-rocket"></i>{{/if}}</span>
@@ -249,7 +250,7 @@
               <button type="button" class="gwd-btn small" data-action="run" data-op="army-rename" data-id="{{id}}"><i class="fa-solid fa-pen"></i></button>
               <button type="button" class="gwd-btn small danger" data-action="run" data-op="army-delete" data-id="{{id}}">Распустить</button>
             </div>{{/if}}
-            <details class="gwd-army-units"><summary>Корабли · {{size}}</summary>
+            <details class="gwd-army-units" open><summary>Корабли · {{size}}</summary>
               {{#each ships}}<div class="gwd-unit-row gwd-ship-row {{#if weak}}weak{{/if}}">
                 {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-shuttle-space"></i>{{/if}}
                 <span class="gwd-unit-name">{{#if isMain}}<i class="fa-solid fa-crown"></i> {{/if}}{{name}}<small>{{designName}}{{#if status}} · {{status}}{{/if}}</small></span>
@@ -261,14 +262,17 @@
               </div>{{else}}<p class="gwd-muted">Кораблей нет.</p>{{/each}}
             </details>
           </div>
-          {{else}}<div class="gwd-card"><p class="gwd-muted">Флотов нет. Создайте флот формой выше и распределите корабли из резерва.</p></div>{{/each}}
-          {{#if isGM}}<form class="gwd-card gwd-ship-limits"><h3><i class="fa-solid fa-crown"></i> Экипаж, варп и ремонт (ведущий)</h3>
+          </div>{{/each}}
+          <details class="gwd-card gwd-fold-card"><summary><i class="fa-solid fa-circle-info"></i> Как работают флоты{{#if armies.navy.level}} · Линейный флот{{/if}}</summary><p class="gwd-muted">Каждый корабль хранит прочность, экипаж, боевой дух и состояние узлов. Перевод между армиями в разных системах — варп-переход на {{armies.settings.warpTurns}} глоб. ход(а). Ремонт: +{{armies.settings.repairStep}}% прочности за глобальный ход за {{armies.settings.repairCostPercent}}%{{#if armies.navy.repairDelta}} +{{armies.navy.repairDelta}}% (Линейный флот){{/if}} цены корабля; вне станции снабжения — до {{armies.settings.repairOutside}}%.</p>
+            {{#if armies.navy.level}}<p class="gwd-muted">Линейный флот: отношения {{armies.navy.level}}. {{armies.navy.restore}}{{#if armies.navy.loan}} Заём у флота: {{armies.navy.loanCount}} / {{armies.navy.loanLimit}}.{{/if}}</p>{{/if}}
+            {{#if isGM}}{{#if armies.navy.loan}}<form class="gwd-inline-form"><select name="loanHull">{{#each armies.navy.profiles}}<option value="{{id}}">{{name}}</option>{{/each}}</select><input name="loanPf" type="number" min="0" value="1" title="Цена в ФП"><button type="button" class="gwd-btn small" data-action="run" data-op="fleet-loan"><i class="fa-solid fa-handshake"></i> Заём у флота за ФП</button></form>{{/if}}{{/if}}</details>
+          {{#if isGM}}<details class="gwd-card gwd-fold-card"><summary><i class="fa-solid fa-crown"></i> Экипаж, варп и ремонт (ведущий)</summary><form class="gwd-ship-limits">
             <label>Рейтинг экипажа фракции <input name="crewRating" type="number" min="0" max="100" value="{{armies.settings.crewRating}}"></label>
             <label>Ходов на варп-переход <input name="warpTurns" type="number" min="1" max="20" value="{{armies.settings.warpTurns}}"></label>
             <label>Предел ремонта вне станции, % <input name="repairOutside" type="number" min="0" max="100" value="{{armies.settings.repairOutside}}"></label>
             <label>Ремонт за ход, % <input name="repairStep" type="number" min="1" max="100" value="{{armies.settings.repairStep}}"></label>
             <label>Цена хода ремонта, % стоимости <input name="repairCostPercent" type="number" min="0" max="100" step="0.5" value="{{armies.settings.repairCostPercent}}"></label>
-            <button type="button" class="gwd-btn" data-action="run" data-op="fleet-settings">Сохранить</button></form>{{/if}}
+            <button type="button" class="gwd-btn" data-action="run" data-op="fleet-settings">Сохранить</button></form></details>{{/if}}
                     {{/if}}
 
           {{#if fleetx.isTransfer}}

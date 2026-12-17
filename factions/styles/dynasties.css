@@ -409,3 +409,21 @@
 .gwd-rel-tile span{display:block;width:100%;white-space:normal;overflow-wrap:anywhere}
 .gwd-rel-tile b{line-height:1.4!important}
 .gwd-fold-tile{height:auto!important;line-height:1.2!important}
+/* 0.126.0: флоты плитками */
+.gwd-fleet-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px}
+.gwd-fleet-top h3{margin:0;font-size:15px;color:#e5d6ae}.gwd-fleet-top h3 i{color:#bfa66c;margin-right:6px}
+.gwd-fleet-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-bottom:10px}
+.gwd-fleet-tile{display:grid!important;grid-template-columns:40px 1fr auto;align-items:center;gap:8px;height:auto!important;min-height:58px;line-height:1.2!important;padding:6px 8px!important;text-align:left;border:1px solid #415a4c!important;border-radius:7px!important;background:#0f201bcc!important;color:#d3dcd1!important;cursor:pointer;box-shadow:none!important;white-space:normal!important}
+.gwd-fleet-tile:hover{filter:brightness(1.15)}
+.gwd-fleet-tile.open{border-color:#d1a761!important;background:linear-gradient(100deg,#3b3420,#16261f)!important}
+.gwd-fleet-tile.transit{border-style:dashed!important}
+.gwd-fleet-tile .emb{width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#0a1712;border:1px solid #536759}
+.gwd-fleet-tile .emb img{width:100%;height:100%;object-fit:cover}.gwd-fleet-tile .emb i{color:#bfa66c;font-size:17px}
+.gwd-fleet-tile .txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gwd-fleet-tile .txt b{font-size:13px;color:#f1e6c7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gwd-fleet-tile .txt small{font-size:10px;color:var(--gwd-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gwd-fleet-tile .bars{display:flex;flex-direction:column;gap:2px;margin-top:2px}
+.gwd-fleet-tile .bars i{display:block;height:3px;border-radius:2px;max-width:100%}
+.gwd-fleet-tile .bars .hull{background:#6fb0e0}.gwd-fleet-tile .bars .crew{background:#7fd08f}.gwd-fleet-tile .bars .mor{background:#e0c060}
+.gwd-fleet-tile .cnt{font-weight:800;font-size:13px;color:#e5d6ae;background:#0a1712;border:1px solid #536759;border-radius:10px;padding:1px 8px}
+.gwd-fleet-top .gwd-btn{height:auto!important;line-height:1.2!important}

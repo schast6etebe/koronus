@@ -317,7 +317,11 @@ class DynastySheet extends foundry.applications.api.HandlebarsApplicationMixin(f
         else return;
       } else if(op.startsWith('army-')||op.startsWith('fl-')||op==='ship-rename'||op==='fleet-settings') {
         const isGM=game.user.isGM;
-        if(op==='army-create'){if(!get('fleetLocation'))throw new Error('Укажите систему, где стоит армия.');createFleet(data,{name:get('fleetName'),location:String(get('fleetLocation'))});}
+        if(op==='fl-new'){const esc=foundry.utils.escapeHTML,nodes=(data.route||[]);if(!nodes.length)throw new Error('Сначала добавьте систему во вкладке «Путь».');
+          const content=`<div class="kor-auto"><label class="kor-auto-row"><span><b>Название</b></span><input name="name" maxlength="80" placeholder="Например, Боевая группа «Меч»" autofocus></label><label class="kor-auto-row"><span><b>Система</b></span><select name="loc">${nodes.map(n=>`<option value="${esc(n.id)}">${esc(n.name)}${['supply','start'].includes(n.status)?' · снабжение':''}</option>`).join('')}</select></label></div>`;
+          const r=await foundry.applications.api.DialogV2.input({window:{title:'Новый флот'},position:{width:420},content,ok:{label:'Создать'}});if(!r)return;
+          const v=k=>r?.get?.(k)??r?.object?.[k]??r?.[k];const f=createFleet(data,{name:v('name'),location:String(v('loc'))});this._folds??={};if(f?.id)this._folds.fleet=f.id;}
+        else if(op==='army-create'){if(!get('fleetLocation'))throw new Error('Укажите систему, где стоит армия.');createFleet(data,{name:get('fleetName'),location:String(get('fleetLocation'))});}
         else if(op==='army-rename'){const f=fleetsOf(data).find(x=>x.id===target.dataset.id);const name=await this.askText('Название армии',f?.name);if(name==null)return;renameFleet(data,f.id,name);}
         else if(op==='army-delete'){const ok=await foundry.applications.api.DialogV2.confirm({window:{title:'Распустить армию?'},content:'<p>Корабли перейдут в резерв.</p>'});if(!ok)return;deleteFleet(data,target.dataset.id);}
         else if(op==='army-move'){const r=await this.askMove(data,target.dataset.id);if(!r)return;moveFleet(data,target.dataset.id,r.location,{turns:isGM?r.turns:undefined});}
