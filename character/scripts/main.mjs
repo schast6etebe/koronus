@@ -12,6 +12,7 @@ import {altRanksOf,ALT_RANK_BY_ID} from '../../origins/career-advances.mjs';
 import {elitesOf,ELITE_BY_ID} from '../../origins/elite-packages.mjs';
 import {draftRaceBonuses} from '../../core/starting-characteristics.mjs';
 import {xenosCareer,xenosDescription,xenosRolls,xenosFate} from '../../origins/xenos.mjs';
+import {isOwCareer,owDescription} from '../../origins/only-war-careers.mjs';
 import {isStormChoice,stormDescription,stormCost,stormRolls,stormValidation} from '../../origins/storm-model.mjs';
 import {rollStormOrigin} from '../../origins/storm-runtime.mjs';
 import '../../mutations/runtime.mjs';
@@ -152,7 +153,7 @@ function sourceName(actor) {
   return rows.map(({key,label,options})=>{
     const value=String(path[key]?.value??'');
     const confirmed=actor.getFlag(MOD,'originConfirmed')?.[key]===value && !!value;
-    return {key,label,value,confirmed,isHomeWorld:key==='homeWorld',branches:originBranches(actor,key),pending:key==='career'&&xenosCareer(actor,{draft:true})?xenosDescription(actor):isStormChoice(actor,key)?stormDescription(actor,key):ORIGIN_PENDING[key],storm:isStormChoice(actor,key),stormRolls:key==='career'?xenosRolls(actor):stormRolls(actor,key),psychicGuide:key==='legacy'&&value==='Ведьмина кровь'&&actor.getFlag(MOD,'originSelections')?.legacy?.stormPath==='Неоспоримая чистота',
+    return {key,label,value,confirmed,isHomeWorld:key==='homeWorld',branches:originBranches(actor,key),pending:key==='career'&&xenosCareer(actor,{draft:true})?xenosDescription(actor):key==='career'&&isOwCareer(value)?owDescription(actor):isStormChoice(actor,key)?stormDescription(actor,key):ORIGIN_PENDING[key],storm:isStormChoice(actor,key),stormRolls:key==='career'?xenosRolls(actor):stormRolls(actor,key),psychicGuide:key==='legacy'&&value==='Ведьмина кровь'&&actor.getFlag(MOD,'originSelections')?.legacy?.stormPath==='Неоспоримая чистота',
       conscript:key==='trialsAndTravails'&&value==='Насильственная вербовка',
       conscriptChoice:actor.getFlag(MOD,'originSelections')?.trialsAndTravails?.conscriptChoice||'',
       canChooseMutation:key==='lureOfTheVoid'&&value==='Скверна'&&actor.getFlag(MOD,'originSelections')?.lureOfTheVoid?.path==='mutant',

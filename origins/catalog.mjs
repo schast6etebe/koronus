@@ -1,4 +1,5 @@
 import {XENOS_CAREERS,XENOS_NOTES,xenosBranches,xenosEffects,xenosCareer} from './xenos.mjs';
+import {OW_CAREER_NAMES,OW_CAREERS,OW_NOTES,owBranches,owEffects,isOwCareer} from './only-war-careers.mjs';
 import {STORM_HOMES,STORM_FEATURES,stormGroups} from './storm-catalog.mjs';
 import {stormBranches,stormEffects,isStormChoice} from './storm-model.mjs';
 import {CATALOG,subName} from '../character/scripts/skills-catalog.mjs';
@@ -14,7 +15,7 @@ export const ORIGIN_ROWS = Object.freeze([
   {key:'lureOfTheVoid',label:'Путь в пустоту',options:expanded('lureOfTheVoid',['Скверна','Преступление','Отступничество','Зов долга','Фанатизм','Избрание судьбой'])},
   {key:'trialsAndTravails',label:'Испытания и страдания',options:expanded('trialsAndTravails',['Печать войны','Насильственная вербовка','Бедствие','Потеря корабля','Путешествие во тьму','Вендетта'])},
   {key:'motivation',label:'Устремление',options:expanded('motivation',['Тяга к испытаниям','Алчность','Жажда отмщения','Погоня за славой','Гордыня','Властолюбие'])},
-  {key:'career',label:'Род занятий',options:expanded('career',['Великий астропат','Архимилитант','Пустотный волк','Эксплоратор','Миссионер','Сенешаль','Навигатор','Вольный торговец',...XENOS_CAREERS])},
+  {key:'career',label:'Род занятий',options:expanded('career',['Великий астропат','Архимилитант','Пустотный волк','Эксплоратор','Миссионер','Сенешаль','Навигатор','Вольный торговец',...XENOS_CAREERS,...OW_CAREER_NAMES])},
   {key:'legacy',label:'Наследие (необязательно)',options:stormGroups('legacy')},
 ]);
 export const ORIGIN_PENDING=Object.freeze({
@@ -100,7 +101,7 @@ export const ORIGIN_BRANCHES={
 export function originBranches(actor,key){
   if(isStormChoice(actor,key))return stormBranches(actor,key);
   const value=originChoice(actor,key),selections=actor?.getFlag?.('koronus','originSelections')?.[key]||{};
-  const branches=[...(ORIGIN_BRANCHES[value]||[]),...(key==='career'?[...careerGearBranches(value),...xenosBranches(actor)]:[])];
+  const branches=[...(ORIGIN_BRANCHES[value]||[]),...(key==='career'?[...careerGearBranches(value),...xenosBranches(actor),...owBranches(actor)]:[])];
   if(key==='career'&&value==='Великий астропат')for(const id of ['telepathy1','telepathy2'])branches.push({id,label:`Начальный приём Телепатии (${id==='telepathy1'?'1':'2'})`,options:[['none','Не выбирать'],...POWERS.filter(p=>p.discipline==='telepathy'&&p.cost<=200&&p.id!=='astralTelepathy').map(p=>[p.id,p.name])]});
   if(key==='career'&&value==='Эксплоратор'){
     for(const id of ['implant1','implant2'])branches.push({id,label:`Дополнительный имплант (${id==='implant1'?'1':'2'})`,options:[['none','Без дополнительного импланта'],...IMPLANTS.map(i=>[i.id,i.name])]});
@@ -126,13 +127,13 @@ export function originEffects(actor){
   if(extraMutations.includes('Истерзанное тело')||originMutation==='Истерзанное тело')for(const name of mutationParameters['Истерзанное тело']?.children||[])if(!extraMutations.includes(name))extraMutations.push(name);
   if(!home&&!birth&&!lure&&!trial&&!ambition&&!career&&!extraMutations.length&&!navMutations.length&&!storm.active)return EMPTY_ORIGIN;
   const selected=(row,id)=>{
-    const value=selection[row]?.[id],entry=[...(ORIGIN_BRANCHES[originChoice(actor,row)]||[]),...(row==='career'?careerGearBranches(originChoice(actor,row)):[])].find(e=>e.id===id);
+    const value=selection[row]?.[id],entry=[...(ORIGIN_BRANCHES[originChoice(actor,row)]||[]),...(row==='career'?[...careerGearBranches(originChoice(actor,row)),...owBranches(actor)]:[])].find(e=>e.id===id);
     return entry?.options.some(([key])=>key===value)?value:'';
   };
   const stats={...HOME_STATS[home]},skills=[],specialities=[],talents=[];
   const addStat=(key,amount)=>{if(statKeys[key])stats[key]=(stats[key]||0)+amount;};
   const addSkill=key=>skills.push(key);
-  const addTalent=name=>{if(name)talents.push({id:`origin-${talents.length}-${name}`,name,effect:'none',value:0,source:STORM_FEATURES[name]?'Сквозь шторм · Происхождение':'Происхождение',notes:CAREER_FEATURE_NOTES[name]||STORM_FEATURES[name]||XENOS_NOTES[name]||''});};
+  const addTalent=name=>{if(name)talents.push({id:`origin-${talents.length}-${name}`,name,effect:'none',value:0,source:STORM_FEATURES[name]?'Сквозь шторм · Происхождение':'Происхождение',notes:CAREER_FEATURE_NOTES[name]||STORM_FEATURES[name]||XENOS_NOTES[name]||OW_NOTES[name]||''});};
   const applyMutation=name=>{
     addTalent(`Мутант: ${name}`);
     if(name==='Громила'){addStat('s',10);addStat('t',10);}
@@ -203,6 +204,10 @@ export function originEffects(actor){
   for(const [key,value] of Object.entries(xenos.stats))addStat(key,value);
   for(const grant of xenos.skills){if(grant.includes('.'))specialities.push(grant.split('.'));else addSkill(grant);}
   for(const name of xenos.talents)addTalent(name);
+  const ow=owEffects(actor);
+  for(const [key,value] of Object.entries(ow.stats))addStat(key,value);
+  for(const grant of ow.skills){if(grant.includes('.'))specialities.push(grant.split('.'));else addSkill(grant);}
+  for(const name of ow.talents)addTalent(name);
   for(const skill of CAREER_GRANTS[career]?.skills||[])addSkill(skill);
   for(const speciality of CAREER_GRANTS[career]?.specialities||[])specialities.push(speciality);
   for(const talent of CAREER_GRANTS[career]?.talents||[])addTalent(talent);
@@ -268,5 +273,6 @@ export function initialWounds(actor,die){
   const toughness=Math.floor(((Number(t.base)||0)+(Number(t.advance)||0)+(Number(t.modifier)||0))/10);
   const kindred=actor.getFlag?.('koronus','originSelections')?.career?.kindred;
   const initialToughness=career==='Круут-наёмник'&&kindred==='Гибриды зеленокожих'?Math.floor(((Number(t.base)||0)+(Number(t.advance)||0)+(Number(t.modifier)||0)-10)/10):toughness;
-  return 2*initialToughness+die+(career==='Круут-наёмник'?3:career==='Орксар'?1:career==='Воин Огня тау'?2:career==='Чудила'?0:HOME_WOUND_BONUS[home])+(confirmedOriginChoice(actor,'motivation')==='Тяга к испытаниям'?1:0);
+  const ow=originChoice(actor,'career');
+  return 2*initialToughness+die+(career==='Круут-наёмник'?3:career==='Орксар'?1:career==='Воин Огня тау'?2:career==='Чудила'?0:HOME_WOUND_BONUS[home])+(confirmedOriginChoice(actor,'motivation')==='Тяга к испытаниям'?1:0)+(isOwCareer(ow)?OW_CAREERS[ow].woundBonus||0:0);
 }

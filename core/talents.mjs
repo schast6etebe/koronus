@@ -4,6 +4,7 @@ import {STORM_TALENTS} from '../talents/storm-catalog.mjs';
 import {ORK_GUIDE_TALENTS} from '../talents/ork-guide-catalog.mjs';
 import {TAU_TALENTS,NPC_TALENTS,FAITH_TALENTS} from '../talents/additional-catalog.mjs';
 import {ALT_RANK_TALENTS} from '../talents/alt-ranks.mjs';
+import {OW_TALENTS} from '../talents/only-war-catalog.mjs';
 export const effectLabels={none:'Описание по правилам',melee:'Урон в ближнем бою',ranged:'Урон в дальнем бою',agilityInitiative:'Дополнительный бонус Ловкости к инициативе',initiative:'Личная инициатива',fear:'Проверки страха',move:'Ходьба отряда (гексы)',range:'Дальность огня отряда',armor:'Броня отряда или машины',quality:'Качество отряда, пилотирование машины, проверки экипажа корабля'};
 const entry=(id,name,effect='none',value=0,notes='',activation='passive',specialized=false)=>({id,name,effect,value,notes,activation,specialized});
 
@@ -32,7 +33,7 @@ export const talents=[...bookNames.map(name=>{
  const compat={'Сокрушительный удар':'crushing','Сокрушительный выстрел':'mighty','Боевое построение':'combatFormation','Молниеносные рефлексы':'reflexes','Быстрое выхватывание':'quickDraw','Быстрая перезарядка':'rapidReload','Стена стали':'wallOfSteel','Шаг в сторону':'stepAside'};
  const id=compat[name]||slug(name),[effect,value]=effectByName[name]||['none',0];
  return entry(id,name,effect,value,notes[name]||bookDetails[name]||'Полный эффект см. в описании этого таланта, глава IV базовой книги Rogue Trader.', 'passive',specializedNames.has(name));
-}),...STORM_TALENTS.map(t=>entry(slug(t.name),t.name,'none',0,t.notes,'passive',t.specialized)),...ORK_GUIDE_TALENTS.map(t=>entry(slug(t.name),t.name,'none',0,t.notes,'passive',t.specialized)),...TAU_TALENTS.map(t=>entry(slug(t.name),t.name,'none',0,t.notes)),...ALT_RANK_TALENTS.map(t=>entry(slug(t.name),t.name,'none',0,t.notes,'passive',['Неприкасаемый','Говорящий с машинами'].includes(t.name))),...FAITH_TALENTS.map(t=>entry(slug(t.name),t.name,'none',0,t.notes))];
+}),...STORM_TALENTS.map(t=>entry(slug(t.name),t.name,'none',0,t.notes,'passive',t.specialized)),...ORK_GUIDE_TALENTS.map(t=>entry(slug(t.name),t.name,'none',0,t.notes,'passive',t.specialized)),...TAU_TALENTS.map(t=>entry(slug(t.name),t.name,'none',0,t.notes)),...ALT_RANK_TALENTS.map(t=>entry(slug(t.name),t.name,'none',0,t.notes,'passive',['Неприкасаемый','Говорящий с машинами'].includes(t.name))),...FAITH_TALENTS.map(t=>entry(slug(t.name),t.name,'none',0,t.notes)),...OW_TALENTS.map(t=>entry(slug(t.name),t.name,'none',0,t.notes,'passive',t.specialized))];
 export const npcTalents=NPC_TALENTS.map(t=>entry(slug(t.name),t.name,'none',0,t.notes));
 
 // Тактическая бета — отдельный каталог для подразделений; не показывается персонажам.

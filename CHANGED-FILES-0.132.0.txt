@@ -1,0 +1,14 @@
+CHANGED-FILES-0.132.0.txt
+IMPLEMENTATION-0.132.0.md
+character/scripts/main.mjs
+core/talents.mjs
+origins/career-advances-ui.mjs
+origins/career-advances.mjs
+origins/catalog.mjs
+origins/only-war-careers.mjs
+origins/only-war-talents-data.mjs
+origins/storm-catalog.mjs
+origins/xenos.mjs
+system.json
+talents/only-war-catalog.mjs
+tests/only-war-careers-0132.test.mjs

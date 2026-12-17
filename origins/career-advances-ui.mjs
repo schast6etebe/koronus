@@ -17,7 +17,16 @@ function picker(v){
     <optgroup label="Альтернативные ранги">${v.sources.alts.map(a=>opt(a.src,v.src,`${a.name} · ${a.source}, ранг ${a.minRank}`)).join('')}</optgroup></select></label>
     <p style="font-size:11px;margin:2px 0 6px">Свободная трата опыта включена ведущим: можно брать строки любых таблиц. Ранг открывается потраченным опытом, требования талантов проверяются, характеристики — по ценам своего рода деятельности.</p>`;
 }
+const MATCH_LABEL=['0 склонностей','1 склонность','2 склонности'];
+const owRowHtml=x=>rowHtml(x).replace('<tr>',`<tr data-ow-row="${esc(String(x.name).toLowerCase())}">`).replace('</td>',` <small title="${esc((x.apt||[]).join(' + ')||'нет склонностей')}${x.src?' · '+esc(x.src):''}" style="opacity:.75">· ${x.tier?`ур. ${x.tier} · `:''}${MATCH_LABEL[x.aptMatch]||''}${x.own?' · своё правило':''}</small></td>`);
+function owHtml(v){
+  return `<p style="font-size:11px">${esc(v.career)} · ${esc(v.source)}. Склонности: <b>${v.aptitudes.map(esc).join(', ')}</b>. Таблиц рангов нет — берите любое улучшение; цена зависит от совпадения склонностей (2 — дёшево, 0 — дорого). Свободно ${v.left} ОО.</p>
+    <input type="search" data-ow-search placeholder="Поиск умения или таланта…" style="width:100%;margin:2px 0 6px">`+renderStats(v)+
+    `<details open><summary><b>Умения</b> (Обученный → +10 → +20)</summary><table style="width:100%">${v.owSkills.map(owRowHtml).join('')}</table></details>`+
+    `<details open><summary><b>Таланты</b></summary><table style="width:100%">${v.owTalents.map(owRowHtml).join('')}</table></details>`+renderElites(v);
+}
 function renderView(v){
+  if(v.ow)return picker(v)+owHtml(v);
   if(v.viewName)return picker(v)+`<p style="font-size:11px">${esc(v.viewName)} · ${esc(v.source)}. Ваш ранг ${v.rank}, свободно ${v.left} ОО.${v.src[0]==='f'?' Особые свойства альтернативного ранга так не выдаются — только строки таблицы; чтобы получить их, возьмите ранг кнопкой «Альтернативный ранг…».':''}</p>`+renderRanks(v)+renderStats(v);
   const head=v.known?`<p style="font-size:11px">${esc(v.career)} · ${esc(v.source)}. Ранг ${v.rank}, свободно ${v.left} ОО. Улучшение берётся, только если требования выполнены (✓); иначе — отметьте «Просить разрешение ГМ» и отправьте запрос.</p>`
     :`<p>Для рода деятельности «${esc(v.career||'не выбран')}» таблиц нет — доступны альтернативные ранги и особые улучшения.</p>`;
@@ -52,6 +61,7 @@ export async function careerAdvanceDialog(actor){
         el.querySelectorAll('[data-ask-check]').forEach(cb=>cb.addEventListener('change',()=>{const b=el.querySelector(`[data-ask="${CSS.escape(cb.dataset.askCheck)}"]`);if(b)b.disabled=!cb.checked;}));
         el.querySelectorAll('[data-ask]').forEach(b=>b.addEventListener('click',()=>{resolve({ask:b.dataset.ask,choose:!!b.dataset.choose});d.close();}));
         el.querySelector('[data-src]')?.addEventListener('change',e=>{resolve({src:e.target.value});d.close();});
+        el.querySelector('[data-ow-search]')?.addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();el.querySelectorAll('[data-ow-row]').forEach(tr=>{tr.hidden=!!q&&!tr.dataset.owRow.includes(q);});});
         el.querySelectorAll('[data-stat]').forEach(b=>b.addEventListener('click',()=>{resolve({stat:b.dataset.stat});d.close();}));
         el.querySelector('[data-alt]')?.addEventListener('click',()=>{resolve({alt:true});d.close();});
         el.querySelector('[data-elite]')?.addEventListener('click',()=>{resolve({elite:true});d.close();});
@@ -67,7 +77,7 @@ export async function careerAdvanceDialog(actor){
       if(pick.stat){await buyCareerStat(actor,pick.stat);ui.notifications.info(`${STATS[pick.stat]} повышена.`);continue;}
       let specialization;
       if(pick.choose){specialization=await foundry.applications.api.DialogV2.prompt({window:{title:'Специализация'},content:'<label>Специализация таланта <input name="s" autofocus></label>',ok:{callback:(e,b)=>b.form.elements.s.value.trim()}}).catch(()=>null);if(!specialization)continue;}
-      if(pick.ask){const row=[...v.ranks.flatMap(r=>[...r.rows,...(r.base?.rows||[])]),...(v.elites||[]).flatMap(e=>e.rows)].find(x=>x.idx===pick.ask);await requestTalentApproval(actor,{idx:pick.ask,specialization,cost:row?.cost,rank:Number(pick.ask.split(':')[1])+1,label:row?.name||'улучшение',req:row?.req||'',check:row?.reqLabel||''});ui.notifications.info('Запрос отправлен ведущему.');continue;}
+      if(pick.ask){const row=[...v.ranks.flatMap(r=>[...r.rows,...(r.base?.rows||[])]),...(v.elites||[]).flatMap(e=>e.rows),...(v.owSkills||[]),...(v.owTalents||[])].find(x=>x.idx===pick.ask);await requestTalentApproval(actor,{idx:pick.ask,specialization,cost:row?.cost,rank:Number(pick.ask.split(':')[1])+1,label:row?.name||'улучшение',req:row?.req||'',check:row?.reqLabel||''});ui.notifications.info('Запрос отправлен ведущему.');continue;}
       const p=await buyCareerAdvance(actor,pick.buy,{specialization});ui.notifications.info(`Куплено: ${p.form.label} (${p.form.cost} ОО).`);
     }catch(e){ui.notifications.warn(e.message||String(e));}
   }

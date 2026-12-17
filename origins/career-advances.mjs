@@ -9,6 +9,8 @@ import {originChoice} from './catalog.mjs';
 import {CAREER_TABLES,CAREER_STAT_COSTS,ALT_RANKS} from './career-advances-data.mjs';
 import {checkRequirements,requirementLabel} from './requirements.mjs';
 import {ELITE_BY_ID,elitesOf,VIA_ELITE} from './elite-packages.mjs';
+import {OW_TALENT_ROWS} from './only-war-talents-data.mjs';
+import {isOwCareer,owStatCosts,owAptitudes,OW_SKILL_ROWS,talentAptitudes,skillCost,talentCost,matches} from './only-war-careers.mjs';
 export {CAREER_TABLES,CAREER_STAT_COSTS,ALT_RANKS};
 const MOD='koronus';
 export const ALT_RANK_BY_ID=Object.fromEntries(ALT_RANKS.map(a=>[a.id,a]));
@@ -83,6 +85,7 @@ export function careerAdvanceView(actor,src='own'){
   const career=careerOf(actor),table=CAREER_TABLES[career],alts=altRanksOf(actor);
   const used=Number(actor.system?.experience?.used)||0,rank=rankForXp(used),left=(Number(actor.system?.experience?.total)||0)-used;
   const free=freeXpOn();
+  if(isOwCareer(career)&&(!src||src==='own'))return {...owView(actor,career,rank,left),career,free,src:'own',sources:free?freeSources(actor):null,stats:statView(actor,career,left),elites:eliteSections(actor,rank,left)};
   if(free&&src&&src!=='own'){const v=freeView(actor,src,rank,left);if(v)return {...v,career,free,src,sources:freeSources(actor),stats:statView(actor,career,left)};}
   const ranks=[];
   for(let i=0;i<8;i++){
@@ -95,9 +98,41 @@ export function careerAdvanceView(actor,src='own'){
       base:def&&table?.ranks?.[i]?{open:rank>i+1,opensAt:i+2,rows:(table.ranks[i]||[]).map((r,j)=>[r,j]).filter(([r])=>real(r)).map(([r,j])=>viewRow(actor,r,`c:${i}:${j}`,i+1,rank>i+1,left,VIA_CAREER))}:null});
   }
   // 0.130.0: таблицы взятых элитных наборов — открыты всегда, покупка записывается на текущий ранг.
-  const elites=elitesOf(actor).map(x=>{const p=ELITE_BY_ID[x.id];return {id:p.id,name:p.name,source:p.source,special:p.special||'',spec:x.spec||'',
-    rows:p.rows.map((r,j)=>viewRow(actor,r,`e${p.id}:${rank-1}:${j}`,rank,true,left,VIA_ELITE))};}).filter(e=>e.rows.length);
+  const elites=eliteSections(actor,rank,left);
   return {career,source:table?.source||null,known:!!table,rank,left,ranks,elites,stats:statView(actor,career,left),free,src:'own',sources:free?freeSources(actor):null};
+}
+function eliteSections(actor,rank,left){
+  return elitesOf(actor).map(x=>{const p=ELITE_BY_ID[x.id];return {id:p.id,name:p.name,source:p.source,special:p.special||'',spec:x.spec||'',
+    rows:p.rows.map((r,j)=>viewRow(actor,r,`e${p.id}:${rank-1}:${j}`,rank,true,left,VIA_ELITE))};}).filter(e=>e.rows.length);
+}
+// ---------- 0.132.0: специальности Only War — покупка по склонностям ----------
+/** Покупаемые таланты: всё, что есть в таблицах Rogue Trader и Only War (особенности рас и рангов сюда не входят). */
+let OW_TALENT_LIST=null;
+export function owTalentList(){
+  if(OW_TALENT_LIST)return OW_TALENT_LIST;
+  const key=n=>String(n).toLowerCase().replaceAll('ё','е').trim(),reqs=new Map();
+  const add=(name,req)=>{const b=String(name).replace(/\s*†\s*$/,'').replace(/\s*\(×\d+\)$/,'').replace(/\s*\(.*\)$/,'').trim();if(!reqs.has(key(b)))reqs.set(key(b),req||'');};
+  for(const c of Object.values(CAREER_TABLES))for(const r of c.ranks)for(const x of r)if(x[2]==='Талант')add(x[0],x[3]);
+  for(const a of ALT_RANKS)for(const x of a.rows){const r=row(x);if(r.type==='Талант')add(r.name,r.req);}
+  for(const r of OW_TALENT_ROWS)add(r[0],r[4]);
+  OW_TALENT_LIST=talents.filter(t=>reqs.has(key(t.name))&&!/^пси-рейтинг$/i.test(t.name)).map(t=>({base:t.name,name:t.specialized?`${t.name} (Выберите одно)`:t.name,req:reqs.get(key(t.name))||''}))
+    .sort((a,b)=>a.base.localeCompare(b.base,'ru'));
+  return OW_TALENT_LIST;
+}
+/** Строки окна: умения и таланты с ценой по склонностям персонажа. */
+export function owRows(actor){
+  const apt=owAptitudes(actor),psy=/пси-рейтинг/i;
+  const skills=OW_SKILL_ROWS.map((r,j)=>({raw:[r.name,skillCost(apt,r),'Умение',r.req],idx:`ws:0:${j}`,m:matches(apt,r.apt),apt:r.apt,own:r.own,group:'skill'}));
+  const tal=owTalentList().map((r,j)=>{const info=talentAptitudes(r.base,r.req);
+    return {raw:[r.name,talentCost(apt,info),'Талант',info.req||r.req],idx:`wt:0:${j}`,m:matches(apt,info.apt),apt:info.apt,own:info.own,tier:info.tier,src:info.source,group:'talent'};});
+  const extra=[];
+  if(apt.includes('Псайкерство')){const pr=Math.max(0,...talentEntries(actor).filter(t=>psy.test(t.name)).map(t=>Number(/\((\d+)\)/.exec(t.name)?.[1])||0));
+    if(pr<10)extra.push({raw:[`Пси-рейтинг (${pr+1})`,200*(pr+1),'Талант',''],idx:`wp:0:${pr+1}`,m:2,apt:['Сила воли','Псайкерство'],own:false,tier:0,src:'Only War, стр. 90: 200 ОО × новый пси-рейтинг',group:'talent'});}
+  return [...extra,...skills,...tal];
+}
+function owView(actor,career,rank,left){
+  const rows=owRows(actor).map(x=>({...viewRow(actor,x.raw,x.idx,rank,true,left,VIA_CAREER),aptMatch:x.m,apt:x.apt,own:x.own,tier:x.tier||0,src:x.src||'',group:x.group}));
+  return {ow:true,known:true,source:'Only War RU 1.05',rank,left,aptitudes:owAptitudes(actor),ranks:[],owSkills:rows.filter(r=>r.group==='skill'),owTalents:rows.filter(r=>r.group==='talent')};
 }
 const viewRow=(actor,raw,idx,rankNo,open,left,via)=>{const r=row(raw),p=advancePlan(actor,r,rankNo,via),chk=r.req?checkRequirements(actor,r.req):{ok:true,unmet:[],unknown:[],text:''};
   const ok=open&&!p.owned&&!p.blocked&&r.cost<=left;
@@ -114,13 +149,17 @@ function freeView(actor,src,rank,left){
 }
 const STAT_LABEL={ws:'Ближний бой',bs:'Дальний бой',s:'Сила',t:'Выносливость',ag:'Ловкость',int:'Интеллект',per:'Восприятие',wp:'Сила воли',fel:'Товарищество'};
 const STEP_LABEL=['Простой','Средний','Отточенный','Предельный'];
+const statCostsOf=career=>CAREER_STAT_COSTS[career]||owStatCosts(career);
 function statView(actor,career,left){
-  const costs=CAREER_STAT_COSTS[career];if(!costs)return [];
+  const costs=statCostsOf(career);if(!costs)return [];
   return Object.entries(costs).map(([k,list])=>{let steps=0;try{steps=statSources(actor.system,{},k).steps??0;}catch{}
     const next=steps<4?list[steps]:null;return {key:k,label:STAT_LABEL[k],costs:list,steps,next,nextLabel:next!=null?STEP_LABEL[steps]:'предел',canBuy:next!=null&&next<=left};});
 }
 function findRow(actor,idx){
   const [src,ri,j]=String(idx).split(':'),i=Number(ri),career=careerOf(actor);
+  if(src==='ws'||src==='wt'||src==='wp'){if(!isOwCareer(career))throw Error('Эти строки — только для специальностей Only War.');
+    const x=owRows(actor).find(r=>r.idx===String(idx));if(!x)throw Error('Неизвестное улучшение.');
+    return {r:row(x.raw),i:rankForXp(Number(actor.system?.experience?.used)||0)-1,via:VIA_CAREER};}
   if(src[0]==='e'){const id=src.slice(1);if(!elitesOf(actor).some(x=>x.id===id))throw Error('Этот элитный набор не взят.');
     const r=ELITE_BY_ID[id]?.rows?.[Number(j)];if(!r)throw Error('Неизвестное улучшение.');
     return {r:row(r),i:rankForXp(Number(actor.system?.experience?.used)||0)-1,via:VIA_ELITE,elite:id};}
@@ -145,7 +184,7 @@ export async function buyCareerAdvance(actor,idx,{specialization,force=false}={}
   return p;
 }
 export async function buyCareerStat(actor,key){
-  const career=careerOf(actor),list=CAREER_STAT_COSTS[career]?.[key];if(!list)throw Error('Для этого рода деятельности нет цен характеристик.');
+  const career=careerOf(actor),list=statCostsOf(career)?.[key];if(!list)throw Error('Для этого рода деятельности нет цен характеристик.');
   const steps=statSources(actor.system,{},key).steps??0;if(steps>=4)throw Error('Достигнут предел повышения характеристики.');
   await applyPurchase(actor,{type:'stat',stat:key,cost:list[steps],rank:rankForXp(Number(actor.system.experience?.used)||0),label:`${STAT_LABEL[key]} — ${STEP_LABEL[steps].toLowerCase()} (+5)`,via:VIA_CAREER});
 }
