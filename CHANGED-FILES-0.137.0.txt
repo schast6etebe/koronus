@@ -1,2 +1,7 @@
-CHANGED-FILES-0.137.0.txt
+IMPLEMENTATION-0.137.0.md
+origins/only-war-talents-data.mjs
+system.json
+talents/only-war-catalog.mjs
 talents/only-war-texts.mjs
+tests/only-war-talents-0137.test.mjs
+CHANGED-FILES-0.137.0.txt
