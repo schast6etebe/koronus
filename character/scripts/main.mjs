@@ -146,7 +146,9 @@ async function openSystemSheet(actor) { return game.koronus.openRecord(actor); }
 
 function sourceName(actor) {
   const path=actor.system?.bio?.originPath||{};
-  return ORIGIN_ROWS.map(({key,label,options})=>{
+  // 0.118.3: «Род занятий» первым — от него зависит вид листа (раса, портрет, таблицы).
+  const rows=[...ORIGIN_ROWS.filter(r=>r.key==='career'),...ORIGIN_ROWS.filter(r=>r.key!=='career')];
+  return rows.map(({key,label,options})=>{
     const value=String(path[key]?.value??'');
     const confirmed=actor.getFlag(MOD,'originConfirmed')?.[key]===value && !!value;
     return {key,label,value,confirmed,isHomeWorld:key==='homeWorld',branches:originBranches(actor,key),pending:key==='career'&&xenosCareer(actor,{draft:true})?xenosDescription(actor):isStormChoice(actor,key)?stormDescription(actor,key):ORIGIN_PENDING[key],storm:isStormChoice(actor,key),stormRolls:key==='career'?xenosRolls(actor):stormRolls(actor,key),psychicGuide:key==='legacy'&&value==='Ведьмина кровь'&&actor.getFlag(MOD,'originSelections')?.legacy?.stormPath==='Неоспоримая чистота',
