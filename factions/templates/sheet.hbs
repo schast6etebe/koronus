@@ -6,6 +6,7 @@
       {{#each allDynasties}}
         <button type="button" data-action="run" data-op="select" data-id="{{id}}" class="gwd-dyn-choice {{#if selected}}chosen{{/if}}">{{name}}</button>
       {{/each}}
+      {{#if isGM}}<button type="button" class="gwd-dyn-choice gwd-dyn-add" data-action="run" data-op="faction-new" title="Создать новую фракцию"><i class="fa-solid fa-plus"></i> Фракция</button>{{#if hasDynasty}}<button type="button" class="gwd-dyn-choice gwd-dyn-del" data-action="run" data-op="faction-delete" title="Удалить выбранную фракцию"><i class="fa-solid fa-trash"></i></button>{{/if}}{{/if}}
     </div>
   </header>
   {{#unless hasDynasty}}

@@ -197,6 +197,8 @@ class DynastySheet extends foundry.applications.api.HandlebarsApplicationMixin(f
       if(op==='create-defaults')return this.createDefaults();
       if(op==='expand-factions')return this.expandFactions();
       if(op==='create-single')return this.createOne(target);
+      if(op==='faction-new')return this.newFactionDialog();
+      if(op==='faction-delete')return this.deleteFaction();
       const doc=this.current;
       if(op==='acquire' && doc && readable(doc))return game.koronus.acquisition(doc);
       if(!doc||!editable(doc))return ui.notifications.warn('Недостаточно прав для редактирования.');
@@ -647,6 +649,28 @@ class DynastySheet extends foundry.applications.api.HandlebarsApplicationMixin(f
     const ability=computeDesign(design,yard).abilities[Number(target.dataset.index)];if(!ability)return;
     const esc=foundry.utils.escapeHTML;
     await ChatMessage.create({speaker:{alias:design.name},content:`<div class="gwd-ship-chat"><h3>${esc(design.name)}</h3><p><b>${esc(ability.name)}</b></p><p>${esc(ability.text)}</p><p><small>${esc(ability.source)}</small></p></div>`});
+  }
+  /** 0.120.1: «+ Фракция» в шапке окна — название и тип в маленьком окне. */
+  async newFactionDialog(){
+    if(!game.user.isGM)throw new Error('Создавать фракции может только ведущий.');
+    const esc=foundry.utils.escapeHTML;
+    const content=`<div class="kor-auto"><label class="kor-auto-row"><span><b>Название</b></span><input name="name" maxlength="100" autofocus></label><label class="kor-auto-row"><span><b>Тип</b></span><select name="type">${FACTION_TYPES.map(t=>`<option value="${t.id}">${esc(t.label)}</option>`).join('')}</select></label><p class="kor-auto-note">Особенности и уникальные отряды вольных торговцев отмечаются потом во вкладке «Особенности».</p></div>`;
+    const r=await foundry.applications.api.DialogV2.input({window:{title:'Новая фракция'},position:{width:420},content,ok:{label:'Создать'}});
+    if(!r)return;
+    const v=k=>r?.get?.(k)??r?.object?.[k]??r?.[k];
+    const name=safe(v('name'),100),type=String(v('type')||'rogue-trader');
+    if(!name)throw new Error('Укажите название.');
+    if(dynasties().some(j=>j.name===name))throw new Error('Фракция с таким названием уже существует.');
+    const journal=await this.createFaction(name,type);this.selectedId=journal.id;this.activeTab='main';return this.render();
+  }
+  /** 0.120.1: удалить выбранную фракцию (запись журнала) после подтверждения ведущего. */
+  async deleteFaction(){
+    if(!game.user.isGM)throw new Error('Удалять фракции может только ведущий.');
+    const doc=this.current;if(!doc)return;
+    const esc=foundry.utils.escapeHTML;
+    const ok=await foundry.applications.api.DialogV2.confirm({window:{title:'Удалить фракцию'},content:`<p>Удалить фракцию <b>${esc(doc.name)}</b>?</p><p>Её флот, армии, владения, ресурсы и хроники пропадут. Отменить нельзя. Персонажи игроков и их листы не удаляются.</p>`,yes:{label:'Удалить'},no:{label:'Отмена'}});
+    if(!ok)return;
+    await doc.delete();this.selectedId=null;ui.notifications.info(`Фракция «${doc.name}» удалена.`);return this.render();
   }
   async createOne(target) {
     if(!game.user.isGM)throw new Error('Создавать фракции может только ведущий.');
