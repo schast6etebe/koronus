@@ -306,3 +306,4 @@
 
 /* 0.117.0: все характеристики героя */
 .gwd-hero-stats{flex-wrap:wrap;gap:4px}.gwd-hero-stats span{min-width:40px;font-size:14px;padding:2px 4px}.gwd-hero-stats span.top{border-color:#c9a45a;color:#ffe3a1}
+.gwd-trait-editor fieldset{border:1px solid #466354;border-radius:6px;padding:8px 10px;margin:0 0 10px}.gwd-trait-editor legend{color:#e5d6ae;font-weight:800;font-size:12px;padding:0 6px}.gwd-trait-editor .gwd-check{display:flex!important;flex-direction:row!important;align-items:center;gap:7px;font-weight:400;padding:2px 0}.gwd-trait-editor .gwd-check input{min-height:auto!important;width:15px;height:15px}.gwd-trait-editor .gwd-muted{margin:6px 0 2px}

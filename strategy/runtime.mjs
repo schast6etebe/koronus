@@ -16,9 +16,8 @@ import * as MC from '../battle/scripts/mechanicus.mjs';
 import * as OM from './omens.mjs';
 import * as GA from './garrison.mjs';
 import * as ST from './start.mjs';
-import {traitsOf} from '../factions/scripts/dynasty-traits.mjs';
 /** Поставка по умолчанию с учётом особенностей династии (Фон Манибег — 300). */
-export const dynastyIncome=jid=>traitsOf(G.dynastySlotFor(game.journal?.get(jid)))?.income??200;
+export const dynastyIncome=jid=>G.factionTraits(game.journal?.get(jid))?.income??200;
 import * as CH from '../factions/scripts/church.mjs';
 import * as MM from './map-morale.mjs';
 import {regionHas,REGION_FEATURES,fortLevelOf,secondBuilding} from './map.mjs';
@@ -736,7 +735,7 @@ async function afterTurn(scene,map,forces,all,rep,names){
   {const AM=await import('./ambush.mjs'),stealth={},perc={},cmd=(jid,id)=>(all[jid]?.heroes||[]).find(x=>x.attached===id&&!isOut(x,map.turn));
     const amb=[];for(const f of forces)for(const a of f.armies)if(a.ambush){amb.push(a);const h=cmd(f.jid,a.id);if(h){const t=await heroTarget(h,['concealment']);stealth[a.id]=t.skill?Number(t.target)||0:0;}}
     if(amb.length)for(const f of forces)for(const b of f.armies){if(!amb.some(a=>distance(map.grid,a.hex,b.hex)<=AM.AMBUSH_SPOT_RANGE))continue;const h=cmd(f.jid,b.id);if(h){const t=await heroStat(h,'per');perc[b.id]=Number(t.target)||0;}}
-    const cr=map.finale?.artifact?.carrier,checks=AM.ambushChecks(map,forces,{stealthOf:id=>stealth[id]||0,perceptionOf:id=>perc[id]||0,carreon:jid=>G.dynastySlotFor(game.journal.get(jid))==='rt3',
+    const cr=map.finale?.artifact?.carrier,checks=AM.ambushChecks(map,forces,{stealthOf:id=>stealth[id]||0,perceptionOf:id=>perc[id]||0,carreon:jid=>!!G.factionTraits(game.journal.get(jid))?.ambush,
       artifactArmy:cr?.kind==='army'?cr.id:'',revealed:(jid,id)=>(all[jid]?.revealed||[]).some(x=>x.armyId===id&&x.until>=map.turn)});
     for(const c of checks){const txt=`засада «${c.armyName}» (${names[c.owner]||'враг'}): «${c.by}» ${c.roll} против ${c.chance}% — ${c.seen?'замечена':'не замечена'}`;
       gm.push(`Обнаружение: ${txt}.`);
@@ -1029,7 +1028,7 @@ handlers.construct={member:true,async run({sceneId,jid,regionId,building,cancel}
   if(building==='fort'&&fortLevelOf(r)>=GA.MAX_FORT)throw new Error(`Укрепление уже ${GA.MAX_FORT} уровня — это максимум.`);
   if(building==='retraining'&&!RE.canRetrain(factionData(game.journal.get(jid))||{}))throw new Error('«Переподготовка» — только при отношениях с Военными +3.');
   const j=game.journal.get(jid),data=clone(factionData(j)),{buildPlan}=await import('./relation-effects.mjs');
-  const plan=buildPlan(data,building,{fortLevel:fortLevelOf(r),costs:map.buildCosts,fortMult:G.dynastySlotFor(game.journal.get(jid))==='rt1'?2:1});
+  const plan=buildPlan(data,building,{fortLevel:fortLevelOf(r),costs:map.buildCosts,fortMult:G.factionTraits(game.journal.get(jid))?.fort?2:1});
   const have=Number(data.resources?.supplyPoints)||0;if(plan.cost>have)throw new Error(`Нужно ${plan.cost} снабжения, у фракции ${have}.`);
   if(plan.cost){data.resources={...data.resources,supplyPoints:Math.round((have-plan.cost)*100)/100};await j.setFlag(MOD,'data',data);}
   r.construction={building,jid,readyTurn:map.turn+plan.turns,startTurn:map.turn};await saveMap(scene,map);
@@ -1200,7 +1199,7 @@ export function finishConstruction(map){
 }
 handlers.heroAction={member:true,async run({sceneId,jid,heroId,action,target={},testTarget},user){
   const {scene,map}=needMap(sceneId),{f,h}=findHero(jid,sceneId,heroId),def=ACTIONS[action];if(!def)throw new Error('Неизвестное действие.');
-  {const hr=regionOfHex(map,h.hex),opts={slot:G.dynastySlotFor(game.journal.get(jid)),auspex:hr?.building==='auspex'&&hr.owner===jid};
+  {const hr=regionOfHex(map,h.hex),opts={slot:G.factionTraits(game.journal.get(jid))?.dataTheft?'rt3':null,auspex:hr?.building==='auspex'&&hr.owner===jid};
     const why=canAct(h,action,map.turn,cycleIndex(map),opts);if(why)throw new Error(action==='signal'&&!opts.auspex&&!signalByRole(h)?'«Пеленг сигнала» без навыка роли — только в регионе со своим пеленгатором.':why);}
   if(def.relation||def.ownRelation){
     const {relationOf,FACTION_BY_KEY}=await import('../factions/scripts/relations.mjs');
@@ -1345,7 +1344,7 @@ handlers.heroAction={member:true,async run({sceneId,jid,heroId,action,target={},
       map.mines=[...(map.mines||[]).filter(m=>!(m.hex===target.hex&&m.jid===jid)),{hex:target.hex,jid,type:target.mineType,difficulty:key.value,strength:dos}];
       lines.push(`${target.mineType==='tank'?'Противотанковые':'Противопехотные'} мины заложены: сложность ${key.value} (${key.label}).`);mapChanged=true;}
     if(action==='build'){
-      const j=game.journal.get(jid),data=clone(factionData(j)),plan=RE.buildPlan(data,target.building,{quick:true,costs:map.buildCosts,fortMult:G.dynastySlotFor(j)==='rt1'?2:1});
+      const j=game.journal.get(jid),data=clone(factionData(j)),plan=RE.buildPlan(data,target.building,{quick:true,costs:map.buildCosts,fortMult:G.factionTraits(j)?.fort?2:1});
       const have=Number(data.resources?.supplyPoints)||0;
       if(plan.cost>have)lines.push(`Не хватает снабжения на постройку: нужно ${plan.cost}, есть ${have}.`);
       else{

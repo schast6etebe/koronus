@@ -188,7 +188,7 @@ class StrategyPanel extends ApplicationV2{
   }
   heroCard(map,jid,h){
     const gm=game.user.isGM,f=forceOf(jid),here=f.armies.filter(a=>a.hex===h.hex&&a.units.length),cycle=cycleIndex(map),r=regionOfHex(map,h.hex);
-    const opts={slot:G.dynastySlotFor(game.journal.get(jid)),auspex:r?.building==='auspex'&&r.owner===jid},acts=heroActions(h,opts).map(k=>{const a=ACTIONS[k],why=canAct(h,k,map.turn,cycle,opts);
+    const opts={slot:G.factionTraits(game.journal.get(jid))?.dataTheft?'rt3':null,auspex:r?.building==='auspex'&&r.owner===jid},acts=heroActions(h,opts).map(k=>{const a=ACTIONS[k],why=canAct(h,k,map.turn,cycle,opts);
       return `<div class="kst-action"><div><b>${esc(a.label)}</b><small>${esc(a.stat==='bs'?'Дальний бой':a.noTest?'без теста':a.skills.map(s=>SKILL_LABEL[s]||s).join(' / '))}${a.mod?` · ${a.mod>0?'+':''}${a.mod}`:''}${a.range?` · до ${a.range} гекс.`:''}</small><small>${esc(a.text)}</small></div>
         ${k==='build'?`<select data-op="building">${Object.entries(BUILD_CHOICES).filter(([b])=>b!=='retraining'||canRetrain(fdata(jid))).map(([b,l])=>`<option value="${b}" ${this.ui.building===b?'selected':''}>${esc(l)}</option>`).join('')}</select>`:''}
         ${btn('heroAct','fa-dice-d20','',why?'':'primary',`data-action="${k}" ${why?`disabled title="${esc(why)}"`:''}`)}</div>`;}).join('');

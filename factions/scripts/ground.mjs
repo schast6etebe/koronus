@@ -3,11 +3,11 @@
 // Отряд живёт в одном месте: в резерве фракции или в армии на стратегической карте (журнал фракции, флаг strategy).
 import {relationOf,FACTION_BY_KEY,relationUnitOpen,chaosDiscount,discounted,astartesHireError,isAstartesUnit} from './relations.mjs';
 import {ORK_BASE_GEAR,lowCasteError} from './ork-army.mjs';
-import {templatesForFaction,templateToUnit,ALL_ROSTER_BY_ID,ROSTER_CLASSES,ORK_ROSTER_CLASSES} from '../../battle/scripts/roster.mjs';
+import {templatesForFaction,templateToUnit,ALL_ROSTER_BY_ID,ROSTER_CLASSES,ORK_ROSTER_CLASSES,RT_ROSTER,RELATION_ROSTER,DYNASTY_ROSTER} from '../../battle/scripts/roster.mjs';
 import {computePower,computeArmor,UNIT_TYPES,maxMorale,unitBaseArmor,INFANTRY_KINDS as INF_KINDS} from '../../battle/scripts/rules.mjs';
 import {taintTier,CHAOS_GODS,clampFavor} from '../../battle/scripts/chaos.mjs';
 import {chaosRoll,summonGrade,summonBudget} from '../../battle/scripts/chaos-roulette.mjs';
-import {traitsOf,applyDynastyTraits,isSpecialist} from './dynasty-traits.mjs';
+import {traitsFor,applyDynastyTraits,isSpecialist} from './dynasty-traits.mjs';
 import {templatePrice,isRegularTpl} from '../../battle/scripts/unit-value.mjs';
 import {validateSecondary,randomSecondary,defaultSecondary,modelsOf,modelWeapon} from '../../battle/scripts/vehicle-weapons.mjs';
 import {unitName,takenNames} from './unit-names.mjs';
@@ -30,10 +30,21 @@ const RT_SLOTS=['rt1','rt2','rt3'];
 export function rosterKind(data){const t=data?.factionType||'rogue-trader';return t==='orks'?'orks':t==='chaos'?'chaos':t==='astartes'?'astartes':t==='mechanicus'?'mechanicus':RT_SLOTS.includes(data?.dynastySlot)?data.dynastySlot:'rt1';}
 /** Слот династии Вольных торговцев по порядку журналов (как в тактическом бою). */
 export function dynastySlotFor(journal){const g=globalThis.game;if(!journal||!g?.journal)return null;
+  // 0.120.0: фракция с сохранённым выбором особенностей слота не имеет — всё задаёт ведущий.
+  if(Array.isArray((journal.getFlag?.('koronus','data')||{}).traitPicks))return null;
   const traders=(g.journal.contents||[]).filter(j=>j.getFlag?.('koronus','kind')==='dynasty'&&((j.getFlag('koronus','data')||{}).factionType||'rogue-trader')==='rogue-trader');
   const k=traders.findIndex(j=>j.id===journal.id);return k>=0&&k<3?RT_SLOTS[k]:null;}
 /** Все шаблоны, которые вообще может иметь фракция (проверка проектов; уникальные — по слоту, если он известен). */
-const factionTemplates=data=>{const k=rosterKind(data);if(!k.startsWith('rt')||RT_SLOTS.includes(data?.dynastySlot))return templatesForFaction(k);
+/** 0.120.0: особенности фракции по журналу (выбор ведущего или старый слот). */
+export const factionTraits=journal=>{const d=journal?.getFlag?.('koronus','data')||{};return traitsFor(d,dynastySlotFor(journal)||d.dynastySlot);};
+/** Уникальные отряды династий, которые ведущий отметил фракции. */
+export const UNIQUE_UNITS=DYNASTY_ROSTER;
+/** Шаблоны ростера: у вольных торговцев с сохранённым выбором — общий ростер, отряды отношений и отмеченные уникальные. */
+export function rosterTemplates(data){
+  if(rosterKind(data).startsWith('rt')&&Array.isArray(data?.uniqueUnits)){const u=new Set(data.uniqueUnits);return [...RT_ROSTER,...DYNASTY_ROSTER.filter(t=>u.has(t.id)),...RELATION_ROSTER];}
+  return templatesForFaction(rosterKind(data));
+}
+const factionTemplates=data=>{const k=rosterKind(data);if(Array.isArray(data?.uniqueUnits)||!k.startsWith('rt')||RT_SLOTS.includes(data?.dynastySlot))return rosterTemplates(data);
   return [...new Set(RT_SLOTS.flatMap(s=>templatesForFaction(s)))];};
 export const templateById=id=>ALL_ROSTER_BY_ID[id]||null;
 export const isAir=t=>t?.category==='air';
@@ -45,7 +56,7 @@ export function templateAvailable(data,t){
   if(t.relation&&!relationUnitOpen(data,t.id))return false;
   if(t.tier&&rosterKind(data)==='chaos'&&t.tier>taintTier(data?.chaosMechanics?.taintLevel))return false;
   if(excommunicatedHire(data,t))return false;
-  if(rosterKind(data).startsWith('rt')&&traitsOf(data?.dynastySlot)?.banned?.includes(t.id))return false;
+  if(rosterKind(data).startsWith('rt')&&traitsFor(data)?.banned?.includes(t.id))return false;
   return true;
 }
 /** Отлучение (Экклезиархия −3): имперские отряды не нанимаются — ростер Вольных торговцев и имперские отряды отношений. */
@@ -56,7 +67,7 @@ export function excommunicatedHire(data,t){
 }
 /** Шаблоны для создания проекта. Отряды чужих фракций — только при нужном уровне отношений, и у ведущего тоже. */
 export function templateChoices(data,{isGM=false}={}){
-  return templatesForFaction(rosterKind(data)).filter(t=>(!t.relation||relationUnitOpen(data,t.id))&&(isGM||templateAvailable(data,t)));
+  return rosterTemplates(data).filter(t=>(!t.relation||relationUnitOpen(data,t.id))&&(isGM||templateAvailable(data,t)));
 }
 const lines=v=>(Array.isArray(v)?v:String(v??'').split(/\r?\n/)).map(x=>String(x).trim().slice(0,200)).filter(Boolean).slice(0,40);
 export const DESIGN_LISTS={improvements:'Улучшения',features:'Особенности',gear:'Снаряжение'};
@@ -193,7 +204,7 @@ export function unitFromDesign(data,design,{taken=null,rand=Math.random}={}){
     if(level){u.chaosBlessing={god,level};u.chaosWardHp=god==='nurgle'?level*5:0;}
   }
   // Особенности династии (Рогал: броня, пробитие, мастерство, ход техники).
-  if(rosterKind(data).startsWith('rt')&&data?.dynastySlot)applyDynastyTraits(u,data.dynastySlot);
+  {const tr=rosterKind(data).startsWith('rt')?traitsFor(data):null;if(tr)applyDynastyTraits(u,tr);}
   // Доктрины и дары с HP: сразу в запас.
   const hp=gearProfile(u).hp;if(hp){u.maxHp=Math.max(1,(Number(u.maxHp)||1)+hp);u.hp=Math.max(0,(Number(u.hp)||0)+hp);}
   return u;
@@ -216,10 +227,10 @@ export function addUnits(data,entryId,n,{isGM=false,by='',reason='',deployed=[]}
   // Орки отряды не покупают: только бесплатная низшая каста до 4 отрядов вида (ведущий — без ограничений).
   if(rosterKind(data)==='orks'&&!isGM){const err=lowCasteError([...b.reserve,...(deployed||[])],d.templateId,n);if(err)throw new Error(err);e.free=true;}
   // Фон Манибег: не больше 5 специалистов (элита не считается).
-  {const cap=rosterKind(data).startsWith('rt')?traitsOf(data?.dynastySlot)?.specialCap:0;
+  {const cap=rosterKind(data).startsWith('rt')?traitsFor(data)?.specialCap:0;
     if(cap&&!isGM&&t&&!d.elite){const reg=u=>isRegularTpl(templateById(u.templateId)||{}),probe={kind:t.kind,templateId:t.id};
       if(isSpecialist(probe,reg)){const have=[...b.reserve,...(deployed||[])].filter(u=>u&&u.status!=='destroyed'&&isSpecialist(u,reg)).length;
-        if(have+n>cap)throw new Error(`${traitsOf(data.dynastySlot).name}: не больше ${cap} отрядов специалистов (сейчас ${have}); элитные отряды в лимит не входят.`);}}}
+        if(have+n>cap)throw new Error(`Особенность фракции: не больше ${cap} отрядов специалистов (сейчас ${have}); элитные отряды в лимит не входят.`);}}}
   let cost=0;
   if(!e.free&&!isGM){
     cost=designPriceOf(data,d)*n;

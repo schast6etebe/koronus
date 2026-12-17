@@ -14,8 +14,7 @@
       <h2>Фракции ещё не созданы или у вас нет к ним доступа</h2>
       <p>Ведущий создаёт отдельные листы фракций и назначает игроков. Обычные игроки видят только свои фракции.</p>
       {{#if isGM}}
-        <button type="button" class="gwd-btn primary" data-action="run" data-op="create-defaults">Создать пять фракций</button>
-        <form class="gwd-inline-form"><input name="newDynastyName" maxlength="100" placeholder="Название фракции"><select name="newFactionType"><option value="rogue-trader">Вольные торговцы</option><option value="orks">Орки</option><option value="chaos">Хаос</option></select><button type="button" class="gwd-btn" data-action="run" data-op="create-single">Создать</button></form>
+        <form class="gwd-inline-form"><input name="newDynastyName" maxlength="100" placeholder="Название фракции"><select name="newFactionType">{{#each factionTypes}}<option value="{{id}}">{{label}}</option>{{/each}}</select><button type="button" class="gwd-btn" data-action="run" data-op="create-single">Создать</button></form>
       {{/if}}
     </div>
   {{else}}
@@ -56,7 +55,7 @@
           </section>
           {{/with}}
           {{#if isGM}}
-            {{#if needsExpansion}}<div class="gwd-card gwd-inline-form"><div><strong>Добавить оставшиеся фракции</strong><p class="gwd-muted">Существующие династии и их данные останутся без изменений.</p></div><button type="button" class="gwd-btn primary" data-action="run" data-op="expand-factions">Добавить Орков и Хаос</button></div>{{/if}}
+            <form class="gwd-card gwd-inline-form"><div><strong>Новая фракция</strong><p class="gwd-muted">Особенности и уникальные отряды вольных торговцев отмечаются во вкладке «Особенности».</p></div><input name="newDynastyName" maxlength="100" placeholder="Название фракции"><select name="newFactionType">{{#each factionTypes}}<option value="{{id}}">{{label}}</option>{{/each}}</select><button type="button" class="gwd-btn primary" data-action="run" data-op="create-single">Создать</button></form>
           {{/if}}
           {{#if canEdit}}
           <form class="gwd-card gwd-inline-form"><label>Название фракции <input name="dynastyName" value="{{journalName}}" maxlength="110"></label><button type="button" class="gwd-btn" data-action="run" data-op="identity">Переименовать</button></form>
@@ -649,6 +648,9 @@
         {{#if isSpecials}}
           <div class="gwd-page-heading"><div><div class="gwd-overline">ОСОБЕННОСТИ</div><h2>Особенности фракции</h2><p>Сюда можно записывать индивидуальные способности и ограничения. Они не передаются другим фракциям.</p></div></div>
           {{#if isTrader}}
+            {{#if traitEditor}}<form class="gwd-card gwd-trait-editor"><h3>Особенности фракции · выбирает ведущий</h3><p class="gwd-muted">Пункты из особенностей династий Рогал, Фон Манибег и Дон Карреон — отмечайте любые. Своё правило. Действуют на новые отряды, закупку и поставку.{{#if traitEditor.legacy}} Сейчас отмечено по старому порядку фракций; после сохранения выбор станет вашим.{{/if}}</p>
+              {{#each traitEditor.groups}}<fieldset><legend>{{name}}</legend>{{#each traits}}<label class="gwd-check"><input type="checkbox" name="traitPick" value="{{id}}" {{#if on}}checked{{/if}}> {{label}}</label>{{/each}}<div class="gwd-muted">Уникальные отряды:</div>{{#each units}}<label class="gwd-check"><input type="checkbox" name="uniqueUnit" value="{{id}}" {{#if on}}checked{{/if}}> {{name}}{{#if note}} <small>· {{note}}</small>{{/if}}</label>{{/each}}</fieldset>{{/each}}
+              <button class="gwd-btn primary" type="button" data-action="run" data-op="traits-save">Сохранить особенности фракции</button></form>{{/if}}
             {{#if dynastyTraits}}<div class="gwd-card"><h3>Особенности династии: {{dynastyTraits.name}}</h3><ul>{{#each dynastyTraits.lines}}<li>{{this}}</li>{{/each}}</ul><p class="gwd-tip">Своё правило; применяется автоматически к новым отрядам, закупке и поставке.</p></div>{{/if}}
             <form class="gwd-card"><textarea name="specialRules" rows="17" placeholder="Особенности, преимущества, история происхождения..." {{#unless canEdit}}readonly{{/unless}}>{{data.specialRules}}</textarea>{{#if canEdit}}<button class="gwd-btn primary" type="button" data-action="run" data-op="specials-save">Сохранить особенности</button>{{/if}}</form>
           {{/if}}

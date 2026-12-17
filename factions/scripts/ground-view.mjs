@@ -3,8 +3,7 @@ import {UNIQUE_ABILITIES} from '../../battle/scripts/unique-abilities.mjs';
 import {tierOf,TIER_NAMES} from '../../battle/scripts/unit-tiers.mjs';
 import {isWalker,walkerArmorMod} from '../../battle/scripts/rules.mjs';
 import {capacityOf} from '../../battle/scripts/transport.mjs';
-import {barracksOf,designStats,templateChoices,templateAvailable,priceOf,kindLabel,rosterKind,ROSTER_CLASSES,ORK_ROSTER_CLASSES,priceHint,currencyOf,CURRENCY_SHORT} from './ground.mjs';
-import {templatesForFaction} from '../../battle/scripts/roster.mjs';
+import {barracksOf,designStats,templateChoices,templateAvailable,priceOf,kindLabel,rosterKind,rosterTemplates,ROSTER_CLASSES,ORK_ROSTER_CLASSES,priceHint,currencyOf,CURRENCY_SHORT} from './ground.mjs';
 import {factionGroup,ARMY_GEAR,gearProfile,gearPrice,gearLabel} from '../../battle/scripts/army-gear.mjs';
 import {CHAOS_GODS} from '../../battle/scripts/chaos.mjs';
 import {secondarySlots,validateSecondary,secondaryWeapon,modelsOf} from '../../battle/scripts/vehicle-weapons.mjs';
@@ -67,7 +66,7 @@ export function groundView(data,{isGM=false,canEdit=false,designId=null,picking=
   const editor=designId?designs.find(d=>d.id===designId)||null:null;
   // Выбор шаблона: группы ростера фракции (классы, тиры).
   const groups=picking||editor?Object.entries(labels).filter(([k])=>k!=='all').map(([id,label])=>({id,label,items:templateChoices(data,{isGM}).filter(t=>t.category===id).map(t=>({...templateCard(data,t),current:editor?.templateName===t.name}))})).filter(g=>g.items.length):[];
-  const availability=isGM?templatesForFaction(rosterKind(data)).map(t=>({id:t.id,name:t.name,kind:kindLabel(t),on:b.availability[t.id]!==false,locked:!templateAvailable({...data,barracks:{...b,availability:{}}},t),
+  const availability=isGM?rosterTemplates(data).map(t=>({id:t.id,name:t.name,kind:kindLabel(t),on:b.availability[t.id]!==false,locked:!templateAvailable({...data,barracks:{...b,availability:{}}},t),
     price:b.prices[t.id]??'',defaultPrice:priceOf({...data,barracks:{...b,prices:{}}},t)})):[];
   return {roster,designs,editor,picking,groups,availability,isGM,canEdit,chaos:rosterKind(data)==='chaos',orks:rosterKind(data)==='orks',gearCatalog:editor?gearCatalog(rosterKind(data)):[],
     totalReserve:b.reserve.length,totalField:Object.values(deployed).reduce((s,n)=>s+n,0),hasRoster:roster.length>0,hasDesigns:designs.length>0};

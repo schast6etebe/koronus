@@ -1,7 +1,7 @@
 import {partOn} from '../../core/parts.mjs';
 import * as G from './ground.mjs';
 import {exchangeRates,orkExchange,brawlError} from './ork-army.mjs';
-import {traitsOf} from './dynasty-traits.mjs';
+import {traitsFor,traitPicks,TRAIT_ITEMS,SLOT_NAMES} from './dynasty-traits.mjs';
 /** Текущий ход стратегической карты (наибольший среди сцен); undefined — карты нет. */
 const strategyTurn=()=>{const t=(game.scenes?.contents||[]).map(sc=>Number(sc.getFlag?.('koronus','strategy')?.turn)).filter(Number.isFinite);return t.length?Math.max(...t):undefined;};
 import {frozenProfit as frozenProfitOf} from '../../strategy/relation-effects.mjs';
@@ -103,7 +103,8 @@ class DynastySheet extends foundry.applications.api.HandlebarsApplicationMixin(f
       dateNow:new Date().toLocaleDateString('ru-RU'),
       canManageDiplomacy:game.user.isGM,
       orkWaaaghLevel:Number(data?.orkMechanics?.waaaghLevel||1),
-      dynastyTraits:data&&factionType(data)==='rogue-trader'?traitsOf(data.dynastySlot):null,
+      dynastyTraits:data&&factionType(data)==='rogue-trader'?traitsFor(data):null,
+      traitEditor:data&&isTrader&&game.user.isGM?traitEditorContext(data):null,
       orkExchange:data&&factionType(data)==='orks'?exchangeRates(data,strategyTurn()):null,
       orkBrawl:data&&factionType(data)==='orks'?(game.scenes?.contents||[]).flatMap(sc=>{const m=sc.getFlag?.('koronus','strategy');if(!m?.grid)return [];
         return (journal?.getFlag('koronus','strategy')?.[sc.id]?.armies||[]).filter(a=>a.units?.length).map(a=>{const why=brawlError(a,m.turn);return {value:`${sc.id}|${a.id}`,label:`${a.name} · ${sc.name} — ${why||'готова к драке'}`,ready:!why};});}):[],
@@ -359,6 +360,11 @@ class DynastySheet extends foundry.applications.api.HandlebarsApplicationMixin(f
         toggleWorldLock(data,target.dataset.id,{isGM:game.user.isGM});
       } else if(op==='forces-save'){
         data.forcesNotes=safe(get('forcesNotes'),10000);
+      } else if(op==='traits-save'){
+        if(!game.user.isGM)throw new Error('Особенности фракции выбирает ведущий.');
+        if(factionType(data)!=='rogue-trader')throw new Error('Особенности династий — только для вольных торговцев.');
+        data.traitPicks=fd.getAll('traitPick').map(String).filter(id=>TRAIT_ITEMS.some(t=>t.id===id));
+        data.uniqueUnits=fd.getAll('uniqueUnit').map(String).filter(id=>G.UNIQUE_UNITS.some(t=>t.id===id));
       } else if(op==='specials-save'){
         data.specialRules=safe(get('specialRules'),15000);
       } else if(op==='route-add'){
@@ -652,15 +658,17 @@ class DynastySheet extends foundry.applications.api.HandlebarsApplicationMixin(f
     const journal=await this.createFaction(name,type);
     this.selectedId=journal.id;return this.render();
   }
-  async createFaction(name,type) {
-    return JournalEntry.create({name,folder:await (await import('../../core/folders.mjs')).folderId('JournalEntry',(await import('../../core/folders.mjs')).PATHS.factionJournals()),ownership:{default:0},flags:{[SCOPE]:{kind:'dynasty',data:freshDynasty(name,type)}}});
+  async createFaction(name,type,{blank=true}={}) {
+    // 0.120.0: новая фракция вольных торговцев начинается без особенностей и уникальных отрядов — их отмечает ведущий.
+    const data=freshDynasty(name,type);if(blank&&type==='rogue-trader'){data.traitPicks=[];data.uniqueUnits=[];}
+    return JournalEntry.create({name,folder:await (await import('../../core/folders.mjs')).folderId('JournalEntry',(await import('../../core/folders.mjs')).PATHS.factionJournals()),ownership:{default:0},flags:{[SCOPE]:{kind:'dynasty',data}}});
   }
   async createDefaults() {
     if(!game.user.isGM)throw new Error('Только ведущий может создавать фракции.');
     let last;
     // In an existing world never recreate the three trader dynasties: they may have been renamed.
     if(!dynasties().length) {
-      for(const name of DYNASTY_DEFAULT_NAMES) last=await this.createFaction(name,'rogue-trader');
+      for(const name of DYNASTY_DEFAULT_NAMES) last=await this.createFaction(name,'rogue-trader',{blank:false});
     }
     await this.expandFactions(false);
     if(last)this.selectedId=last.id;
@@ -867,4 +875,13 @@ function overviewContext(journal,data,profit){
   const heroes=dynastyMembers(data).map(m=>({name:m.name,img:m.img,isLeader:m.isLeader}));
   const lead=game.actors?.get(data?.leaderActorId);
   return overviewView({data,name:journal?.name||'',armies,fleets,heroes,leader:lead?{name:lead.name,img:lead.img}:null,profit});
+}
+
+/** 0.120.0: галочки особенностей и уникальных отрядов для ведущего (заполнены выбором или старым слотом). */
+function traitEditorContext(data){
+  const picks=new Set(traitPicks(data));
+  const units=Array.isArray(data.uniqueUnits)?new Set(data.uniqueUnits):new Set(G.UNIQUE_UNITS.filter(t=>t.dynasty===data.dynastySlot).map(t=>t.id));
+  const group=slot=>({name:SLOT_NAMES[slot],traits:TRAIT_ITEMS.filter(t=>t.from===slot).map(t=>({id:t.id,label:t.label,on:picks.has(t.id)})),
+    units:G.UNIQUE_UNITS.filter(t=>t.dynasty===slot).map(t=>({id:t.id,name:t.name,note:t.note||'',on:units.has(t.id)}))});
+  return {groups:['rt1','rt2','rt3'].map(group),legacy:!Array.isArray(data.traitPicks)};
 }

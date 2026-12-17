@@ -1,0 +1,12 @@
+CHANGED-FILES-0.120.0.txt
+IMPLEMENTATION-0.120.0.md
+factions/scripts/dynasty-traits.mjs
+factions/scripts/ground-view.mjs
+factions/scripts/ground.mjs
+factions/scripts/main.mjs
+factions/styles/dynasties.css
+factions/templates/sheet.hbs
+strategy/panel.mjs
+strategy/runtime.mjs
+system.json
+tests/faction-traits-0120.test.mjs
