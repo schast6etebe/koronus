@@ -19,7 +19,7 @@ test('12 специальностей Only War в выборе рода деят
 });
 test('огрин: характеристики, особенности, выборы',()=>{
   const a=actor('Огрин',{skill:'survival',talent:'Железная челюсть'}),e=owEffects(a);
-  assert.deepEqual(e.stats,{s:10,t:10,int:-15,ag:-10});
+  assert.deepEqual(e.stats,{s:5,t:5,int:-20,ag:-15,ws:-5,bs:-5,per:-5,wp:-5,fel:-5}); // 0.133.0: база Only War 20 (−5)
   assert.ok(e.skills.includes('survival'));assert.ok(e.talents.includes('Железная челюсть')&&e.talents.includes('Неуклюжий'));
   const o=originEffects(a);assert.ok(o.talents.some(t=>t.name==='Но там темно!'&&/клаустрофобия/.test(t.notes)));
 });

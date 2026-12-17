@@ -12,14 +12,15 @@ import {altRanksOf,ALT_RANK_BY_ID} from '../../origins/career-advances.mjs';
 import {elitesOf,ELITE_BY_ID} from '../../origins/elite-packages.mjs';
 import {draftRaceBonuses} from '../../core/starting-characteristics.mjs';
 import {xenosCareer,xenosDescription,xenosRolls,xenosFate} from '../../origins/xenos.mjs';
-import {isOwCareer,owDescription} from '../../origins/only-war-careers.mjs';
+import {isOwCareer,owDescription,originRowActive,owPath} from '../../origins/only-war-careers.mjs';
+import {OW_ROW_KEYS,regimentDescription,regimentCost,OW_REGIMENT_POINTS,owStartXp} from '../../origins/only-war-regiment.mjs';
 import {isStormChoice,stormDescription,stormCost,stormRolls,stormValidation} from '../../origins/storm-model.mjs';
 import {rollStormOrigin} from '../../origins/storm-runtime.mjs';
 import '../../mutations/runtime.mjs';
 import {corruptionPanel,bindCorruptionPanel} from '../../corruption/ui.mjs';
 import {basicTalentAccess,talentRank,hasTalent} from '../../talents/model.mjs';
 import {purchase,rankGroups,rankForXp,editXpEntry,deleteXpEntry} from '../../core/advance.mjs';
-import {ORIGIN_ROWS,ORIGIN_PENDING,HOME_WOUND_BONUS,initialWounds,originChoice,confirmedOriginChoice,originBranches,originEffects,giftedSkillOptions,homeFate,careerImplantCost} from '../../origins/catalog.mjs';
+import {ORIGIN_ROWS,ORIGIN_PENDING,HOME_WOUND_BONUS,initialWounds,originFate,originChoice,confirmedOriginChoice,originBranches,originEffects,giftedSkillOptions,homeFate,careerImplantCost} from '../../origins/catalog.mjs';
 import {MUTATIONS,mutationAt,relicAt,originRewardCost} from '../../origins/rewards.mjs';
 import {mutationInfo} from '../../origins/mutations.mjs';
 import {navigatorMutations} from '../../mutations/model.mjs';
@@ -149,11 +150,14 @@ async function openSystemSheet(actor) { return game.koronus.openRecord(actor); }
 function sourceName(actor) {
   const path=actor.system?.bio?.originPath||{};
   // 0.118.3: «Род занятий» первым — от него зависит вид листа (раса, портрет, таблицы).
-  const rows=[...ORIGIN_ROWS.filter(r=>r.key==='career'),...ORIGIN_ROWS.filter(r=>r.key!=='career')];
+  const rows=[...ORIGIN_ROWS.filter(r=>r.key==='career'),...ORIGIN_ROWS.filter(r=>r.key!=='career')].filter(r=>originRowActive(actor,r.key));
+  // 0.133.0: блок ран и судьбы — под родным миром своего пути.
+  const homeRow=owPath(actor)?'owHome':'homeWorld';
+  const points=OW_ROW_KEYS.reduce((n,k)=>n+(originRowActive(actor,k)?regimentCost(k,String(path[k]?.value||'')):0),0);
   return rows.map(({key,label,options})=>{
     const value=String(path[key]?.value??'');
     const confirmed=actor.getFlag(MOD,'originConfirmed')?.[key]===value && !!value;
-    return {key,label,value,confirmed,isHomeWorld:key==='homeWorld',branches:originBranches(actor,key),pending:key==='career'&&xenosCareer(actor,{draft:true})?xenosDescription(actor):key==='career'&&isOwCareer(value)?owDescription(actor):isStormChoice(actor,key)?stormDescription(actor,key):ORIGIN_PENDING[key],storm:isStormChoice(actor,key),stormRolls:key==='career'?xenosRolls(actor):stormRolls(actor,key),psychicGuide:key==='legacy'&&value==='Ведьмина кровь'&&actor.getFlag(MOD,'originSelections')?.legacy?.stormPath==='Неоспоримая чистота',
+    return {key,label,value,confirmed,isHomeWorld:key===homeRow,branches:originBranches(actor,key),pending:key==='career'&&xenosCareer(actor,{draft:true})?xenosDescription(actor):key==='career'&&isOwCareer(value)?owDescription(actor):OW_ROW_KEYS.includes(key)?`${regimentDescription(key,value)||ORIGIN_PENDING[key]} Очки полка: ${points} из ${OW_REGIMENT_POINTS}${points>OW_REGIMENT_POINTS?' — больше нормы, нужно согласие ведущего':''}.`:isStormChoice(actor,key)?stormDescription(actor,key):ORIGIN_PENDING[key],storm:isStormChoice(actor,key),stormRolls:key==='career'?xenosRolls(actor):stormRolls(actor,key),psychicGuide:key==='legacy'&&value==='Ведьмина кровь'&&actor.getFlag(MOD,'originSelections')?.legacy?.stormPath==='Неоспоримая чистота',
       conscript:key==='trialsAndTravails'&&value==='Насильственная вербовка',
       conscriptChoice:actor.getFlag(MOD,'originSelections')?.trialsAndTravails?.conscriptChoice||'',
       canChooseMutation:key==='lureOfTheVoid'&&value==='Скверна'&&actor.getFlag(MOD,'originSelections')?.lureOfTheVoid?.path==='mutant',
@@ -413,7 +417,7 @@ Hooks.once('init',()=>{
         originRelic:relicAt(Number(actor.getFlag(MOD,'originRelicRoll'))),originCost:originRewardCost(actor),
         originDuplicates,originXpBonus:origin.xpBonus,originXpSources:origin.duplicates.filter(row=>row.choice==='xp'),
         xpUsed:Number(system.experience?.used)||0,isWeirdboy:xenosCareer(actor)==='Чудила',altRanks:altRanksOf(actor).map(x=>({rank:x.rank,name:ALT_RANK_BY_ID[x.id].name})),elitePackages:elitesOf(actor).map(x=>({id:x.id,name:ELITE_BY_ID[x.id].name+(x.spec?` (${x.spec})`:'')})),organicMachine:organicContext(actor),xpRank:rankForXp(Number(system.experience?.used)||0),xpRanks:rankGroups(actor),
-        originWoundsReady:!!xenosCareer(actor)||originChoice(actor,'homeWorld') in HOME_WOUND_BONUS,
+        originWoundsReady:!!xenosCareer(actor)||originChoice(actor,'homeWorld') in HOME_WOUND_BONUS||owPath(actor)&&!!originChoice(actor,'owHome'),
         carry:carriedWeight(actor),
         skillsOne:catalogRows(skills,'basic'), skillsTwo:catalogRows(skills,'advanced'),
         skillsExtra:catalogRows(skills,'other'),skillsCore:[...catalogRows(skills,'basic'),...catalogRows(skills,'advanced')],
@@ -1144,7 +1148,7 @@ Hooks.once('init',()=>{
       if(key==='career'&&selections.implant1&&selections.implant1!=='none'&&selections.implant1===selections.implant2)return ui.notifications.warn('Выберите два разных стартовых импланта.');
       if(key==='career'&&selections.implantUpgrade&&selections.implantUpgrade!=='none'&&selections[selections.implantUpgrade.slice(0,8)]==='none')return ui.notifications.warn('Для улучшения качества сначала выберите соответствующий имплант.');
       if(key==='trialsAndTravails'&&value==='Насильственная вербовка'&&!String(selections.conscriptChoice||'').trim())return ui.notifications.warn('Впишите выбранное умение или талант. Добавьте его персонажу вручную.');
-      if(key==='homeWorld'&&!this.actor.getFlag(MOD,'originFateDie'))return ui.notifications.warn('Сначала бросьте очки судьбы.');
+      if(key===(owPath(this.actor)?'owHome':'homeWorld')&&!this.actor.getFlag(MOD,'originFateDie'))return ui.notifications.warn('Сначала бросьте очки судьбы.');
       if(key==='birthright'&&['Нищий','Проходимец','Солдат удачи','Баловень судьбы'].includes(value)&&!this.actor.getFlag(MOD,'originScarRoll'))return ui.notifications.warn('Сначала бросьте порчу или безумие.');
       const path=selections.path;
       if(key==='lureOfTheVoid'&&value==='Скверна'&&path==='mutant'&&!this.actor.getFlag(MOD,'originMutation')?.name)return ui.notifications.warn('Сначала определите мутацию.');
@@ -1154,7 +1158,10 @@ Hooks.once('init',()=>{
       if(key==='lureOfTheVoid'&&((value==='Преступление'&&path==='convicted')||(value==='Фанатизм'&&path==='scars'))&&!this.actor.getFlag(MOD,'originImplant')?.profileId)return ui.notifications.warn('Сначала выберите имплант.');
       const cost=storm?stormCost(this.actor,key):key==='lureOfTheVoid'?originRewardCost(this.actor):key==='career'?careerImplantCost(this.actor):0;
       if(cost>Number(this.actor.system.experience.total)-Number(this.actor.system.experience.used))return ui.notifications.warn(`Для выбора нужно ${cost} ОО.`);
-      await updateOriginFate(this.actor,{[`flags.koronus.originConfirmed.${key}`]:value,'flags.koronus.combatData':withOriginAssets(this.actor,key)});
+      // 0.133.0: стартовый опыт Only War — 600 у гвардейца, 300 у приписанного специалиста (вместо 500 Rogue Trader).
+      const xpExtra={};
+      if(key==='career'&&isOwCareer(value)&&owPath(this.actor)&&this.actor.getFlag(MOD,'owStartXpDelta')==null){const d=owStartXp(value)-500;xpExtra['system.experience.total']=Number(this.actor.system.experience.total)+d;xpExtra['flags.koronus.owStartXpDelta']=d;}
+      await updateOriginFate(this.actor,{[`flags.koronus.originConfirmed.${key}`]:value,'flags.koronus.combatData':withOriginAssets(this.actor,key),...xpExtra});
       if(['career','legacy'].includes(key))await syncCareerPowerItems(this.actor);
       ui.notifications.info(`${value}: подтверждено${cost?`, потрачено ${cost} ОО`:''}.`);
     }
@@ -1162,7 +1169,9 @@ Hooks.once('init',()=>{
       if(!this.isEditable)return ui.notifications.warn('Нет прав на редактирование персонажа.');
       const key=button.dataset.originRow;
       if(!ORIGIN_ROWS.some(row=>row.key===key))return;
-      await updateOriginFate(this.actor,{[`flags.koronus.originConfirmed.${key}`]:'','flags.koronus.combatData':withoutOriginAssets(this.actor,key)});
+      const xpBack={},xd=this.actor.getFlag(MOD,'owStartXpDelta');
+      if(key==='career'&&xd!=null){xpBack['system.experience.total']=Number(this.actor.system.experience.total)-Number(xd);xpBack['flags.koronus.-=owStartXpDelta']=null;}
+      await updateOriginFate(this.actor,{[`flags.koronus.originConfirmed.${key}`]:'','flags.koronus.combatData':withoutOriginAssets(this.actor,key),...xpBack});
       if(['career','legacy'].includes(key))await syncCareerPowerItems(this.actor);
       ui.notifications.info('Выбор происхождения отменён. Его эффекты и затраты опыта сняты.');
     }
@@ -1265,9 +1274,9 @@ Hooks.once('init',()=>{
       const lure=originChoice(this.actor,'lureOfTheVoid'),path=this.actor.getFlag(MOD,'originSelections')?.lureOfTheVoid?.path;
       const formula=kind==='lureScar'?(lure==='Скверна'&&path==='madman'?'2d10':lure==='Отступничество'&&path==='oracle'?'1d5+1':lure==='Фанатизм'&&path==='conviction'?'1d10':lure==='Избрание судьбой'&&path==='greatness'?'1d10+1':null):kind==='relic'?'1d100':kind==='fate'?'1d10':'1d5';
       if(!formula)return ui.notifications.warn('Для этого происхождения бросок не предусмотрен.');
-      if(kind==='fate'&&!xenosCareer(this.actor,{draft:true})&&!(originChoice(this.actor,'homeWorld') in HOME_WOUND_BONUS))return ui.notifications.warn('Выберите родной мир.');
+      if(kind==='fate'&&!xenosCareer(this.actor,{draft:true})&&!(owPath(this.actor)&&originChoice(this.actor,'owHome'))&&!(originChoice(this.actor,'homeWorld') in HOME_WOUND_BONUS))return ui.notifications.warn('Выберите родной мир.');
       // Проверить заранее, чтобы не тратить бросок в чат впустую.
-      if(kind==='wounds'&&!xenosCareer(this.actor,{draft:true})&&!(confirmedOriginChoice(this.actor,'homeWorld') in HOME_WOUND_BONUS))return ui.notifications.warn('Сначала подтвердите родной мир или выберите карьеру ксеноса: от них зависят раны.');
+      if(kind==='wounds'&&!xenosCareer(this.actor,{draft:true})&&!(owPath(this.actor)&&confirmedOriginChoice(this.actor,'owHome'))&&!(confirmedOriginChoice(this.actor,'homeWorld') in HOME_WOUND_BONUS))return ui.notifications.warn('Сначала подтвердите родной мир или выберите карьеру ксеноса: от них зависят раны.');
       if(kind==='scar'&&!['Нищий','Проходимец','Солдат удачи','Баловень судьбы'].includes(originChoice(this.actor,'birthright')))return ui.notifications.warn('Этот бросок не нужен для выбранной уготованной судьбы.');
       if(['scar','trialScar','lureScar','relic'].includes(kind)){
         const label=kind==='scar'?'Порча или безумие':kind==='trialScar'?'Безумие':kind==='lureScar'?'Путь в пустоту':'Реликвия';
@@ -1280,7 +1289,7 @@ Hooks.once('init',()=>{
       }
       const roll=await new Roll(formula).evaluate();
       const n=Number(roll.total);
-      const awarded=kind==='fate'?(xenosFate(this.actor,n,{draft:true})??homeFate(originChoice(this.actor,'homeWorld'),n)):null;
+      const awarded=kind==='fate'?(xenosFate(this.actor,n,{draft:true})??originFate(this.actor,n)):null;
       const fateOverride=this.actor.getFlag(MOD,'fateMaxOverride');
       const fateMaximum=Number.isInteger(fateOverride)&&fateOverride>=0?fateOverride:Math.max(0,(awarded||0)+originEffects(this.actor).fate);
       const label=kind==='wounds'?'начальные раны':kind==='fate'?'очки судьбы':kind==='relic'?'реликвия':kind==='mutation'?'мутация':'порча или безумие';
@@ -1290,9 +1299,9 @@ Hooks.once('init',()=>{
         return GalacticCharacterSheet.saveOriginDie.call(this,event,button);
       }
       if(kind==='fate'){
-        const value=(xenosFate(this.actor,n,{draft:true})??homeFate(originChoice(this.actor,'homeWorld'),n));
+        const value=(xenosFate(this.actor,n,{draft:true})??originFate(this.actor,n));
         if(value===null)return ui.notifications.warn('В таблице очков судьбы этой книги отсутствует результат '+n+'. Уточните с ведущим.');
-        return updateOriginFate(this.actor,{'flags.koronus.originFateDie':n,[`flags.koronus.originConfirmed.${xenosCareer(this.actor,{draft:true})?'career':'homeWorld'}`]:'',...(xenosCareer(this.actor,{draft:true})?{'flags.koronus.combatData':withoutOriginAssets(this.actor,'career')}:{})});
+        return updateOriginFate(this.actor,{'flags.koronus.originFateDie':n,[`flags.koronus.originConfirmed.${xenosCareer(this.actor,{draft:true})?'career':owPath(this.actor)?'owHome':'homeWorld'}`]:'',...(xenosCareer(this.actor,{draft:true})?{'flags.koronus.combatData':withoutOriginAssets(this.actor,'career')}:{})});
       }
       if(kind==='scar')return this.actor.update({'flags.koronus.originScarRoll':n});
       if(kind==='trialScar')return this.actor.update({'flags.koronus.originTrialScarRoll':n});

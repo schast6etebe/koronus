@@ -5,6 +5,7 @@
 // в таблицах Only War — уровень 2, склонности «характеристика из требований» + «Универсальная», без требований — 0 совпадений;
 // владение оружием Only War переведено в таланты владения Rogue Trader; раны огрина +10, ратлинга −2 к формуле родного мира.
 import {OW_TALENT_ROWS} from './only-war-talents-data.mjs';
+import {OW_ROW_KEYS,OW_ROW_DATA,regimentRowEffects} from './only-war-regiment.mjs';
 
 export const OW_BOOK='Only War RU 1.05';
 export const GENERAL='Универсальная';
@@ -80,6 +81,33 @@ export const OW_CAREERS=Object.freeze({
 export const OW_CAREER_NAMES=Object.freeze(Object.keys(OW_CAREERS));
 export const isOwCareer=name=>Object.hasOwn(OW_CAREERS,String(name||''));
 const careerName=actor=>String(actor?.system?.bio?.originPath?.career?.value||'');
+const pathValue=(actor,key)=>String(actor?.system?.bio?.originPath?.[key]?.value||'');
+/** 0.133.0: правило мира «Смешанное создание персонажа» (без настройки — выключено). */
+export function mixedCreation(){const g=globalThis.game;if(!g?.settings?.settings?.has?.('koronus.mixedCreation'))return false;try{return !!g.settings.get('koronus','mixedCreation');}catch{return false;}}
+export const RT_ROW_KEYS=Object.freeze(['homeWorld','birthright','lureOfTheVoid','trialsAndTravails','motivation','legacy']);
+/** Виден ли шаг пути: без смешанного создания — только шаги своего пути (Rogue Trader или Only War). */
+export function originRowActive(actor,key){
+  if(key==='career'||mixedCreation())return true;
+  const ow=isOwCareer(careerName(actor));
+  if(OW_ROW_KEYS.includes(key))return ow;
+  if(RT_ROW_KEYS.includes(key))return !ow;
+  return true;
+}
+/** Персонаж создаётся по Only War: специальность Only War и родной мир полка (а не мир Rogue Trader) — база 20, раны и судьба по Only War. */
+export function owPath(actor){
+  if(!isOwCareer(careerName(actor)))return false;
+  if(!mixedCreation())return true;
+  return !!pathValue(actor,'owHome')&&!pathValue(actor,'homeWorld');
+}
+const rowConfirmed=(actor,key)=>{const v=pathValue(actor,key),c=actor?.getFlag?.('koronus','originConfirmed');return v&&originRowActive(actor,key)&&(!c||!Object.hasOwn(c,key)||c[key]===v)?v:'';};
+/** Подтверждённые строки полка и их эффекты. */
+export function regimentEffects(actor){
+  const sel=actor?.getFlag?.('koronus','originSelections')||{},out={stats:{},skills:[],talents:[],features:[],apt:[]};
+  for(const key of OW_ROW_KEYS){const v=rowConfirmed(actor,key);if(!v)continue;const e=regimentRowEffects(key,v,sel[key]||{});
+    for(const [k,n] of Object.entries(e.stats))out.stats[k]=(out.stats[k]||0)+n;
+    out.skills.push(...e.skills);out.talents.push(...e.talents);out.features.push(...e.features);out.apt.push(...e.apt);}
+  return out;
+}
 const confirmedCareer=actor=>{const n=careerName(actor),c=actor?.getFlag?.('koronus','originConfirmed');return c&&c.career===n?n:'';};
 /** Особенности рас и специальностей (для листа). */
 export const OW_NOTES=Object.freeze({
@@ -106,6 +134,8 @@ export function owEffects(actor){
     else if(b.id.startsWith('wt'))talents.push(...owWeaponTalents(v));
     else if(b.id==='hatred')talents.push(`Ненависть (${v})`);
     else talents.push(v);}
+  // 0.133.0: по Only War характеристики 20+2к10 (а не 25+2к10).
+  if(owPath(actor))for(const k of ['ws','bs','s','t','ag','int','per','wp','fel'])stats[k]=(stats[k]||0)-5;
   return {career,stats,skills:[...new Set(skills)],talents:[...new Set(talents)]};
 }
 export function owDescription(actor){
@@ -113,7 +143,7 @@ export function owDescription(actor){
   return `${c} · Only War, стр. ${d.page}. Склонности: ${[...d.apt,GENERAL].join(', ')}. Таблиц рангов нет: умения, таланты и характеристики покупаются в окне улучшений по ценам склонностей. Особое снаряжение (выдаёт ведущий): ${d.gear}.`;
 }
 /** Склонности персонажа со специальностью Only War. */
-export function owAptitudes(actor){const c=careerName(actor);return isOwCareer(c)?[...OW_CAREERS[c].apt,GENERAL]:[];}
+export function owAptitudes(actor){const c=careerName(actor);return isOwCareer(c)?[...new Set([...OW_CAREERS[c].apt,...regimentEffects(actor).apt,GENERAL])]:[];}
 
 // ---------- цены ----------
 export const STAT_APT=Object.freeze({ws:['Ближний бой','Нападение'],bs:['Дальний бой','Искусность'],s:['Сила','Нападение'],t:['Выносливость','Защита'],ag:['Ловкость','Искусность'],

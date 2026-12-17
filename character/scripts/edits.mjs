@@ -15,7 +15,8 @@ const allowedExact = Object.freeze({
 export const ORIGIN_FIELDS = Object.freeze([
   ['homeWorld','Родной мир'],['birthright','Право рождения'],
   ['lureOfTheVoid','Зов Пустоты'],['trialsAndTravails','Испытания'],
-  ['motivation','Мотивация'],['career','Карьера'],['legacy','Наследие (необязательно)']
+  ['motivation','Мотивация'],['career','Карьера'],['legacy','Наследие (необязательно)'],
+  ['owHome','Родной мир полка'],['owCommander','Командир полка'],['owType','Тип полка'],['owTraining','Доктрина подготовки'],['owEquipment','Доктрина снаряжения']
 ]);
 const MAX_NOTE_LENGTH = 20000;
 

@@ -1,5 +1,6 @@
 import {XENOS_CAREERS,XENOS_NOTES,xenosBranches,xenosEffects,xenosCareer} from './xenos.mjs';
-import {OW_CAREER_NAMES,OW_CAREERS,OW_NOTES,owBranches,owEffects,isOwCareer} from './only-war-careers.mjs';
+import {OW_CAREER_NAMES,OW_CAREERS,OW_NOTES,owBranches,owEffects,isOwCareer,originRowActive,owPath,regimentEffects} from './only-war-careers.mjs';
+import {OW_ROW_KEYS,OW_ROW_LABELS,OW_ROW_DATA,OW_REGIMENT_NOTES,regimentBranches,owFate,OW_HOMES} from './only-war-regiment.mjs';
 import {STORM_HOMES,STORM_FEATURES,stormGroups} from './storm-catalog.mjs';
 import {stormBranches,stormEffects,isStormChoice} from './storm-model.mjs';
 import {CATALOG,subName} from '../character/scripts/skills-catalog.mjs';
@@ -17,6 +18,8 @@ export const ORIGIN_ROWS = Object.freeze([
   {key:'motivation',label:'Устремление',options:expanded('motivation',['Тяга к испытаниям','Алчность','Жажда отмщения','Погоня за славой','Гордыня','Властолюбие'])},
   {key:'career',label:'Род занятий',options:expanded('career',['Великий астропат','Архимилитант','Пустотный волк','Эксплоратор','Миссионер','Сенешаль','Навигатор','Вольный торговец',...XENOS_CAREERS,...OW_CAREER_NAMES])},
   {key:'legacy',label:'Наследие (необязательно)',options:stormGroups('legacy')},
+  // 0.133.0: шаги создания по Only War (полк).
+  ...OW_ROW_KEYS.map(key=>({key,label:OW_ROW_LABELS[key],options:Object.keys(OW_ROW_DATA[key])})),
 ]);
 export const ORIGIN_PENDING=Object.freeze({
   homeWorld:'Ситуационные штрафы и преимущества в проверках учитываются по известному типу проверки или по отмеченным условиям. Языковые специализации ещё требуют отдельной реализации. Влияние аристократии на доход династии считается автоматически.',
@@ -24,6 +27,9 @@ export const ORIGIN_PENDING=Object.freeze({
   lureOfTheVoid:'Мутация или имплант определяются ниже. Подтверждение применяет эффект и расход опыта; при смене выбора он возвращается. Особые знания и некоторые сложные мутации требуют решения ведущего.',
   trialsAndTravails:'Социальные ограничения Печати войны и Потери корабля можно отметить в подходящих проверках. При насильственной вербовке запишите выбранное умение или талант и добавьте его вручную. Доход группы учитывается.',
   motivation:'Реликвия выдаётся после броска и подтверждения. Специализации «Ненависти», «Связей» и «Одарённого» ещё требуют выбора.',
+  owHome:'Only War: родной мир полка задаёт характеристики, умения, таланты, раны; судьба — бросок к10 (1–7: 1, 8–9: 2, 10: 3).',
+  owCommander:'Only War: личность командира даёт умение или талант.',owType:'Only War: тип полка — характеристики, умение, талант и полковой набор.',
+  owTraining:'Only War: доктрина подготовки — склонность, умения или таланты.',owEquipment:'Only War: доктрина снаряжения — особенности снабжения и набор.',
   career:'Перед подтверждением выберите все варианты «или». Подтверждение выдаёт стартовое имущество в соответствующие разделы. Книжные таблицы повышений не ограничивают выбор игрока.',
 });
 export const HOME_WOUND_BONUS = Object.freeze({
@@ -62,6 +68,7 @@ export const CAREER_FEATURE_NOTES=Object.freeze({
 export const originChoice=(actor,key)=>String(actor?.system?.bio?.originPath?.[key]?.value||'');
 /** An absent confirmation flag denotes a character created before this workflow existed. */
 export function confirmedOriginChoice(actor,key){
+  if(!originRowActive(actor,key))return '';
   const value=originChoice(actor,key),confirmed=actor?.getFlag?.('koronus','originConfirmed');
   return confirmed && Object.hasOwn(confirmed,key) && confirmed[key]!==value?'':value;
 }
@@ -101,7 +108,7 @@ export const ORIGIN_BRANCHES={
 export function originBranches(actor,key){
   if(isStormChoice(actor,key))return stormBranches(actor,key);
   const value=originChoice(actor,key),selections=actor?.getFlag?.('koronus','originSelections')?.[key]||{};
-  const branches=[...(ORIGIN_BRANCHES[value]||[]),...(key==='career'?[...careerGearBranches(value),...xenosBranches(actor),...owBranches(actor)]:[])];
+  const branches=[...(OW_ROW_KEYS.includes(key)?regimentBranches(key,value):[]),...(ORIGIN_BRANCHES[value]||[]),...(key==='career'?[...careerGearBranches(value),...xenosBranches(actor),...owBranches(actor)]:[])];
   if(key==='career'&&value==='Великий астропат')for(const id of ['telepathy1','telepathy2'])branches.push({id,label:`Начальный приём Телепатии (${id==='telepathy1'?'1':'2'})`,options:[['none','Не выбирать'],...POWERS.filter(p=>p.discipline==='telepathy'&&p.cost<=200&&p.id!=='astralTelepathy').map(p=>[p.id,p.name])]});
   if(key==='career'&&value==='Эксплоратор'){
     for(const id of ['implant1','implant2'])branches.push({id,label:`Дополнительный имплант (${id==='implant1'?'1':'2'})`,options:[['none','Без дополнительного импланта'],...IMPLANTS.map(i=>[i.id,i.name])]});
@@ -133,7 +140,7 @@ export function originEffects(actor){
   const stats={...HOME_STATS[home]},skills=[],specialities=[],talents=[];
   const addStat=(key,amount)=>{if(statKeys[key])stats[key]=(stats[key]||0)+amount;};
   const addSkill=key=>skills.push(key);
-  const addTalent=name=>{if(name)talents.push({id:`origin-${talents.length}-${name}`,name,effect:'none',value:0,source:STORM_FEATURES[name]?'Сквозь шторм · Происхождение':'Происхождение',notes:CAREER_FEATURE_NOTES[name]||STORM_FEATURES[name]||XENOS_NOTES[name]||OW_NOTES[name]||''});};
+  const addTalent=name=>{if(name)talents.push({id:`origin-${talents.length}-${name}`,name,effect:'none',value:0,source:STORM_FEATURES[name]?'Сквозь шторм · Происхождение':'Происхождение',notes:CAREER_FEATURE_NOTES[name]||STORM_FEATURES[name]||XENOS_NOTES[name]||OW_NOTES[name]||OW_REGIMENT_NOTES[name]||''});};
   const applyMutation=name=>{
     addTalent(`Мутант: ${name}`);
     if(name==='Громила'){addStat('s',10);addStat('t',10);}
@@ -208,6 +215,10 @@ export function originEffects(actor){
   for(const [key,value] of Object.entries(ow.stats))addStat(key,value);
   for(const grant of ow.skills){if(grant.includes('.'))specialities.push(grant.split('.'));else addSkill(grant);}
   for(const name of ow.talents)addTalent(name);
+  const reg=regimentEffects(actor);
+  for(const [key,value] of Object.entries(reg.stats))addStat(key,value);
+  for(const grant of reg.skills){if(grant.includes('.'))specialities.push(grant.split('.'));else addSkill(grant);}
+  for(const name of [...reg.talents,...reg.features])addTalent(name);
   for(const skill of CAREER_GRANTS[career]?.skills||[])addSkill(skill);
   for(const speciality of CAREER_GRANTS[career]?.specialities||[])specialities.push(speciality);
   for(const talent of CAREER_GRANTS[career]?.talents||[])addTalent(talent);
@@ -253,6 +264,8 @@ export function originEffects(actor){
     mutationArmor:mutations.includes('Прочная шкура')?2:0,
     birth,lure,lurePath:path};
 }
+/** 0.133.0: судьба по пути персонажа — Only War (табл. 3-13) или родной мир Rogue Trader. */
+export function originFate(actor,roll){return owPath(actor)?owFate(roll):homeFate(originChoice(actor,'homeWorld'),roll);}
 export function homeFate(home,roll){
   if(!Number.isInteger(roll)||roll<1||roll>10)return null;
   if(STORM_HOMES[home])return STORM_HOMES[home].fate.find(([max])=>roll<=max)?.[1]??null;
@@ -266,6 +279,10 @@ export function homeFate(home,roll){
 }
 export function initialWounds(actor,die){
   if(!Number.isInteger(die)||die<1||die>5)throw Error('Результат 1к5 должен быть от 1 до 5.');
+  // 0.133.0: Only War — раны специальности + 1к5 + поправка родного мира полка.
+  if(owPath(actor)){const home=confirmedOriginChoice(actor,'owHome'),c=originChoice(actor,'career');
+    if(!OW_HOMES[home])throw Error('Сначала подтвердите родной мир полка.');
+    return OW_CAREERS[c].wounds+die+(OW_HOMES[home].wounds||0);}
   // Раны ксеноса зависят от расы, а не от родного мира: подходит и ещё не подтверждённая карьера.
   const home=confirmedOriginChoice(actor,'homeWorld'),career=xenosCareer(actor)||xenosCareer(actor,{draft:true});
   if(!career&&!(home in HOME_WOUND_BONUS))throw Error('Сначала подтвердите родной мир.');

@@ -1,6 +1,8 @@
 import {xenosCareer,xenosFate,isOrkCareer} from './xenos.mjs';
 import {talentRank} from '../talents/model.mjs';
 import {originEffects,confirmedOriginChoice,initialWounds,homeFate} from './catalog.mjs';
+import {owPath} from './only-war-careers.mjs';
+import {owFate} from './only-war-regiment.mjs';
 import {draftRaceBonuses} from '../core/starting-characteristics.mjs';
 import {STAT_KEYS} from '../character/scripts/progression.mjs';
 
@@ -40,7 +42,7 @@ export function applyOriginDerived(actor){
   if(Number.isInteger(die)&&die>=1&&die<=5)try{calculated=initialWounds(actor,die);}catch{ /* Await home world. */ }
   if(system.wounds)system.wounds.max=(calculated??Number(source.wounds?.max??system.wounds.max))+talentRank(actor,'Крепкое телосложение')+(calculated?origin.wounds-(confirmedOriginChoice(actor,'motivation')==='Тяга к испытаниям'?1:0):origin.wounds);
   if(system.fate){
-    const fate=xenosFate(actor,Number(actor.getFlag?.('koronus','originFateDie')))??homeFate(confirmedOriginChoice(actor,'homeWorld'),Number(actor.getFlag?.('koronus','originFateDie')));
+    const fateDie=Number(actor.getFlag?.('koronus','originFateDie')),fate=xenosFate(actor,fateDie)??(owPath(actor)?(confirmedOriginChoice(actor,'owHome')?owFate(fateDie):null):homeFate(confirmedOriginChoice(actor,'homeWorld'),fateDie));
     const override=actor.getFlag?.('koronus','fateMaxOverride');
     system.fate.max=Math.max(0,Number.isInteger(override)&&override>=0?override:(fate??Number(source.fate?.max??system.fate.max))+origin.fate);
     system.fate.value=Math.min(Number(system.fate.value)||0,system.fate.max);
