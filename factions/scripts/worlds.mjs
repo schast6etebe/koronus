@@ -3,7 +3,8 @@
 const O=(...pairs)=>Object.fromEntries(pairs);
 export const WORLD_PARAMS={
   cls:{label:'Класс мира',icon:'fa-city',options:O(['civilised','Цивилизованный'],['hive','Мир-улей'],['agri','Аграрный мир'],['forge','Мир-кузница'],['mining','Шахтёрский мир'],['fortress','Мир-крепость'],['shrine','Мир-святыня'],['feudal','Феодальный мир'],['feral','Дикий мир'],['research','Исследовательская станция'],['paradise','Райский мир'],['death','Мир смерти'],['dead','Мёртвый мир'],['war','Мир войны'],['xeno','Мир ксеносов'])},
-  type:{label:'Тип планеты',icon:'fa-earth-europe',options:O(['terran','Землеподобная'],['ocean','Океаническая'],['jungle','Джунгли'],['desert','Пустынная'],['ice','Ледяная'],['volcanic','Вулканическая'],['toxic','Токсичная'],['barren','Безжизненный камень'],['gas','Газовый гигант'],['tundra','Тундра'])},
+  type:{label:'Тип планеты',icon:'fa-earth-europe',options:O(['terran','Землеподобная'],['ocean','Океаническая'],['jungle','Джунгли'],['desert','Пустынная'],['ice','Ледяная'],['volcanic','Вулканическая'],['toxic','Токсичная'],['barren','Безжизненный камень'],['gas','Газовый гигант'],['tundra','Тундра'],
+    ['swamp','Болотная'],['savanna','Саванна'],['archipelago','Архипелаг'],['crystal','Кристаллическая'],['ash','Пепельная'],['lava','Раскалённая (лава)'],['city','Сплошной город'],['storm','Штормовая'])},
   danger:{label:'Опасность',icon:'fa-skull-crossbones',options:O(['1','1 — спокойный'],['2','2 — неспокойный'],['3','3 — опасный'],['4','4 — смертельный'],['5','5 — проклятый'])},
   size:{label:'Размер',icon:'fa-up-right-and-down-left-from-center',options:O(['small','Малая'],['medium','Средняя'],['large','Большая'],['huge','Огромная'])},
   population:{label:'Население',icon:'fa-people-group',options:O(['none','Нет'],['sparse','Редкое'],['moderate','Умеренное'],['dense','Плотное'],['teeming','Кишащее (миллиарды)'])},
@@ -12,11 +13,36 @@ export const WORLD_PARAMS={
   control:{label:'Власть',icon:'fa-flag',options:O(['dynasty','Династия'],['imperium','Империум'],['independent','Независимый'],['contested','Спорный'],['xenos','Ксеносы'],['chaos','Хаос'])},
   rings:{label:'Кольца',icon:'fa-ring',options:O(['0','Нет'],['1','1'],['2','2'],['3','3'])},
   moons:{label:'Спутники',icon:'fa-moon',options:O(['0','Нет'],['1','1'],['2','2'],['3','3'])},
+  // 0.123.0: особенность мира — заметная деталь на голограмме.
+  feature:{label:'Особенность',icon:'fa-star',options:O(['none','Нет'],['storms','Гигантские бури'],['craters','Кратеры'],['orbital','Орбитальная станция'],['fleet','Флот на орбите'],['shield','Пустотный щит'],['warp','Варп-аномалия'],['ruins','Руины ксеносов'],['scar','Шрам экстерминатуса'],['moonbase','Лунная база'])},
   // 0.122.0: степень имперской десятины мира (справка для сводки фракции; на игру не влияет).
   tithe:{label:'Десятина',icon:'fa-scale-unbalanced',options:O(['none','Не обложен'],['aptus-non','Аптус Нон (освобождён)'],['solutio-extremis','Солюцио Экстремис'],['solutio-tertius','Солюцио Терциус'],['solutio-secundus','Солюцио Секундус'],['solutio-prima','Солюцио Прима'],
     ['decuma-tertius','Декума Терциус'],['decuma-secundus','Декума Секундус'],['decuma-prima','Декума Прима'],['decuma-particular','Декума Партикулар'],['exactis-tertius','Экзактис Терциус'],['exactis-secundus','Экзактис Секундус'],['exactis-prima','Экзактис Прима'],['exactis-particular','Экзактис Партикулар'],['exactis-extremis','Экзактис Экстремис'])},
 };
-export const WORLD_DEFAULTS={cls:'civilised',type:'terran',danger:'2',size:'medium',population:'moderate',climate:'temperate',atmosphere:'breathable',control:'dynasty',rings:'0',moons:'1',tithe:'none'};
+/** 0.123.0: готовые наборы параметров (выбор в окне мира подставляет значения, дальше можно менять). */
+export const WORLD_PRESETS=Object.freeze([
+  {id:'hive',label:'Мир-улей',v:{cls:'hive',type:'ash',danger:'3',size:'large',population:'teeming',climate:'hot',atmosphere:'toxic',control:'imperium',tithe:'exactis-prima',feature:'orbital'}},
+  {id:'ecumenopolis',label:'Город-планета',v:{cls:'civilised',type:'city',danger:'2',size:'medium',population:'teeming',climate:'temperate',atmosphere:'dense',control:'imperium',tithe:'exactis-secundus',feature:'fleet'}},
+  {id:'agri',label:'Аграрный мир',v:{cls:'agri',type:'savanna',danger:'1',size:'large',population:'sparse',climate:'temperate',atmosphere:'breathable',control:'dynasty',tithe:'decuma-prima',feature:'none',moons:'2'}},
+  {id:'forge',label:'Мир-кузница',v:{cls:'forge',type:'volcanic',danger:'3',size:'large',population:'dense',climate:'extreme',atmosphere:'toxic',control:'imperium',tithe:'exactis-particular',feature:'orbital',rings:'1'}},
+  {id:'lava-forge',label:'Огненная кузница',v:{cls:'forge',type:'lava',danger:'4',size:'medium',population:'moderate',climate:'extreme',atmosphere:'thin',control:'imperium',tithe:'exactis-tertius',feature:'shield'}},
+  {id:'death',label:'Мир смерти',v:{cls:'death',type:'jungle',danger:'5',size:'medium',population:'sparse',climate:'hot',atmosphere:'dense',control:'independent',tithe:'solutio-extremis',feature:'storms'}},
+  {id:'swamp',label:'Гнилые болота',v:{cls:'feral',type:'swamp',danger:'4',size:'medium',population:'sparse',climate:'hot',atmosphere:'dense',control:'independent',tithe:'none',feature:'none'}},
+  {id:'ice',label:'Ледяная пустошь',v:{cls:'mining',type:'ice',danger:'3',size:'small',population:'sparse',climate:'cold',atmosphere:'thin',control:'dynasty',tithe:'decuma-tertius',feature:'craters',moons:'0'}},
+  {id:'desert',label:'Пустынный мир',v:{cls:'feudal',type:'desert',danger:'3',size:'large',population:'moderate',climate:'hot',atmosphere:'thin',control:'independent',tithe:'solutio-tertius',feature:'storms',moons:'2'}},
+  {id:'ocean',label:'Океан и острова',v:{cls:'civilised',type:'archipelago',danger:'2',size:'large',population:'moderate',climate:'temperate',atmosphere:'breathable',control:'dynasty',tithe:'decuma-secundus',feature:'none',moons:'1'}},
+  {id:'shrine',label:'Мир-святыня',v:{cls:'shrine',type:'terran',danger:'1',size:'medium',population:'dense',climate:'temperate',atmosphere:'breathable',control:'imperium',tithe:'aptus-non',feature:'orbital'}},
+  {id:'fortress',label:'Мир-крепость',v:{cls:'fortress',type:'tundra',danger:'3',size:'medium',population:'moderate',climate:'cold',atmosphere:'breathable',control:'imperium',tithe:'aptus-non',feature:'shield',moons:'2'}},
+  {id:'feral',label:'Дикий мир',v:{cls:'feral',type:'jungle',danger:'3',size:'large',population:'sparse',climate:'hot',atmosphere:'breathable',control:'independent',tithe:'none',feature:'none'}},
+  {id:'gas-mine',label:'Газовый гигант-рудник',v:{cls:'mining',type:'gas',danger:'2',size:'huge',population:'sparse',climate:'cold',atmosphere:'dense',control:'dynasty',tithe:'decuma-tertius',feature:'moonbase',rings:'2',moons:'3'}},
+  {id:'crystal',label:'Кристальный мир',v:{cls:'research',type:'crystal',danger:'3',size:'small',population:'none',climate:'cold',atmosphere:'none',control:'contested',tithe:'none',feature:'ruins',moons:'1'}},
+  {id:'xeno',label:'Мир ксеносов',v:{cls:'xeno',type:'toxic',danger:'4',size:'medium',population:'moderate',climate:'hot',atmosphere:'toxic',control:'xenos',tithe:'none',feature:'ruins'}},
+  {id:'dead',label:'Мёртвый мир',v:{cls:'dead',type:'barren',danger:'2',size:'small',population:'none',climate:'extreme',atmosphere:'none',control:'contested',tithe:'none',feature:'scar',moons:'0'}},
+  {id:'chaos',label:'Мир под пятой Хаоса',v:{cls:'war',type:'storm',danger:'5',size:'medium',population:'dense',climate:'extreme',atmosphere:'toxic',control:'chaos',tithe:'none',feature:'warp'}},
+  {id:'warzone',label:'Мир войны',v:{cls:'war',type:'ash',danger:'5',size:'medium',population:'moderate',climate:'extreme',atmosphere:'dense',control:'contested',tithe:'none',feature:'fleet'}},
+  {id:'paradise',label:'Райский мир',v:{cls:'paradise',type:'archipelago',danger:'1',size:'medium',population:'sparse',climate:'temperate',atmosphere:'breathable',control:'dynasty',tithe:'solutio-prima',feature:'none',rings:'1',moons:'2'}},
+]);
+export const WORLD_DEFAULTS={cls:'civilised',type:'terran',danger:'2',size:'medium',population:'moderate',climate:'temperate',atmosphere:'breathable',control:'dynasty',rings:'0',moons:'1',tithe:'none',feature:'none'};
 const uid=()=>globalThis.crypto?.randomUUID?.()||`w${Date.now().toString(36)}${Math.random().toString(36).slice(2,7)}`;
 
 /** Мир с проверенными значениями (старые записи {id,name,description} получают значения по умолчанию). */
@@ -41,12 +67,10 @@ export function toggleWorldLock(data,id,{isGM=false}={}){
   if(!isGM)throw new Error('Замок ставит только ведущий.');const w=(data.worlds||[]).find(x=>x.id===id);if(!w)throw new Error('Мир не найден.');w.locked=!w.locked;return w.locked;
 }
 
-// ---------- голограмма ----------
-const PALETTE={terran:['#3f9fd8','#2f8a5a'],ocean:['#2a7fd4','#4fc3f7'],jungle:['#1f8f4a','#7bd36b'],desert:['#d8a24a','#f2d184'],ice:['#bfe6ff','#ffffff'],
-  volcanic:['#5a2a22','#ff6a2b'],toxic:['#6c8f1f','#c6ff4d'],barren:['#7b7b7b','#b8b0a0'],gas:['#c98c4b','#f0d3a2'],tundra:['#8fb3a8','#e4f0ea']};
+// ---------- голограмма (0.123.0: текстура рельефа, климат, особенности, новые постройки) ----------
 const CONTROL={dynasty:'#e6c46e',imperium:'#f2f2f2',independent:'#7fd6ff',contested:'#ffb347',xenos:'#7fff9e',chaos:'#ff4d6d'};
 const DANGER=['#4fd1c5','#7fd6ff','#ffd166','#ff8c42','#ff4d6d'];
-const R={small:46,medium:56,large:64,huge:72};
+const R={small:40,medium:54,large:66,huge:78};
 /** Псевдослучайность по id мира: картинка одна и та же при каждом показе. */
 function rng(seed){let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),16777619);return ()=>((h=Math.imul(h^(h>>>15),2246822507)^Math.imul(h^(h>>>13),3266489909))>>>0)/4294967296;}
 const f1=n=>Math.round(n*10)/10;
@@ -54,96 +78,140 @@ const f1=n=>Math.round(n*10)/10;
 /** Палитры поверхности: море/основа, суша, глубь суши, вершины. */
 const BIOME={terran:['#2b7bc0','#4f9f52','#2f7a3b','#c9b07a'],ocean:['#1f6fb8','#3fa76a','#2c8a55','#e8d9a0'],jungle:['#1d6b6b','#2f9a3e','#167030','#7bd36b'],
   desert:['#d9a85b','#c48a3e','#9a6630','#f2d184'],ice:['#9fd0f0','#f4fbff','#cfe8fa','#ffffff'],volcanic:['#2b1a17','#4a2a22','#ff6a2b','#ffd166'],
-  toxic:['#4f6b1a','#7da02a','#5d7f15','#c6ff4d'],barren:['#8a8378','#6f695f','#5a554c','#b8b0a0'],gas:['#c98c4b','#e3b27a','#a86a33','#f0d3a2'],tundra:['#4a7d8c','#9fbfb3','#7fa596','#eef5f1']};
+  toxic:['#4f6b1a','#7da02a','#5d7f15','#c6ff4d'],barren:['#8a8378','#6f695f','#5a554c','#b8b0a0'],gas:['#c98c4b','#e3b27a','#a86a33','#f0d3a2'],tundra:['#4a7d8c','#9fbfb3','#7fa596','#eef5f1'],
+  swamp:['#2e3b24','#4d5e2c','#3a4a22','#8a9a4a'],savanna:['#c9a352','#a8a548','#8a7a35','#e8d37a'],archipelago:['#1678c4','#3fb07a','#2c8a55','#f2e2a4'],
+  crystal:['#3a2f5c','#8f7ae0','#5f4bb0','#e6dcff'],ash:['#4a4643','#6b6560','#38332f','#a39b92'],lava:['#ff5a1f','#2a1a14','#160d0a','#ffcc4d'],
+  city:['#20262b','#4c5660','#353d45','#b9c6cf'],storm:['#3a2f4f','#5a4a7a','#2a2040','#c8a8ff']};
+/** Частота рельефа (шум) и доля суши по типу. */
+const TERRAIN={terran:[.045,5,.3],ocean:[.05,7,.16],jungle:[.06,5,.34],desert:[.03,6,.38],ice:[.04,5,.32],volcanic:[.07,6,.34],toxic:[.05,5,.3],barren:[.08,6,.36],
+  tundra:[.05,5,.32],swamp:[.09,6,.3],savanna:[.035,5,.36],archipelago:[.06,12,.1],crystal:[.11,7,.26],ash:[.07,6,.38],lava:[.05,7,.3],city:[.2,5,.42],storm:[.03,4,.3],gas:[.02,0,0]};
 /** Плавная «клякса» материка: многоугольник с шумом, сглаженный кривыми. */
 function blob(cx,cy,rad,rand,k=1){
-  const n=13,pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,rr=rad*k*(0.68+rand()*0.55);pts.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*0.8]);}
+  const n=13,pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,rr=rad*k*(0.62+rand()*0.62);pts.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*0.8]);}
   let d=`M ${f1((pts[0][0]+pts[n-1][0])/2)} ${f1((pts[0][1]+pts[n-1][1])/2)}`;
   for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];d+=` Q ${f1(p[0])} ${f1(p[1])} ${f1((p[0]+q[0])/2)} ${f1((p[1]+q[1])/2)}`;}
   return d+' Z';
 }
-const BUILD_COUNT={none:1,sparse:2,moderate:3,dense:5,teeming:7};
+const BUILD_COUNT={none:0,sparse:2,moderate:4,dense:6,teeming:9};
+const CLIMATE_TINT={cold:['#9fd8ff',.16],temperate:null,hot:['#ffb060',.14],extreme:['#ff5a3c',.12]};
 
-/** SVG-голограмма мира (viewBox 200×200): вращающаяся поверхность с материками, облаками и постройками класса мира. */
+/** SVG-голограмма мира (viewBox 200×200). Всё рисуется из параметров и id мира: один и тот же мир всегда выглядит одинаково. */
 export function worldSvg(world){
-  const w=normalizeWorld(world),rand=rng(w.id+w.name),r=R[w.size],cx=100,cy=104,[sea,land,deep,peak]=BIOME[w.type],ctl=CONTROL[w.control],dz=Number(w.danger),id=`wh${String(w.id).replace(/[^a-z0-9]/gi,'').slice(0,10)}`;
+  const w=normalizeWorld(world),rand=rng(w.id+w.name),r=R[w.size],cx=100,cy=104,[sea,land,deep,peak]=BIOME[w.type]||BIOME.terran,ctl=CONTROL[w.control],dz=Number(w.danger);
+  const id=`wh${String(w.id).replace(/[^a-z0-9]/gi,'').slice(0,10)}${String(w.type).slice(0,3)}`,seed=Math.floor(rand()*900)+1,[freq,nBase,big]=TERRAIN[w.type]||TERRAIN.terran;
   const P=2*r,x0=cx-r,parts=[];
-  const defs=`<defs><radialGradient id="${id}sh" cx="35%" cy="32%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></radialGradient>
-    <clipPath id="${id}c"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><filter id="${id}f"><feGaussianBlur stdDeviation="2.2"/></filter>
-    <pattern id="${id}s" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.5" fill="#9ff" opacity=".06"/></pattern></defs>`;
-  const rings=Number(w.rings),ringEl=(i,front)=>{const rx=r+16+i*11,ry=f1((r+16+i*11)*0.26);return `<path d="M ${cx-rx} ${cy} A ${rx} ${ry} 0 0 ${front?0:1} ${cx+rx} ${cy}" fill="none" stroke="${['#e8d9a0','#cfe8ff','#d9b7ff'][i]}" stroke-opacity="${front?.75:.35}" stroke-width="${3.4-i*0.7}" transform="rotate(-14 ${cx} ${cy})"/>`;};
+  const defs=`<defs><radialGradient id="${id}sh" cx="33%" cy="30%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
+    <radialGradient id="${id}glow" cx="50%" cy="50%" r="50%"><stop offset=".82" stop-color="${w.atmosphere==='toxic'?'#b6ff3b':w.type==='lava'||w.type==='volcanic'?'#ff8a3d':w.type==='storm'||w.feature==='warp'?'#c08cff':'#7fd6ff'}" stop-opacity="0"/><stop offset=".93" stop-color="${w.atmosphere==='toxic'?'#b6ff3b':w.type==='lava'||w.type==='volcanic'?'#ff8a3d':w.type==='storm'||w.feature==='warp'?'#c08cff':'#7fd6ff'}" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <clipPath id="${id}c"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><filter id="${id}f"><feGaussianBlur stdDeviation="2.2"/></filter><filter id="${id}g"><feGaussianBlur stdDeviation="1.1"/></filter>
+    <filter id="${id}n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${w.type==='gas'?'0.004 0.09':w.type==='storm'?'0.015 0.05':f1(freq*100)/100}" numOctaves="4" seed="${seed}"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.15"/></filter>
+    <pattern id="${id}s" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.3" fill="#9ff" opacity=".06"/></pattern>
+    <pattern id="${id}u" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#2b3238"/><rect x=".6" y=".6" width="1.6" height="1.6" fill="#7d8a95"/><rect x="2.9" y="2.6" width="1.6" height="1.8" fill="#5b6670"/><rect x="3" y=".7" width=".8" height=".8" fill="#ffd166" opacity=".7"/></pattern></defs>`;
+  // Кольца (задняя половина).
+  const rings=Number(w.rings),ringEl=(i,front)=>{const rx=r+16+i*11,ry=f1((r+16+i*11)*0.26);return `<path d="M ${cx-rx} ${cy} A ${rx} ${ry} 0 0 ${front?0:1} ${cx+rx} ${cy}" fill="none" stroke="${['#e8d9a0','#cfe8ff','#d9b7ff'][i]}" stroke-opacity="${front?.8:.35}" stroke-width="${3.6-i*0.7}" transform="rotate(-14 ${cx} ${cy})"/>`;};
   for(let i=0;i<rings;i++)parts.push(ringEl(i,false));
-  const atm={none:0,thin:3,breathable:6,dense:10,toxic:9}[w.atmosphere],atmC=w.atmosphere==='toxic'?'#b6ff3b':w.type==='volcanic'?'#ff9a5a':'#7fd6ff';
-  if(atm)parts.push(`<circle cx="${cx}" cy="${cy}" r="${r+atm/2}" fill="none" stroke="${atmC}" stroke-opacity=".35" stroke-width="${atm}" filter="url(#${id}f)"/>`);
-  // Поверхность: одна «полоса» шириной P, нарисованная трижды со сдвигом — бесшовное вращение.
-  const surf=[],tile=[];
+  // Атмосфера: ореол толщиной по плотности.
+  const atm={none:0,thin:4,breathable:8,dense:13,toxic:12}[w.atmosphere];
+  if(atm)parts.push(`<circle cx="${cx}" cy="${cy}" r="${f1(r+atm*0.7)}" fill="url(#${id}glow)" filter="url(#${id}g)" opacity="${f1((w.atmosphere==='toxic'?0.3:0.45)+atm/40)}"/>`);
+  // Поверхность: полоса шириной P, повторённая трижды — бесшовное вращение.
+  const surf=[],tile=[],centers=[];
   if(w.type==='gas'){
-    for(let i=-6;i<=6;i++)tile.push(`<rect x="${x0-P}" y="${f1(cy+i*r/6.5-3)}" width="${3*P}" height="${f1(5+rand()*6)}" fill="${[land,deep,peak][(i+9)%3]}" opacity=".85"/>`);
-    const sx=x0+rand()*P,sy=cy+r*0.25;tile.push(`<ellipse cx="${f1(sx)}" cy="${f1(sy)}" rx="${f1(r*0.22)}" ry="${f1(r*0.12)}" fill="#b5492f" opacity=".85"/><ellipse cx="${f1(sx)}" cy="${f1(sy)}" rx="${f1(r*0.13)}" ry="${f1(r*0.06)}" fill="#e07a4f"/>`);
+    const band=[land,deep,peak,sea];
+    for(let i=-7;i<=7;i++)tile.push(`<rect x="${x0-P}" y="${f1(cy+i*r/7-3)}" width="${3*P}" height="${f1(4+rand()*8)}" fill="${band[(i+20)%4]}" opacity="${f1(.55+rand()*.35)}"/>`);
+    const sx=x0+rand()*P,sy=cy+r*(rand()-0.5)*0.8;tile.push(`<ellipse cx="${f1(sx)}" cy="${f1(sy)}" rx="${f1(r*0.24)}" ry="${f1(r*0.12)}" fill="#b5492f" opacity=".9"/><ellipse cx="${f1(sx)}" cy="${f1(sy)}" rx="${f1(r*0.14)}" ry="${f1(r*0.06)}" fill="#e07a4f"/>`);
+  }else if(w.type==='city'){
+    tile.push(`<rect x="${x0}" y="${cy-r}" width="${P}" height="${2*r}" fill="url(#${id}u)"/>`);
+    for(let i=0;i<9;i++){const y=cy-r+rand()*2*r;tile.push(`<line x1="${x0}" y1="${f1(y)}" x2="${x0+P}" y2="${f1(y+(rand()-.5)*20)}" stroke="#ffd166" stroke-opacity=".45" stroke-width=".8"/>`);}
+    for(let i=0;i<4;i++)centers.push([x0+rand()*P,cy-r*0.6+rand()*r*1.2,r*0.3]);
   }else{
-    const nC=w.type==='ocean'?7:w.type==='desert'||w.type==='barren'||w.type==='volcanic'?6:5,big=w.type==='ocean'?0.16:0.3;
-    const centers=[];
-    for(let i=0;i<nC;i++){const bx=x0+rand()*P,by=cy-r*0.75+rand()*r*1.5,br=r*(big*0.55+rand()*big);centers.push([bx,by,br]);
-      tile.push(`<path d="${blob(bx,by,br,rand,1.12)}" fill="${peak}" opacity="${w.type==='ice'?0:.55}"/>`);
+    const nC=nBase+Math.floor(rand()*4),sizeVar=0.6+rand()*0.9;
+    for(let i=0;i<nC;i++){const bx=x0+rand()*P,by=cy-r*0.78+rand()*r*1.56,br=r*big*sizeVar*(0.55+rand()*0.9);centers.push([bx,by,br]);
+      if(w.type!=='ice'&&w.type!=='crystal')tile.push(`<path d="${blob(bx,by,br,rand,1.14)}" fill="${peak}" opacity=".45"/>`);
       tile.push(`<path d="${blob(bx,by,br,rand,1)}" fill="${land}"/>`);
       tile.push(`<path d="${blob(bx+br*0.1,by,br,rand,0.62)}" fill="${deep}"/>`);
-      if(w.type!=='ice')tile.push(`<path d="${blob(bx-br*0.15,by-br*0.1,br,rand,0.28)}" fill="${peak}" opacity=".9"/>`);}
-    if(w.type==='volcanic')for(const [bx,by,br] of centers)tile.push(`<path d="M ${f1(bx-br*0.6)} ${f1(by)} L ${f1(bx)} ${f1(by+br*0.2)} L ${f1(bx+br*0.5)} ${f1(by-br*0.3)}" stroke="#ff8a3d" stroke-width="1.6" fill="none"/>`);
-    if(w.type==='barren'||w.cls==='dead')for(let i=0;i<10;i++){const x=x0+rand()*P,y=cy-r+rand()*2*r,c=2+rand()*6;tile.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(c)}" fill="${deep}" stroke="#2a2a2a" stroke-opacity=".5"/>`);}
-    // Постройки класса мира на материках.
-    const n=BUILD_COUNT[w.population];
-    for(let i=0;i<n;i++){const c=centers[i%centers.length];const bx=c[0]+(rand()-0.5)*c[2]*0.6,by=c[1]+(rand()-0.5)*c[2]*0.5;tile.push(building(w.cls,bx,by,0.8+rand()*0.35,rand));}
-    if(w.cls==='agri')for(const [bx,by,br] of centers)for(let k=0;k<3;k++)tile.push(rect(bx-br*0.5+k*br*0.35,by+br*0.15,br*0.3,br*0.2,['#d9e86b','#b7d35a','#e9d27a'][k],.85));
+      if(w.type!=='ice'&&w.type!=='lava')tile.push(`<path d="${blob(bx-br*0.15,by-br*0.1,br,rand,0.26)}" fill="${peak}" opacity=".9"/>`);}
+    if(w.type==='volcanic'||w.type==='lava')for(const [bx,by,br] of centers)tile.push(`<path d="M ${f1(bx-br*0.7)} ${f1(by)} L ${f1(bx-br*0.1)} ${f1(by+br*0.25)} L ${f1(bx+br*0.55)} ${f1(by-br*0.3)} M ${f1(bx)} ${f1(by+br*0.2)} L ${f1(bx+br*0.2)} ${f1(by+br*0.6)}" stroke="#ff8a3d" stroke-width="1.8" fill="none" opacity=".9"/>`);
+    if(w.type==='crystal')for(const [bx,by,br] of centers)for(let k=0;k<3;k++){const x=bx+(rand()-.5)*br,y=by+(rand()-.5)*br*.6,h=4+rand()*7;tile.push(`<path d="M ${f1(x-2.2)} ${f1(y)} L ${f1(x)} ${f1(y-h)} L ${f1(x+2.2)} ${f1(y)} Z" fill="#e6dcff" opacity=".85"/>`);}
+    if(w.type==='swamp')for(let i=0;i<14;i++){const x=x0+rand()*P,y=cy-r+rand()*2*r;tile.push(`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(2+rand()*5)}" ry="${f1(1+rand()*2)}" fill="#1f2a18" opacity=".7"/>`);}
+    if(w.type==='barren'||w.cls==='dead'||w.feature==='craters')for(let i=0;i<12;i++){const x=x0+rand()*P,y=cy-r+rand()*2*r,c=2+rand()*7;tile.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(c)}" fill="${deep}" stroke="#000" stroke-opacity=".35" stroke-width="1"/><circle cx="${f1(x-c*.25)}" cy="${f1(y-c*.25)}" r="${f1(c*.55)}" fill="#fff" opacity=".07"/>`);}
+    if(w.cls==='agri')for(const [bx,by,br] of centers)for(let k=0;k<4;k++)tile.push(`<rect x="${f1(bx-br*0.55+k*br*0.28)}" y="${f1(by-br*0.1+(k%2)*br*0.2)}" width="${f1(br*0.25)}" height="${f1(br*0.18)}" fill="${['#d9e86b','#b7d35a','#e9d27a','#9fc24a'][k]}" opacity=".8"/>`);
+    // Городские пятна: чем больше население, тем шире застройка.
+    const urban={none:0,sparse:0,moderate:.25,dense:.45,teeming:.7}[w.population];
+    if(urban)for(const [bx,by,br] of centers)if(rand()<urban+0.2)tile.push(`<path d="${blob(bx+br*0.05,by+br*0.05,br*urban*0.9,rand,1)}" fill="url(#${id}u)" opacity=".85"/>`);
   }
+  // Постройки класса: голографические силуэты с подсветкой.
+  if(centers.length){const n=BUILD_COUNT[w.population];
+    for(let i=0;i<n;i++){const c=centers[i%centers.length];const bx=c[0]+(rand()-0.5)*c[2]*0.6,by=c[1]+(rand()-0.5)*c[2]*0.5;tile.push(building(w.cls,bx,by,(0.55+rand()*0.3)*(r/54),rand));}}
   const strip=tile.join('');
   surf.push(`<rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" fill="${sea}"/>`);
   surf.push(`<g class="gwd-holo-surface" style="--p:${f1(P)}px">${[-P,0,P].map(dx=>`<g transform="translate(${f1(dx)} 0)">${strip}</g>`).join('')}</g>`);
-  // Полярные шапки и облака.
-  if(w.type==='ice'||w.climate==='cold'||w.type==='tundra')surf.push(`<ellipse cx="${cx}" cy="${cy-r+4}" rx="${f1(r*0.75)}" ry="${f1(r*0.2)}" fill="#fff" opacity=".9"/><ellipse cx="${cx}" cy="${cy+r-4}" rx="${f1(r*0.6)}" ry="${f1(r*0.16)}" fill="#fff" opacity=".85"/>`);
-  if(atm&&w.type!=='gas'){const cl=[];for(let i=0;i<6;i++){const x=x0+rand()*P,y=cy-r*0.8+rand()*r*1.6,wd=r*(0.25+rand()*0.35);cl.push(`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(wd)}" ry="${f1(wd*0.16)}" fill="${w.atmosphere==='toxic'?'#d9ff8a':'#ffffff'}" opacity="${f1(0.25+rand()*0.3)}"/>`);}
+  // Рельеф: шум по всей поверхности (у каждого мира свой узор).
+  surf.push(`<rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" fill="#000" filter="url(#${id}n)" opacity="${w.type==='gas'?.35:w.type==='city'?.25:.42}"/>`);
+  // Климат: оттенок поверхности; полярные шапки у холодных.
+  const tint=CLIMATE_TINT[w.climate];if(tint)surf.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${tint[0]}" opacity="${tint[1]}"/>`);
+  if(w.type==='ice'||w.climate==='cold'||w.type==='tundra')surf.push(`<ellipse cx="${cx}" cy="${f1(cy-r+r*0.08)}" rx="${f1(r*0.8)}" ry="${f1(r*0.24)}" fill="#fff" opacity=".88"/><ellipse cx="${cx}" cy="${f1(cy+r-r*0.07)}" rx="${f1(r*0.65)}" ry="${f1(r*0.18)}" fill="#fff" opacity=".8"/>`);
+  if(w.type==='lava')surf.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ff6a1f" opacity=".18"/>`);
+  // Облака: от плотности атмосферы.
+  const nClouds={none:0,thin:3,breathable:6,dense:11,toxic:9}[w.atmosphere]+(w.type==='storm'?6:0);
+  if(nClouds&&w.type!=='gas'){const cl=[];for(let i=0;i<nClouds;i++){const x=x0+rand()*P,y=cy-r*0.85+rand()*r*1.7,wd=r*(0.2+rand()*0.4);
+      cl.push(`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(wd)}" ry="${f1(wd*(w.type==='storm'?0.28:0.15))}" fill="${w.atmosphere==='toxic'?'#d9ff8a':w.type==='storm'?'#d8c4ff':'#ffffff'}" opacity="${f1(0.22+rand()*0.35)}" filter="url(#${id}g)"/>`);}
     const cs=cl.join('');surf.push(`<g class="gwd-holo-clouds" style="--p:${f1(P)}px">${[-P,0,P].map(dx=>`<g transform="translate(${f1(dx)} 0)">${cs}</g>`).join('')}</g>`);}
-  // Огни городов на ночной стороне.
-  const lights={none:0,sparse:5,moderate:12,dense:22,teeming:36}[w.population];
-  for(let i=0;i<lights;i++){const a=rand()*Math.PI*2,d=Math.sqrt(rand())*r*0.9,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(x<cx+r*0.15)continue;surf.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(0.7+rand()*0.8)}" fill="#ffe9a8" opacity=".95"/>`);}
+  // Бури: спирали циклонов.
+  if(w.feature==='storms'||w.type==='storm'||w.climate==='extreme'){const k=w.feature==='storms'||w.type==='storm'?3:1;
+    for(let i=0;i<k;i++){const x=cx-r*0.6+rand()*r*1.2,y=cy-r*0.5+rand()*r,s=r*(0.12+rand()*0.12);
+      surf.push(`<path d="M ${f1(x)} ${f1(y)} m ${f1(-s)} 0 a ${f1(s)} ${f1(s*0.7)} 0 1 1 ${f1(s*1.6)} ${f1(s*0.2)} a ${f1(s*0.7)} ${f1(s*0.5)} 0 1 1 ${f1(-s*1.1)} ${f1(-s*0.3)} a ${f1(s*0.35)} ${f1(s*0.25)} 0 1 1 ${f1(s*0.5)} ${f1(s*0.1)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6"/>`);}}
+  // Огни на ночной стороне: сетка городов, у плотных миров — со связями.
+  const lights={none:0,sparse:6,moderate:14,dense:26,teeming:44}[w.population],pts=[];
+  for(let i=0;i<lights;i++){const a=rand()*Math.PI*2,d=Math.sqrt(rand())*r*0.92,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(x<cx+r*0.1)continue;pts.push([x,y]);
+    surf.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(0.6+rand()*0.9)}" fill="#ffe9a8" opacity=".95"/>`);}
+  if(w.population==='dense'||w.population==='teeming')for(let i=1;i<pts.length;i++)if(rand()<0.5)surf.push(`<line x1="${f1(pts[i-1][0])}" y1="${f1(pts[i-1][1])}" x2="${f1(pts[i][0])}" y2="${f1(pts[i][1])}" stroke="#ffd98a" stroke-opacity=".35" stroke-width=".5"/>`);
   if(w.type==='toxic')surf.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#a4ff2b" opacity=".12"/>`);
-  if(w.cls==='war')for(let i=0;i<6;i++){const x=cx-r*0.8+rand()*r*1.6,y=cy-r*0.6+rand()*r*1.2;surf.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(2+rand()*2)}" fill="#ff5a3c" opacity=".85"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(5+rand()*3)}" fill="none" stroke="#ffb347" stroke-opacity=".5"/>`);}
+  if(w.cls==='war')for(let i=0;i<7;i++){const x=cx-r*0.8+rand()*r*1.6,y=cy-r*0.6+rand()*r*1.2;surf.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(1.6+rand()*2)}" fill="#ff5a3c" opacity=".9"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(4.5+rand()*3)}" fill="none" stroke="#ffb347" stroke-opacity=".5"/>`);}
+  if(w.feature==='scar')surf.push(`<path d="M ${f1(cx-r*0.9)} ${f1(cy-r*0.25)} Q ${cx} ${f1(cy+r*0.15)} ${f1(cx+r*0.85)} ${f1(cy+r*0.35)}" stroke="#1a0d08" stroke-width="${f1(r*0.16)}" fill="none" opacity=".85"/><path d="M ${f1(cx-r*0.9)} ${f1(cy-r*0.25)} Q ${cx} ${f1(cy+r*0.15)} ${f1(cx+r*0.85)} ${f1(cy+r*0.35)}" stroke="#ff6a2b" stroke-width="1.4" fill="none" opacity=".8"/>`);
+  if(w.feature==='ruins')for(let i=0;i<5;i++){const x=cx-r*0.6+rand()*r*1.2,y=cy-r*0.5+rand()*r;surf.push(`<path d="M ${f1(x-3)} ${f1(y+2)} L ${f1(x)} ${f1(y-4)} L ${f1(x+3)} ${f1(y+2)} M ${f1(x-1.5)} ${f1(y-1)} h 3" stroke="#7fff9e" stroke-width="1" fill="none" opacity=".85"/>`);}
   // Свет, тень и голографическая сетка.
   surf.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id}sh)"/>`);
-  for(let i=-2;i<=2;i++)surf.push(`<ellipse cx="${cx}" cy="${cy}" rx="${f1(Math.abs(i)*r/2.6||0.6)}" ry="${r}" fill="none" stroke="#9ff" stroke-opacity=".14" stroke-width=".7"/>`);
-  for(let i=-2;i<=2;i++)surf.push(`<line x1="${cx-r}" y1="${f1(cy+i*r/2.8)}" x2="${cx+r}" y2="${f1(cy+i*r/2.8)}" stroke="#9ff" stroke-opacity=".1" stroke-width=".7"/>`);
+  for(let i=-2;i<=2;i++)surf.push(`<ellipse cx="${cx}" cy="${cy}" rx="${f1(Math.abs(i)*r/2.6||0.6)}" ry="${r}" fill="none" stroke="#9ff" stroke-opacity=".1" stroke-width=".6"/>`);
   surf.push(`<rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" fill="url(#${id}s)"/>`);
   parts.push(`<g clip-path="url(#${id}c)">${surf.join('')}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#9ff" stroke-opacity=".45" stroke-width="1.2"/>`);
-  if(w.cls==='xeno')parts.push(`<circle cx="${cx}" cy="${cy}" r="${r*0.35}" fill="none" stroke="#7fff9e" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>`);
-  if(w.cls==='death')parts.push(skull(cx,cy,1.1));
+  // Особенности вокруг планеты.
+  if(w.feature==='shield')parts.push(`<circle cx="${cx}" cy="${cy}" r="${r+5}" fill="#7fd6ff" fill-opacity=".06" stroke="#9fe6ff" stroke-width="1.4" stroke-dasharray="7 3 2 3" opacity=".8"/>`);
+  if(w.feature==='warp')parts.push(`<g opacity=".85"><path d="M ${f1(cx+r*0.55)} ${f1(cy-r*0.95)} q 18 -10 26 4 q -14 -4 -16 10 q -2 -12 -10 -14 Z" fill="#c08cff"/><circle cx="${f1(cx+r*0.75)}" cy="${f1(cy-r*0.9)}" r="${f1(r*0.32)}" fill="none" stroke="#c08cff" stroke-width="2" stroke-dasharray="2 4"/><circle cx="${f1(cx+r*0.75)}" cy="${f1(cy-r*0.9)}" r="3" fill="#ff4dff"/></g>`);
+  if(w.feature==='orbital'){const a=-2.4,d=r+20,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*0.6;parts.push(`<g transform="translate(${f1(x)} ${f1(y)})"><rect x="-9" y="-1.4" width="18" height="2.8" fill="#dff8ff"/><rect x="-2.5" y="-6" width="5" height="12" fill="#9fb3bf"/><rect x="-14" y="-3" width="5" height="6" fill="#4f8fd0" opacity=".9"/><rect x="9" y="-3" width="5" height="6" fill="#4f8fd0" opacity=".9"/><circle r="1.4" fill="#ffd166"/></g>`);}
+  if(w.feature==='fleet')for(let i=0;i<5;i++){const a=-2.9+i*0.28,d=r+18+(i%2)*6,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*0.6;parts.push(`<path d="M ${f1(x+5)} ${f1(y)} L ${f1(x-4)} ${f1(y-2.4)} L ${f1(x-2)} ${f1(y)} L ${f1(x-4)} ${f1(y+2.4)} Z" fill="${ctl}" opacity=".9"/>`);}
+  if(w.cls==='xeno')parts.push(`<circle cx="${cx}" cy="${cy}" r="${f1(r*0.35)}" fill="none" stroke="#7fff9e" stroke-width="2" stroke-dasharray="4 3" opacity=".7"/>`);
+  if(w.cls==='death')parts.push(skull(cx+r*0.7,cy+r*0.62,0.7));
   parts.push(badge(w.cls));
   for(let i=0;i<rings;i++)parts.push(ringEl(i,true));
-  for(let i=0;i<Number(w.moons);i++){const a=-0.6+i*1.9,d=r+26+i*6,mx=cx+Math.cos(a)*d,my=cy+Math.sin(a)*d*0.55;parts.push(`<circle cx="${f1(mx)}" cy="${f1(my)}" r="${4+i}" fill="#cfefff" opacity=".9"/><circle cx="${f1(mx+1.5)}" cy="${f1(my+1)}" r="${4+i}" fill="#000" opacity=".25"/>`);}
-  parts.push(`<circle class="gwd-holo-danger" cx="${cx}" cy="${cy}" r="${r+8}" fill="none" stroke="${DANGER[dz-1]}" stroke-width="${dz>=4?2.4:1.4}" stroke-dasharray="${dz*3} 6" opacity=".8"/>`);
+  for(let i=0;i<Number(w.moons);i++){const a=-0.6+i*1.9,d=r+26+i*6,mx=cx+Math.cos(a)*d,my=cy+Math.sin(a)*d*0.55,mr=4+i;parts.push(`<circle cx="${f1(mx)}" cy="${f1(my)}" r="${mr}" fill="#cfefff" opacity=".9"/><circle cx="${f1(mx+1.5)}" cy="${f1(my+1)}" r="${mr}" fill="#000" opacity=".25"/>`);
+    if(w.feature==='moonbase'&&i===0)parts.push(`<rect x="${f1(mx-2)}" y="${f1(my-2)}" width="4" height="2.4" fill="#ffd166"/><line x1="${f1(mx)}" y1="${f1(my-2)}" x2="${f1(mx)}" y2="${f1(my-6)}" stroke="#ffd166" stroke-width=".8"/>`);}
+  parts.push(`<circle class="gwd-holo-danger" cx="${cx}" cy="${cy}" r="${r+9}" fill="none" stroke="${DANGER[dz-1]}" stroke-width="${dz>=4?2.4:1.4}" stroke-dasharray="${dz*3} 6" opacity=".8"/>`);
   parts.push(`<rect x="8" y="8" width="16" height="11" rx="2" fill="${ctl}" opacity=".85"/><line x1="8" y1="8" x2="8" y2="30" stroke="${ctl}" stroke-width="2"/>`);
-  parts.unshift(`<path d="M ${cx-40} 192 L ${f1(cx-r*0.95)} ${f1(cy+r*0.3)} L ${f1(cx+r*0.95)} ${f1(cy+r*0.3)} L ${cx+40} 192 Z" fill="#5ff" opacity=".07"/>`);
+  parts.unshift(`<path d="M ${cx-40} 192 L ${f1(cx-r*0.95)} ${f1(cy+r*0.3)} L ${f1(cx+r*0.95)} ${f1(cy+r*0.3)} L ${cx+40} 192 Z" fill="#5ff" opacity=".06"/>`);
   parts.push(`<ellipse cx="${cx}" cy="192" rx="40" ry="5" fill="#5ff" opacity=".3"/>`);
   return `<svg class="gwd-holo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${w.name.replace(/[<>&"]/g,'')}">${defs}${parts.join('')}</svg>`;
 }
 
-/** Постройка класса мира на поверхности (масштаб s, центр x,y). Простые плоские цвета. */
+/** Постройка класса мира (0.123.0): голографический силуэт — тёмное тело, светящийся контур, огни. Центр x,y, масштаб s. */
 function building(cls,x,y,s,rand){
-  const g=c=>`<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(s)})">${c}</g>`;
-  const wall='#e8e2cf',dark='#3b3b3b',roof='#b33a3a',win='#ffd166';
+  const L='#dff8ff',F='#0b2a2e',W='#ffd166';
+  const st=`fill="${F}" fill-opacity=".85" stroke="${L}" stroke-width=".9" stroke-linejoin="round"`;
+  const g=c=>`<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(s)})"><ellipse cx="0" cy="1" rx="11" ry="2.2" fill="#000" opacity=".35"/>${c}</g>`;
+  const dots=(xs,y0)=>xs.map(xx=>`<rect x="${xx-.5}" y="${y0}" width="1" height="1.2" fill="${W}"/>`).join('');
   switch(cls){
-    case 'hive':return g(`<rect x="-9" y="-6" width="18" height="8" fill="#5d6a75"/>`+[-6,0,6].map((dx,i)=>`<rect x="${dx-2.2}" y="${-10-[12,20,14][i]}" width="4.4" height="${[12,20,14][i]+4}" fill="#cfd8de"/><rect x="${dx-0.6}" y="${-8-[12,20,14][i]}" width="1.2" height="${[10,18,12][i]}" fill="${win}"/>`).join('')+`<line x1="0" y1="-30" x2="0" y2="-36" stroke="#cfd8de" stroke-width="1"/>`);
-    case 'fortress':return g(`<rect x="-10" y="-8" width="20" height="9" fill="${wall}"/>`+[-10,-6,-2,2,6].map(dx=>`<rect x="${dx}" y="-10" width="2" height="2" fill="${wall}"/>`).join('')+`<rect x="-13" y="-14" width="5" height="15" fill="#d6cfb8"/><rect x="8" y="-14" width="5" height="15" fill="#d6cfb8"/><path d="M -13.5 -14 L -10.5 -18 L -7.5 -14 Z M 7.5 -14 L 10.5 -18 L 13.5 -14 Z" fill="${roof}"/><rect x="-1.5" y="-4" width="3" height="5" fill="${dark}"/><line x1="0" y1="-8" x2="0" y2="-16" stroke="${dark}" stroke-width=".8"/><path d="M 0 -16 L 5 -14.5 L 0 -13 Z" fill="#ffd166"/>`);
-    case 'feudal':return g(`<rect x="-5" y="-14" width="10" height="15" fill="${wall}"/><path d="M -6 -14 L 0 -20 L 6 -14 Z" fill="${roof}"/><rect x="-1.2" y="-10" width="2.4" height="3" fill="${dark}"/><rect x="-11" y="-6" width="5" height="7" fill="#d6cfb8"/><rect x="6" y="-6" width="5" height="7" fill="#d6cfb8"/>`);
-    case 'forge':return g(`<rect x="-10" y="-7" width="20" height="8" fill="#6d6a66"/><path d="M -10 -7 L -6 -11 L -2 -7 L 2 -11 L 6 -7 L 10 -11 L 10 -7 Z" fill="#8a8580"/><rect x="5" y="-20" width="3" height="13" fill="#5a5653"/><rect x="-1" y="-17" width="3" height="10" fill="#5a5653"/><circle cx="7" cy="-23" r="3" fill="#bbb" opacity=".6"/><circle cx="9" cy="-27" r="3.6" fill="#ccc" opacity=".45"/><circle cx="-6" cy="-3" r="1.4" fill="#ff8a3d"/><circle cx="-2" cy="-3" r="1.4" fill="#ff8a3d"/>`);
-    case 'shrine':return g(`<rect x="-7" y="-8" width="14" height="9" fill="${wall}"/><path d="M -8 -8 L 0 -13 L 8 -8 Z" fill="#c9a24a"/><rect x="-2" y="-22" width="4" height="10" fill="${wall}"/><path d="M -2.6 -22 L 0 -28 L 2.6 -22 Z" fill="#c9a24a"/><circle cx="0" cy="-4" r="1.8" fill="${win}"/><path d="M 0 -33 v 4 M -1.6 -31.5 h 3.2" stroke="${win}" stroke-width=".9"/>`);
-    case 'mining':return g(`<path d="M -6 0 L 0 -18 L 6 0 M -4 -6 L 4 -6 M -2.5 -12 L 2.5 -12" stroke="#d6d0c4" stroke-width="1.4" fill="none"/><ellipse cx="9" cy="0" rx="5" ry="2.2" fill="#2a2522"/><rect x="-12" y="-3" width="5" height="3" fill="#c9a26b"/>`);
-    case 'research':return g(`<rect x="-1" y="-10" width="2" height="10" fill="#d6dde2"/><path d="M -8 -14 A 8 8 0 0 0 8 -14 Z" fill="#d6dde2" transform="rotate(-25 0 -12)"/><circle cx="4" cy="-20" r="1.4" fill="${win}"/><rect x="-7" y="-3" width="14" height="4" rx="2" fill="#9fb3bf"/>`);
-    case 'civilised':return g([[-6,5],[2,7],[9,4]].map(([dx,rr])=>`<path d="M ${dx-rr} 0 A ${rr} ${rr} 0 0 1 ${dx+rr} 0 Z" fill="#e6eef2"/>`).join('')+`<rect x="1.4" y="-14" width="1.2" height="8" fill="#e6eef2"/>`);
-    case 'feral':return g([-6,2,9].map(dx=>`<path d="M ${dx-4} 0 L ${dx} -7 L ${dx+4} 0 Z" fill="#b07a4a"/>`).join('')+`<path d="M -1 -1 q 1 -5 2 0" fill="#ff8a3d"/>`);
-    case 'paradise':return g(`<path d="M 0 0 Q 1.5 -7 -1 -13" stroke="#8a6a3a" stroke-width="1.4" fill="none"/>`+[-50,-10,30,70].map(a=>`<ellipse cx="-1" cy="-13" rx="6" ry="1.8" fill="#4fc35f" transform="rotate(${a} -1 -13) translate(4 0)"/>`).join(''));
-    case 'agri':return g(`<rect x="-3" y="-6" width="6" height="6" fill="#c0392b"/><path d="M -4 -6 L 0 -10 L 4 -6 Z" fill="#7f2a22"/><rect x="5" y="-9" width="3" height="9" fill="#d6cfb8"/>`);
-    case 'war':return g(`<path d="M -5 0 L -3 -6 L 0 -3 L 2 -8 L 5 0 Z" fill="#555"/><circle cx="0" cy="-6" r="3" fill="#ff7a3c" opacity=".8"/>`);
-    case 'dead':case 'death':return g(`<path d="M -6 0 L -6 -6 L -3 -4 L -1 -9 L 2 -5 L 5 -7 L 6 0 Z" fill="#6b6b6b"/>`);
-    case 'xeno':return g(`<path d="M 0 -14 C 6 -10 4 -2 0 0 C -4 -2 -6 -10 0 -14 Z" fill="#7fff9e"/><circle cx="0" cy="-7" r="1.8" fill="#0b2a2e"/>`);
+    case 'hive':return g(`<path d="M -9 0 L -9 -10 L -6 -10 L -6 -22 L -3 -22 L -3 -34 L 0 -40 L 3 -34 L 3 -22 L 6 -22 L 6 -12 L 9 -12 L 9 0 Z" ${st}/>`+dots([-7.5,-4.5,-1.5,1.5,4.5,7.5],-6)+dots([-4.5,-1.5,1.5,4.5],-16)+dots([-1.5,1.5],-28)+`<line x1="0" y1="-40" x2="0" y2="-46" stroke="${L}" stroke-width=".8"/>`);
+    case 'civilised':return g(`<path d="M -10 0 L -10 -6 A 4 4 0 0 1 -2 -6 L -2 -10 A 5 5 0 0 1 8 -10 L 8 -4 L 10 -4 L 10 0 Z" ${st}/><line x1="3" y1="-15" x2="3" y2="-21" stroke="${L}" stroke-width=".8"/>`+dots([-7,-4,1,4,7],-3));
+    case 'forge':return g(`<path d="M -11 0 L -11 -8 L -7 -12 L -3 -8 L 1 -12 L 5 -8 L 5 -20 L 8 -20 L 8 -8 L 11 -8 L 11 0 Z" ${st}/><circle cx="6.5" cy="-24" r="2.6" fill="#aab" opacity=".55"/><circle cx="8.5" cy="-28" r="3.2" fill="#aab" opacity=".35"/><circle cx="-6" cy="-3" r="1.3" fill="#ff8a3d"/><circle cx="-1" cy="-3" r="1.3" fill="#ff8a3d"/>`);
+    case 'fortress':return g(`<path d="M -12 0 L -12 -14 L -9 -14 L -9 -11 L -6 -11 L -6 -14 L -3 -14 L -3 -11 L 3 -11 L 3 -14 L 6 -14 L 6 -11 L 9 -11 L 9 -14 L 12 -14 L 12 0 Z" ${st}/><path d="M -1.5 0 v -4 a 1.5 1.5 0 0 1 3 0 v 4" fill="${W}" opacity=".8"/><line x1="0" y1="-11" x2="0" y2="-19" stroke="${L}" stroke-width=".8"/><path d="M 0 -19 L 5 -17.5 L 0 -16 Z" fill="${W}"/>`);
+    case 'shrine':return g(`<path d="M -8 0 L -8 -8 L -3 -12 L -3 -22 L 0 -30 L 3 -22 L 3 -12 L 8 -8 L 8 0 Z" ${st}/><circle cx="0" cy="-5" r="1.8" fill="${W}"/><path d="M 0 -36 v 5 M -2 -34 h 4" stroke="${W}" stroke-width=".9"/>`);
+    case 'feudal':return g(`<path d="M -10 0 L -10 -8 L -7 -8 L -7 -16 L -4 -20 L -1 -16 L -1 -10 L 4 -10 L 4 -14 L 7 -17 L 10 -14 L 10 0 Z" ${st}/>`+dots([-4,2,7],-5));
+    case 'feral':return g(`<path d="M -11 0 L -7 -8 L -3 0 Z M -3 0 L 1 -10 L 5 0 Z M 5 0 L 8 -6 L 11 0 Z" ${st}/><path d="M 0 -2 q 1 -4 2 0" fill="#ff8a3d"/>`);
+    case 'mining':return g(`<path d="M -7 0 L 0 -20 L 7 0 M -5 -6 L 5 -6 M -3 -12 L 3 -12 M -5 -6 L 3 -12 M 5 -6 L -3 -12" stroke="${L}" stroke-width="1" fill="none"/><ellipse cx="10" cy="0" rx="5" ry="2" fill="#000" stroke="${L}" stroke-width=".6"/><rect x="-14" y="-3" width="5" height="3" fill="${W}" opacity=".7"/>`);
+    case 'research':return g(`<rect x="-1" y="-11" width="2" height="11" ${st}/><path d="M -8 -15 A 8 8 0 0 0 8 -15 Z" ${st} transform="rotate(-25 0 -13)"/><circle cx="4" cy="-21" r="1.4" fill="${W}"/><rect x="-8" y="-3" width="16" height="3" rx="1.5" ${st}/>`);
+    case 'agri':return g(`<path d="M -6 0 L -6 -6 L -2 -10 L 2 -6 L 2 0 Z M 4 0 L 4 -10 A 2 2 0 0 1 8 -10 L 8 0 Z" ${st}/><rect x="-1" y="-4" width="2" height="2" fill="${W}"/>`);
+    case 'paradise':return g(`<path d="M 0 0 Q 1.5 -7 -1 -13" stroke="${L}" stroke-width="1.2" fill="none"/>`+[-50,-10,30,70].map(a=>`<ellipse cx="-1" cy="-13" rx="6" ry="1.6" fill="#7fd36b" opacity=".9" transform="rotate(${a} -1 -13) translate(4 0)"/>`).join(''));
+    case 'war':return g(`<path d="M -8 0 L -6 -6 L -2 -3 L 0 -9 L 3 -4 L 7 -7 L 8 0 Z" ${st}/><circle cx="0" cy="-8" r="3" fill="#ff7a3c" opacity=".75"/>`);
+    case 'dead':case 'death':return g(`<path d="M -7 0 L -7 -6 L -4 -4 L -2 -10 L 1 -5 L 4 -8 L 7 0 Z" ${st} opacity=".8"/>`);
+    case 'xeno':return g(`<path d="M 0 -16 C 7 -11 4 -2 0 0 C -4 -2 -7 -11 0 -16 Z" fill="#0b2a1a" stroke="#7fff9e" stroke-width="1"/><circle cx="0" cy="-8" r="1.8" fill="#7fff9e"/>`);
     default:return '';
   }
 }
@@ -203,7 +271,8 @@ export function worldForm(w,esc){
   const sel=(k)=>{const p=WORLD_PARAMS[k];return `<label><i class="fa-solid ${p.icon}"></i> ${p.label} <select name="${k}" data-world-param>${Object.entries(p.options).map(([o,l])=>`<option value="${o}" ${o===v[k]?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`;};
   return `<div class="gwd-world-form"><div class="gwd-world-form-top"><div class="gwd-world-preview" data-world-preview data-world-id="${esc(v.id)}">${worldSvg(v)}</div>
     <div class="gwd-world-form-name"><label>Название <span class="gwd-world-name-row"><input name="name" maxlength="120" value="${esc(w?.name||v.name)}" data-world-param><button type="button" class="gwd-icon-btn" data-world-roll title="Случайное название"><i class="fa-solid fa-dice"></i></button></span></label>
-    <p class="gwd-muted">Название можно сгенерировать или вписать своё. Картинка меняется сразу при выборе параметров.</p></div></div>
+    <label>Готовый набор <select data-world-preset><option value="">— выбрать —</option>${WORLD_PRESETS.map(p=>`<option value="${p.id}">${esc(p.label)}</option>`).join('')}</select></label>
+    <p class="gwd-muted">Набор подставляет параметры, дальше их можно менять. Картинка меняется сразу.</p></div></div>
     <div class="gwd-form-grid">${Object.keys(WORLD_PARAMS).map(sel).join('')}</div>
     <label>Описание <textarea name="description" rows="4">${esc(v.description)}</textarea></label></div>`;
 }
@@ -213,5 +282,7 @@ export function bindWorldForm(root){
   const read=()=>{const o={id:box.dataset.worldId};for(const el of root.querySelectorAll('[data-world-param]'))o[el.name]=el.value;return o;};
   const draw=()=>{box.innerHTML=worldSvg(read());};
   for(const el of root.querySelectorAll('[data-world-param]'))el.addEventListener(el.tagName==='SELECT'?'change':'input',draw);
+  root.querySelector('[data-world-preset]')?.addEventListener('change',ev=>{const p=WORLD_PRESETS.find(x=>x.id===ev.target.value);if(!p)return;
+    for(const [k,v] of Object.entries(p.v)){const el=root.querySelector(`select[name="${k}"]`);if(el)el.value=v;}draw();});
   root.querySelector('[data-world-roll]')?.addEventListener('click',()=>{const n=root.querySelector('input[name="name"]');if(n){n.value=randomWorldName();draw();}});
 }
