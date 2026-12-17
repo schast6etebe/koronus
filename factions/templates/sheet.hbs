@@ -55,9 +55,6 @@
             </div>
           </section>
           {{/with}}
-          {{#if isGM}}
-            <form class="gwd-card gwd-inline-form"><div><strong>Новая фракция</strong><p class="gwd-muted">Особенности и уникальные отряды вольных торговцев отмечаются во вкладке «Особенности».</p></div><input name="newDynastyName" maxlength="100" placeholder="Название фракции"><select name="newFactionType">{{#each factionTypes}}<option value="{{id}}">{{label}}</option>{{/each}}</select><button type="button" class="gwd-btn primary" data-action="run" data-op="create-single">Создать</button></form>
-          {{/if}}
           {{#if canEdit}}
           <form class="gwd-card gwd-inline-form"><label>Название фракции <input name="dynastyName" value="{{journalName}}" maxlength="110"></label><button type="button" class="gwd-btn" data-action="run" data-op="identity">Переименовать</button></form>
           {{/if}}
@@ -67,10 +64,21 @@
           <div class="gwd-page-heading"><div><div class="gwd-overline">ФРАКЦИЯ · {{factionLabel}}</div><h2>Участники</h2><p>Игроки, их персонажи, НПС династии и должности — кто за что отвечает на корабле и в династии.</p></div>
             {{#if isGM}}<div class="gwd-ship-head-actions"><button type="button" class="gwd-btn {{#if team.locked}}primary{{/if}}" data-action="run" data-op="team-lock" title="Запретить игрокам менять НПС и должности"><i class="fa-solid {{#if team.locked}}fa-lock{{else}}fa-lock-open{{/if}}"></i> {{#if team.locked}}Закрыто{{else}}Открыто{{/if}}</button></div>{{else}}{{#if team.locked}}<div class="gwd-ship-head-actions"><span class="gwd-tag"><i class="fa-solid fa-lock"></i> Закрыто ведущим</span></div>{{/if}}{{/if}}</div>
 
+          <div class="gwd-fold-bar">
+            <button type="button" class="gwd-fold-tile" data-fold="team" data-fold-id="players"><i class="fa-solid fa-user-group"></i><span>Игроки</span><b>{{team.players.length}}</b></button>
+            <button type="button" class="gwd-fold-tile" data-fold="team" data-fold-id="members"><i class="fa-solid fa-crown"></i><span>Члены династии</span><b>{{team.members.length}}</b></button>
+            <button type="button" class="gwd-fold-tile" data-fold="team" data-fold-id="npcs"><i class="fa-solid fa-user-secret"></i><span>НПС</span><b>{{team.npcCount}}</b></button>
+            <button type="button" class="gwd-fold-tile" data-fold="team" data-fold-id="ship"><i class="fa-solid fa-shuttle-space"></i><span>Корабельные должности</span><b>{{team.roles.filledShip}}/{{team.roles.ship.length}}</b></button>
+            <button type="button" class="gwd-fold-tile" data-fold="team" data-fold-id="house"><i class="fa-solid fa-chess-king"></i><span>Должности династии</span><b>{{team.houseCount}}</b></button>
+            {{#if isGM}}<button type="button" class="gwd-fold-tile gm" data-fold="team" data-fold-id="access"><i class="fa-solid fa-user-gear"></i><span>Доступ</span><b>GM</b></button>{{/if}}
+          </div>
+          <div class="gwd-fold-panel" data-fold-panel="team" data-fold-id="players" hidden>
           <div class="gwd-card"><h3><i class="fa-solid fa-user-group"></i> Игроки фракции</h3>
             <div class="gwd-players">{{#each team.players}}<span class="gwd-player" style="--pc:{{color}}"><i class="fa-solid fa-user"></i> {{name}}{{#if isGM}} <em>GM</em>{{/if}}<small>персонажей: {{count}}</small></span>{{else}}<p class="gwd-muted">Игроки ещё не назначены{{#if isGM}} — добавьте их ниже{{/if}}.</p>{{/each}}</div>
           </div>
 
+          </div>
+          <div class="gwd-fold-panel" data-fold-panel="team" data-fold-id="members" hidden>
           <div class="gwd-card"><h3><i class="fa-solid fa-crown"></i> Члены династии</h3>
             <p class="gwd-muted">Сюда сразу попадают все персонажи игроков фракции.</p>
             <div class="gwd-people">{{#each team.members}}<div class="gwd-person {{#if isLeader}}leader{{/if}}">
@@ -80,6 +88,8 @@
             </div>{{else}}<p class="gwd-muted">У игроков фракции пока нет персонажей (тип «персонаж», игрок — владелец).</p>{{/each}}</div>
           </div>
 
+          </div>
+          <div class="gwd-fold-panel" data-fold-panel="team" data-fold-id="npcs" hidden>
           <div class="gwd-card"><h3><i class="fa-solid fa-users-viewfinder"></i> НПС династии</h3>
             <div class="gwd-people">{{#each team.crew}}<div class="gwd-person">
               {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-user-secret"></i>{{/if}}
@@ -96,6 +106,8 @@
             <p class="gwd-muted">НПС с листом персонажа добавляет ведущий (форма внизу); у остальных достаточно имени.</p>
           </div>
 
+          </div>
+          <div class="gwd-fold-panel" data-fold-panel="team" data-fold-id="ship" hidden>
           <form class="gwd-card"><h3><i class="fa-solid fa-shuttle-space"></i> Корабельные должности <small class="gwd-muted">· занято {{team.roles.filledShip}} из {{team.roles.ship.length}}</small></h3>
             <p class="gwd-muted">По «Сквозь шторм»: старшие офицеры корабля. Выберите персонажа из списка или впишите имя.</p>
             <div class="gwd-roles">{{#each team.roles.ship}}<div class="gwd-role-row"><span class="gwd-role-title {{#if benefit}}has-benefit{{/if}}" data-action="run" data-op="role-info" data-key="{{key}}" data-field="{{field}}">{{title}}{{#if benefit}} <i class="fa-solid fa-bolt" title="Есть преимущество"></i>{{/if}}
@@ -105,6 +117,8 @@
             {{#if canEdit}}{{#if (or isGM (not team.locked))}}<button type="button" class="gwd-btn primary" data-action="run" data-op="roles-save">Сохранить должности</button>{{/if}}{{/if}}
           </form>
 
+          </div>
+          <div class="gwd-fold-panel" data-fold-panel="team" data-fold-id="house" hidden>
           <form class="gwd-card"><h3><i class="fa-solid fa-chess-king"></i> Должности династии</h3>
             <p class="gwd-muted">Нарративные роли: кто за что отвечает в доме. Можно добавить свои.</p>
             <div class="gwd-roles">{{#each team.roles.dynasty}}<div class="gwd-role-row"><span class="gwd-role-title {{#if benefit}}has-benefit{{/if}}" data-action="run" data-op="role-info" data-key="{{key}}" data-field="{{field}}">{{title}}{{#if benefit}} <i class="fa-solid fa-bolt" title="Есть преимущество"></i>{{/if}}
@@ -119,7 +133,8 @@
               <button type="button" class="gwd-btn primary" data-action="run" data-op="roles-save">Сохранить должности</button></div>{{/if}}{{/if}}
           </form>
 
-          {{#if isGM}}
+          </div>
+          {{#if isGM}}<div class="gwd-fold-panel" data-fold-panel="team" data-fold-id="access" hidden>
             <div class="gwd-card"><h3><i class="fa-solid fa-user-gear"></i> Назначить игроков (только GM)</h3>
               <p class="gwd-tip">Выбери аккаунт из выпадающего списка и добавь в эту фракцию. Ведущего тоже можно назначить — даже в несколько фракций для игры за NPC. Обычный игрок состоит только в одной фракции.</p>
               <form class="gwd-member-picker"><label>Пользователь Foundry<select name="memberToAdd"><option value="">Выбрать пользователя...</option>{{#each selectableUsers}}<option value="{{id}}">{{name}}{{#if isGM}} (GM){{/if}}</option>{{/each}}</select></label><button type="button" class="gwd-btn primary" data-action="run" data-op="member-add">Добавить</button></form>
@@ -131,7 +146,8 @@
               <section><h4>НПС династии с листами персонажей</h4><div class="gwd-checkboxes">{{#each actors}}<label><input type="checkbox" name="crewActorIds" value="{{id}}" {{#if crew}}checked{{/if}}> {{name}}</label>{{/each}}</div></section>
               <button class="gwd-btn primary" type="button" data-action="run" data-op="members">Сохранить персонажей и доступ</button>
             </form>
-          {{/if}}
+          
+          </div>{{/if}}
         {{/if}}
 
         {{#if isHeroes}}
@@ -649,10 +665,11 @@
         {{#if isSpecials}}
           <div class="gwd-page-heading"><div><div class="gwd-overline">ОСОБЕННОСТИ</div><h2>Особенности фракции</h2><p>Сюда можно записывать индивидуальные способности и ограничения. Они не передаются другим фракциям.</p></div></div>
           {{#if isTrader}}
-            {{#if traitEditor}}<form class="gwd-card gwd-trait-editor"><h3>Особенности фракции · выбирает ведущий</h3><p class="gwd-muted">Пункты из особенностей династий Рогал, Фон Манибег и Дон Карреон — отмечайте любые. Своё правило. Действуют на новые отряды, закупку и поставку.{{#if traitEditor.legacy}} Сейчас отмечено по старому порядку фракций; после сохранения выбор станет вашим.{{/if}}</p>
-              {{#each traitEditor.groups}}<fieldset><legend>{{name}}</legend>{{#each traits}}<label class="gwd-check"><input type="checkbox" name="traitPick" value="{{id}}" {{#if on}}checked{{/if}}> {{label}}</label>{{/each}}<div class="gwd-muted">Уникальные отряды:</div>{{#each units}}<label class="gwd-check"><input type="checkbox" name="uniqueUnit" value="{{id}}" {{#if on}}checked{{/if}}> {{name}}{{#if note}} <small>· {{note}}</small>{{/if}}</label>{{/each}}</fieldset>{{/each}}
+            {{#if traitEditor}}<form class="gwd-card gwd-trait-editor"><h3><i class="fa-solid fa-eye-slash"></i> Особенности фракции · видит только ведущий</h3><p class="gwd-muted">Отмечайте любые пункты. Своё правило. Действуют на новые отряды, закупку и поставку.{{#if traitEditor.legacy}} Сейчас отмечено по старому порядку фракций; после сохранения выбор станет вашим.{{/if}}</p>
+              <div class="gwd-trait-cols">{{#each traitEditor.sections}}<fieldset><legend>{{name}}</legend>{{#each traits}}<label class="gwd-check"><input type="checkbox" name="traitPick" value="{{id}}" {{#if on}}checked{{/if}}> {{label}}</label>{{/each}}</fieldset>{{/each}}</div>
+              <details class="gwd-trait-units"><summary>Уникальные отряды</summary><div class="gwd-trait-cols">{{#each traitEditor.unitGroups}}<fieldset><legend>{{name}}</legend>{{#each units}}<label class="gwd-check"><input type="checkbox" name="uniqueUnit" value="{{id}}" {{#if on}}checked{{/if}}> {{name}}{{#if note}} <small>· {{note}}</small>{{/if}}</label>{{/each}}</fieldset>{{/each}}</div></details>
               <button class="gwd-btn primary" type="button" data-action="run" data-op="traits-save">Сохранить особенности фракции</button></form>{{/if}}
-            {{#if dynastyTraits}}<div class="gwd-card"><h3>Особенности династии: {{dynastyTraits.name}}</h3><ul>{{#each dynastyTraits.lines}}<li>{{this}}</li>{{/each}}</ul><p class="gwd-tip">Своё правило; применяется автоматически к новым отрядам, закупке и поставке.</p></div>{{/if}}
+            {{#if isGM}}{{#if dynastyTraits}}<div class="gwd-card"><h3>Действуют сейчас</h3><ul>{{#each dynastyTraits.lines}}<li>{{this}}</li>{{/each}}</ul><p class="gwd-tip">Своё правило; применяется автоматически к новым отрядам, закупке и поставке.</p></div>{{/if}}{{/if}}
             <form class="gwd-card"><textarea name="specialRules" rows="17" placeholder="Особенности, преимущества, история происхождения..." {{#unless canEdit}}readonly{{/unless}}>{{data.specialRules}}</textarea>{{#if canEdit}}<button class="gwd-btn primary" type="button" data-action="run" data-op="specials-save">Сохранить особенности</button>{{/if}}</form>
           {{/if}}
           {{#unless isTrader}}
@@ -699,17 +716,17 @@
           <div class="gwd-page-heading"><div><div class="gwd-overline">ХРОНИКИ · {{chron.calendar.label}}</div><h2>Летопись</h2><p>{{chron.calendar.hint}}</p></div>
             <div class="gwd-chron-now"><small>Сейчас</small><strong>{{chron.nowText.main}}</strong><span>{{chron.nowText.sub}}</span>
               {{#if canEdit}}<div><button type="button" class="gwd-btn small" data-action="run" data-op="calendar-step" data-n="1">+1</button><button type="button" class="gwd-btn small" data-action="run" data-op="calendar-step" data-n="10">+10</button><button type="button" class="gwd-btn small" data-action="run" data-op="calendar-step" data-n="100">+100</button><button type="button" class="gwd-btn small" data-action="run" data-op="calendar-now"><i class="fa-solid fa-pen"></i> Дата</button></div>{{/if}}</div></div>
-          {{#if canEdit}}<form class="gwd-card"><h3>Новая запись</h3><div class="gwd-form-grid gwd-chron-form"><label>Заголовок <input name="chronicleTitle" maxlength="120" placeholder="Например, Битва у Дамара"></label>
+          {{#if canEdit}}<details class="gwd-card gwd-chron-new"><summary><i class="fa-solid fa-feather-pointed"></i> Новая запись в летопись</summary><form><div class="gwd-form-grid gwd-chron-form"><label>Заголовок <input name="chronicleTitle" maxlength="120" placeholder="Например, Битва у Дамара"></label>
               <label>Вид <select name="chronicleKind"><option value="event">Событие</option><option value="plan">Замысел (будущее)</option><option value="legend">Легенда</option></select></label>
               <label>Год <input name="y" type="number" min="1" max="99999" value="{{chron.now.y}}"></label><label>Доля года (1–999) <input name="d" type="number" min="1" max="999" value="{{chron.now.d}}"></label>
               <label>Проверочная цифра <input name="c" type="number" min="0" max="9" value="{{chron.now.c}}"></label></div>
-            <textarea name="chronicleText" rows="4" placeholder="Что произошло или что задумано?"></textarea><button class="gwd-btn primary" type="button" data-action="run" data-op="chronicle-add">Добавить в хроники</button></form>{{/if}}
-          {{#if chron.future.length}}<div class="gwd-card"><h3><i class="fa-solid fa-hourglass-half"></i> Грядущее</h3>{{#each chron.future}}<article class="gwd-chronicle {{kind}} {{#if future}}future{{/if}} {{#if today}}today{{/if}}">
+            <textarea name="chronicleText" rows="4" placeholder="Что произошло или что задумано?"></textarea><button class="gwd-btn primary" type="button" data-action="run" data-op="chronicle-add">Добавить в хроники</button></form></details>{{/if}}
+          {{#if chron.future.length}}<div class="gwd-card gwd-chron-scroll future"><h3><i class="fa-solid fa-hourglass-half"></i> Грядущее</h3>{{#each chron.future}}<article class="gwd-chronicle {{kind}} {{#if future}}future{{/if}} {{#if today}}today{{/if}}">
                 <div class="gwd-chron-date">{{#if hasDate}}<strong>{{dateText.main}}</strong><small>{{dateText.sub}}</small>{{else}}<small>без даты · {{at}}</small>{{/if}}</div>
                 <div class="gwd-chron-body"><div class="gwd-chronicle-meta"><span><span class="gwd-tag">{{kindLabel}}</span> {{#if title}}<b>{{title}}</b>{{/if}} <small>{{author}}</small></span>
                   {{#if @root.canEdit}}<span><button type="button" class="gwd-icon-btn" title="Изменить" data-action="run" data-op="chronicle-edit" data-id="{{id}}"><i class="fa-solid fa-pen"></i></button><button type="button" class="gwd-icon-btn" title="Удалить" data-action="run" data-op="chronicle-del" data-id="{{id}}"><i class="fa-solid fa-trash"></i></button></span>{{/if}}</div>
                   <p class="gwd-prewrap">{{text}}</p></div></article>{{/each}}</div>{{/if}}
-          <div class="gwd-card"><h3><i class="fa-solid fa-book-open"></i> Летопись</h3>{{#each chron.past}}<article class="gwd-chronicle {{kind}} {{#if future}}future{{/if}} {{#if today}}today{{/if}}">
+          <div class="gwd-card gwd-chron-scroll"><h3><i class="fa-solid fa-book-open"></i> Летопись</h3>{{#each chron.past}}<article class="gwd-chronicle {{kind}} {{#if future}}future{{/if}} {{#if today}}today{{/if}}">
                 <div class="gwd-chron-date">{{#if hasDate}}<strong>{{dateText.main}}</strong><small>{{dateText.sub}}</small>{{else}}<small>без даты · {{at}}</small>{{/if}}</div>
                 <div class="gwd-chron-body"><div class="gwd-chronicle-meta"><span><span class="gwd-tag">{{kindLabel}}</span> {{#if title}}<b>{{title}}</b>{{/if}} <small>{{author}}</small></span>
                   {{#if @root.canEdit}}<span><button type="button" class="gwd-icon-btn" title="Изменить" data-action="run" data-op="chronicle-edit" data-id="{{id}}"><i class="fa-solid fa-pen"></i></button><button type="button" class="gwd-icon-btn" title="Удалить" data-action="run" data-op="chronicle-del" data-id="{{id}}"><i class="fa-solid fa-trash"></i></button></span>{{/if}}</div>
@@ -726,7 +743,7 @@
           <div class="gwd-page-heading"><div><div class="gwd-overline">ОТНОШЕНИЯ</div><h2>Связи с силами Простора</h2><p>Сюжетные отношения династии от −3 (Ненависть) до +3 (Союз). Эффекты уровня действуют сами; галочка «связь» — нарративное преимущество: фракция может предлагать варианты в событиях. Меняет ведущий.</p></div></div>
           {{#if relations.chaosGains}}<div class="gwd-card"><strong>Выгода Хаоса от отношений династий</strong><p>{{relations.chaosGains.discountText}}</p><ul class="gwd-rel-reminders">{{#each relations.chaosGains.rows}}<li><b>{{name}}</b>: {{levels}}</li>{{else}}<li>Династий нет.</li>{{/each}}</ul><p class="gwd-muted">Подкрепления Астартес (−1, −2) и Осквернители (−2 Тёмного Механикума) приходят в резерв один раз, когда ведущий опускает отношения династии.</p></div>{{/if}}
           {{#if relations.supplyText}}<div class="gwd-card"><strong>Снабжение:</strong> {{relations.supplyText}}</div>{{/if}}
-          {{#with relations.church}}<div class="gwd-church-grid">
+          {{#with relations.church}}<details class="gwd-card gwd-fold-card gwd-church-fold"><summary><i class="fa-solid fa-church"></i> Вера и подозрение <small>· вера {{faith}} / {{limit}}{{#if inq.enabled}} · подозрение {{inq.suspicion}}{{/if}}</small></summary><div class="gwd-church-grid">
             <form class="gwd-card gwd-church">
               <h3><i class="fa-solid fa-church"></i> Экклезиархия — вера</h3>
               {{#if excommunicated}}<p class="gwd-warn">Отлучение: вера не копится, храмы не дают веры.</p>{{/if}}
@@ -755,17 +772,21 @@
                   {{#unless inq.protected}}<div class="gwd-row-actions"><select name="inq-protected"><option value="">— фракция под защитой (+3) —</option>{{#each inq.imperial}}<option value="{{key}}">{{name}}</option>{{/each}}</select><button type="button" class="gwd-btn" data-action="run" data-op="inq-protect">Выбрать (один раз)</button></div>{{/unless}}{{/if}}
               {{else}}<p class="gwd-muted">Подозрение у этой фракции выключено.</p>{{/if}}
               {{#if @root.isGM}}<button type="button" class="gwd-btn" data-action="run" data-op="inq-toggle">{{#if inq.enabled}}Выключить подозрение{{else}}Включить подозрение{{/if}}</button>{{/if}}
-            </form></div>{{/with}}
-          <div class="gwd-card"><strong>Напоминания</strong><ul class="gwd-rel-reminders">{{#each relations.reminders}}<li>{{this}}</li>{{/each}}</ul></div>
-          {{#each relations.groups}}<h3 class="gwd-rel-group">{{label}}</h3>
-          <div class="gwd-rel-list">{{#each rows}}<form class="gwd-card gwd-rel gwd-rel-{{tone}}">
+            </form></div></details>{{/with}}
+          <details class="gwd-card gwd-fold-card"><summary><i class="fa-solid fa-bell"></i> Напоминания</summary><ul class="gwd-rel-reminders">{{#each relations.reminders}}<li>{{this}}</li>{{/each}}</ul></details>
+          <div class="gwd-rel-root" data-tile-root>
+          <div class="gwd-rel-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" data-tile-search placeholder="Поиск силы Простора…"></div>
+          {{#each relations.groups}}<section class="gwd-rel-section" data-tile-group><h3 class="gwd-rel-group">{{label}}</h3>
+          <div class="gwd-rel-tiles">{{#each rows}}<button type="button" class="gwd-rel-tile tone-{{tone}}" data-fold="rel" data-fold-id="{{key}}" data-tile-text="{{search}}" title="{{name}} · {{levelText}} {{levelLabel}}"><i class="fa-solid {{icon}}"></i><span>{{name}}</span><b>{{levelText}}</b>{{#if link}}<em class="fa-solid fa-link" title="связь"></em>{{/if}}</button>{{/each}}</div>
+          {{#each rows}}<div class="gwd-fold-panel" data-fold-panel="rel" data-fold-id="{{key}}" hidden><form class="gwd-card gwd-rel gwd-rel-{{tone}}">
             <div class="gwd-rel-head"><strong>{{name}}</strong>{{#if link}} <span class="gwd-tag gwd-rel-link" title="Связь: фракция может предлагать варианты в событиях"><i class="fa-solid fa-link"></i> связь</span>{{/if}} <span class="gwd-rel-level">{{levelText}} · {{levelLabel}}</span></div>
             {{#if spec}}<p class="gwd-muted gwd-rel-spec">{{spec}}</p>{{/if}}
             {{#if hasEffects}}{{#each effects}}<div class="gwd-rel-effect"><b>{{levelText}} · {{title}}</b> — {{text}}{{#if serviceKey}} <button class="gwd-btn" type="button" data-action="run" data-op="relation-service" data-key="{{serviceKey}}" data-level="{{level}}" {{#if used}}disabled{{/if}} title="Объявить в чате; последствия определяет ведущий">{{#if used}}применено{{else}}Применить{{/if}}</button>{{#if used}}{{#if resettable}} <button class="gwd-btn" type="button" data-action="run" data-op="relation-expedition-reset" data-key="{{serviceKey}}">Новая экспедиция</button>{{/if}}{{/if}}{{#if onceText}} <small class="gwd-muted">{{onceText}}</small>{{/if}}{{/if}}</div>{{else}}<p class="gwd-muted">Нейтралитет: без эффектов.</p>{{/each}}{{else}}<p class="gwd-muted">Эффекты этой фракции ещё не заданы.</p>{{/if}}
             {{#if hasExtras}}<div class="gwd-rel-extras">{{#each heroes}}<span class="gwd-tag {{#unless open}}gwd-rel-closed{{/unless}}">Герой: {{label}} (с +{{level}}) · {{have}}/{{limitText}}{{#if canHire}} <button class="gwd-btn" type="button" data-action="run" data-op="relation-hero" data-type="{{type}}">Нанять</button>{{/if}}</span>{{/each}}{{#each units}}<span class="gwd-tag {{#unless open}}gwd-rel-closed{{/unless}}">Отряд: {{name}} (с +{{level}}){{#if open}} — в казарме{{/if}}</span>{{/each}}</div>{{/if}}
             {{#if notes}}<p class="gwd-prewrap gwd-rel-notes">{{notes}}</p>{{/if}}
             {{#if isGM}}<div class="gwd-rel-edit"><select name="level-{{key}}">{{#each levels}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{text}}</option>{{/each}}</select><label><input type="checkbox" name="link-{{key}}" {{#if link}}checked{{/if}}> связь</label><input name="notes-{{key}}" value="{{notes}}" placeholder="Заметки ведущего"><button class="gwd-btn primary" type="button" data-action="run" data-op="relation-save" data-key="{{key}}">Сохранить</button></div>{{/if}}
-          </form>{{/each}}</div>{{/each}}
+          </form></div>{{/each}}
+          </section>{{/each}}</div>
         {{/if}}
 
         {{#if isTree}}

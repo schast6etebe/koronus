@@ -1,7 +1,7 @@
 import {partOn} from '../../core/parts.mjs';
 import * as G from './ground.mjs';
 import {exchangeRates,orkExchange,brawlError} from './ork-army.mjs';
-import {traitsFor,traitPicks,TRAIT_ITEMS,SLOT_NAMES} from './dynasty-traits.mjs';
+import {traitsFor,traitPicks,TRAIT_ITEMS,TRAIT_SECTIONS} from './dynasty-traits.mjs';
 /** Текущий ход стратегической карты (наибольший среди сцен); undefined — карты нет. */
 const strategyTurn=()=>{const t=(game.scenes?.contents||[]).map(sc=>Number(sc.getFlag?.('koronus','strategy')?.turn)).filter(Number.isFinite);return t.length?Math.max(...t):undefined;};
 import {frozenProfit as frozenProfitOf} from '../../strategy/relation-effects.mjs';
@@ -142,6 +142,22 @@ class DynastySheet extends foundry.applications.api.HandlebarsApplicationMixin(f
     super._onRender?.(context,options);
     const vs=this._viewState;this._viewState=null;
     if(vs&&vs.tab===this.activeTab&&vs.jid===this.current?.id){restoreViewState(this.element,vs);requestAnimationFrame(()=>restoreViewState(this.element,vs,{scrollOnly:true}));}
+    // 0.121.0: плитки-иконки раскрывают свою панель ниже; открытая панель запоминается между перерисовками.
+    this._folds??={};
+    const applyFold=group=>{const open=this._folds[group]||null;
+      for(const t of this.element.querySelectorAll(`[data-fold="${group}"]`))t.classList.toggle('open',t.dataset.foldId===open);
+      for(const p of this.element.querySelectorAll(`[data-fold-panel="${group}"]`))p.hidden=p.dataset.foldId!==open;};
+    const groups=new Set([...this.element.querySelectorAll('[data-fold]')].map(t=>t.dataset.fold));
+    for(const g of groups)applyFold(g);
+    for(const t of this.element.querySelectorAll('[data-fold]'))t.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();
+      const g=t.dataset.fold;this._folds[g]=this._folds[g]===t.dataset.foldId?null:t.dataset.foldId;applyFold(g);});
+    // Поиск плиток (отношения): скрывает несовпадающие плитки и пустые группы.
+    for(const inp of this.element.querySelectorAll('[data-tile-search]')){const root=inp.closest('[data-tile-root]')||this.element;
+      const run=()=>{const q=inp.value.trim().toLowerCase();this._tileQuery=inp.value;
+        for(const t of root.querySelectorAll('[data-tile-text]'))t.hidden=!!q&&!t.dataset.tileText.includes(q);
+        for(const g of root.querySelectorAll('[data-tile-group]'))g.hidden=!!q&&![...g.querySelectorAll('[data-tile-text]')].some(t=>!t.hidden);};
+      if(this._tileQuery){inp.value=this._tileQuery;run();}
+      inp.addEventListener('input',run);}
     // Поиск по шаблонам корпусов: разделы свёрнуты, при поиске раскрываются только разделы с совпадениями.
     const hullSearch=this.element.querySelector('[data-hull-search]');
     if(hullSearch){const filter=()=>{const q=hullSearch.value.trim().toLowerCase();let any=false;
@@ -836,7 +852,7 @@ function relationsView(data,isGM,journal){
     const effects=activeEffects(f.key,r.level).map(e=>({...e,levelText:(e.level>0?'+':'')+e.level,serviceKey:e.n&&isGM?f.key:null,resettable:e.once==='expedition',onceText:e.n?({expedition:'раз за экспедицию',game:'раз за игру',cycle:'раз за цикл карты'}[e.once]||''):'',used:(e.once==='expedition'&&!!data.relations?.[f.key]?.expeditionUsed)||(e.once==='game'&&!!data.relations?.[f.key]?.gameUsed)||(e.once==='cycle'&&data.relations?.[f.key]?.cycleUsed===strategyCycleKey())}));
     const heroes=Object.entries(RELATION_HEROES).filter(([,h])=>h.faction===f.key).map(([type,h])=>{const lim=heroLimit(data,type),have=heroesHired(type);return {type,label:h.label,level:h.level,open:lim>0,have,limitText:lim===Infinity?'без лимита':lim,canHire:isGM&&lim>have};});
     const units=RELATION_UNITS.filter(u=>u.faction===f.key).map(u=>({...u,open:r.level>=u.level}));
-    return {key:f.key,name:f.name,level:r.level,levelText:(r.level>0?'+':'')+r.level,levelLabel:levelLabel(r.level),link:r.link,notes:r.notes,spec:fx?.spec||'',hasEffects:!!fx,
+    return {key:f.key,name:f.name,icon:REL_ICONS[f.key]||'fa-flag',search:f.name.toLowerCase(),level:r.level,levelText:(r.level>0?'+':'')+r.level,levelLabel:levelLabel(r.level),link:r.link,notes:r.notes,spec:fx?.spec||'',hasEffects:!!fx,
       tone:r.level>0?'pos':r.level<0?'neg':'zero',levels:RELATION_LEVELS.map(l=>({...l,text:`${l.value>0?'+':''}${l.value} ${l.label}`,selected:l.value===r.level})),
       effects,heroes,units,hasExtras:heroes.length||units.length,isGM};
   })}));
@@ -869,7 +885,8 @@ function teamContext(data){
   const members=dynastyMembers(data);
   const crew=(data?.crewActorIds||[]).map(id=>game.actors?.get(id)).filter(Boolean).map(a=>({id:a.id,name:a.name,img:a.img,canCommand:!!a.getFlag(SCOPE,'canCommand')}));
   const players=(data?.userIds||[]).map(id=>game.users?.get(id)).filter(Boolean).map(u=>({id:u.id,name:u.name,isGM:u.isGM,color:u.color?.css||u.color||'#888',count:members.filter(m=>m.player===u.name).length}));
-  return {members,crew,players,roles:rolesView(data,{members,crew}),locked:!!data?.teamLocked};
+  const roles=rolesView(data,{members,crew});
+  return {members,crew,players,roles,locked:!!data?.teamLocked,npcCount:crew.length+(roles.npcs?.length||0),houseCount:(roles.dynasty?.length||0)+(roles.custom?.length||0)};
 }
 
 /** Данные вкладки «Герои»: члены династии всегда, НПС — по выбору. */
@@ -905,7 +922,18 @@ function overviewContext(journal,data,profit){
 function traitEditorContext(data){
   const picks=new Set(traitPicks(data));
   const units=Array.isArray(data.uniqueUnits)?new Set(data.uniqueUnits):new Set(G.UNIQUE_UNITS.filter(t=>t.dynasty===data.dynastySlot).map(t=>t.id));
-  const group=slot=>({name:SLOT_NAMES[slot],traits:TRAIT_ITEMS.filter(t=>t.from===slot).map(t=>({id:t.id,label:t.label,on:picks.has(t.id)})),
-    units:G.UNIQUE_UNITS.filter(t=>t.dynasty===slot).map(t=>({id:t.id,name:t.name,note:t.note||'',on:units.has(t.id)}))});
-  return {groups:['rt1','rt2','rt3'].map(group),legacy:!Array.isArray(data.traitPicks)};
+  const sections=Object.entries(TRAIT_SECTIONS).map(([id,name])=>({name,traits:TRAIT_ITEMS.filter(t=>t.section===id).map(t=>({id:t.id,label:t.label,on:picks.has(t.id)}))}));
+  const KINDS={lightInfantry:'Лёгкая пехота',infantry:'Пехота',heavyInfantry:'Тяжёлая пехота',lightVehicle:'Лёгкая техника',heavyTank:'Тяжёлая техника'};
+  const unitGroups=Object.entries(KINDS).map(([k,name])=>({name,units:G.UNIQUE_UNITS.filter(t=>t.kind===k).map(t=>({id:t.id,name:t.name,note:t.note||'',on:units.has(t.id)}))})).filter(g=>g.units.length);
+  const other=G.UNIQUE_UNITS.filter(t=>!KINDS[t.kind]);if(other.length)unitGroups.push({name:'Прочие',units:other.map(t=>({id:t.id,name:t.name,note:t.note||'',on:units.has(t.id)}))});
+  return {sections,unitGroups,legacy:!Array.isArray(data.traitPicks)};
 }
+
+/** 0.121.0: значки сил Простора для плиток «Отношений». */
+const REL_ICONS={sslyth:'fa-staff-snake',zoat:'fa-hippo',vespid:'fa-bug',votann:'fa-helmet-safety',eldar:'fa-feather-pointed',orks:'fa-hand-fist',tau:'fa-circle-dot',
+  kroot:'fa-crow',stryxis:'fa-mask',necrons:'fa-skull',drukhari:'fa-khanda',jokaero:'fa-screwdriver-wrench',chaos:'fa-star-of-life',traitorAstartes:'fa-skull-crossbones',
+  darkMechanicum:'fa-gears',administratum:'fa-scroll',arbites:'fa-gavel',astropaths:'fa-eye',madmen:'fa-face-dizzy',military:'fa-person-military-rifle',savages:'fa-fire',
+  imperialGuard:'fa-shield-halved',navy:'fa-rocket',astartes:'fa-shield',mechanicus:'fa-gear',inquisition:'fa-magnifying-glass',ecclesiarchy:'fa-church',
+  navigators:'fa-compass',psykers:'fa-brain',nobility:'fa-crown',rogueTraders:'fa-scale-balanced',merchants:'fa-coins',voidborn:'fa-user-astronaut',scholars:'fa-book',
+  commoners:'fa-people-group',underworld:'fa-user-ninja',mercenaries:'fa-sack-dollar',renegades:'fa-user-slash',pirates:'fa-anchor',middleClass:'fa-house-user',
+  hivers:'fa-building',sororitas:'fa-cross'};

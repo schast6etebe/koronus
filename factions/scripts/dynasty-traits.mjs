@@ -27,17 +27,19 @@ export const isSpecialist = (u, isRegular) => INF.includes(u?.kind) && !isRegula
 // 0.120.0: особенности — отдельные пункты, ведущий выбирает их галочками для любой фракции вольных торговцев.
 // Старые миры: если у фракции выбор ещё не сохранён, пункты и уникальные отряды берутся по слоту (первые три династии).
 export const TRAIT_ITEMS = Object.freeze([
-  { id: 'armor', from: 'rt1', label: 'Броня +1 у новых отрядов (тяжёлая пехота и техника +2)' },
-  { id: 'pen', from: 'rt1', label: 'Пробитие брони +1 у новых отрядов (тяжёлая пехота и техника +2)' },
-  { id: 'quality', from: 'rt1', label: 'Мастерство отрядов +5' },
-  { id: 'vehMove', from: 'rt1', label: 'Техника ходит в бою на 1 гекс дальше' },
-  { id: 'fort', from: 'rt1', label: 'Укрепления ×2 (гарнизон из отрядов фракции) — глобальная карта' },
-  { id: 'income', from: 'rt2', label: 'Поставка 300 снабжения за цикл вместо 200' },
-  { id: 'specialCap', from: 'rt2', label: 'Недостаток: не больше 5 отрядов специалистов (элита не в счёт)' },
-  { id: 'noBaneblade', from: 'rt2', label: 'Недостаток: «Бейнблейд» недоступен' },
-  { id: 'dataTheft', from: 'rt3', label: '«Кража данных» героев: до 2 ступеней пеленга врага, раз в 10 ходов — глобальная карта' },
-  { id: 'ambush', from: 'rt3', label: 'Засады фракции замечают на 20% реже — глобальная карта' },
+  { id: 'armor', section: 'army', from: 'rt1', label: 'Броня +1 у новых отрядов (тяжёлая пехота и техника +2)' },
+  { id: 'pen', section: 'army', from: 'rt1', label: 'Пробитие брони +1 у новых отрядов (тяжёлая пехота и техника +2)' },
+  { id: 'quality', section: 'army', from: 'rt1', label: 'Мастерство отрядов +5' },
+  { id: 'vehMove', section: 'army', from: 'rt1', label: 'Техника ходит в бою на 1 гекс дальше' },
+  { id: 'fort', section: 'map', from: 'rt1', label: 'Укрепления ×2 (гарнизон из отрядов фракции) — глобальная карта' },
+  { id: 'income', section: 'economy', from: 'rt2', label: 'Поставка 300 снабжения за цикл вместо 200' },
+  { id: 'specialCap', section: 'limits', from: 'rt2', label: 'Недостаток: не больше 5 отрядов специалистов (элита не в счёт)' },
+  { id: 'noBaneblade', section: 'limits', from: 'rt2', label: 'Недостаток: «Бейнблейд» недоступен' },
+  { id: 'dataTheft', section: 'map', from: 'rt3', label: '«Кража данных» героев: до 2 ступеней пеленга врага, раз в 10 ходов — глобальная карта' },
+  { id: 'ambush', section: 'map', from: 'rt3', label: 'Засады фракции замечают на 20% реже — глобальная карта' },
 ]);
+/** Разделы особенностей (0.121.0): без привязки к названиям династий. */
+export const TRAIT_SECTIONS = Object.freeze({ army: 'Армия', economy: 'Экономика', map: 'Глобальная карта', limits: 'Ограничения' });
 export const SLOT_NAMES = Object.freeze({ rt1: 'Рогал', rt2: 'Фон Манибег', rt3: 'Дон Карреон' });
 /** Пункты по старому слоту (для миров до 0.120.0). */
 export const slotPicks = slot => TRAIT_ITEMS.filter(t => t.from === slot).map(t => t.id);

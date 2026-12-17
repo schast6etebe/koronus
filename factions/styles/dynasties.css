@@ -308,3 +308,59 @@
 .gwd-hero-stats{flex-wrap:wrap;gap:4px}.gwd-hero-stats span{min-width:40px;font-size:14px;padding:2px 4px}.gwd-hero-stats span.top{border-color:#c9a45a;color:#ffe3a1}
 .gwd-trait-editor fieldset{border:1px solid #466354;border-radius:6px;padding:8px 10px;margin:0 0 10px}.gwd-trait-editor legend{color:#e5d6ae;font-weight:800;font-size:12px;padding:0 6px}.gwd-trait-editor .gwd-check{display:flex!important;flex-direction:row!important;align-items:center;gap:7px;font-weight:400;padding:2px 0}.gwd-trait-editor .gwd-check input{min-height:auto!important;width:15px;height:15px}.gwd-trait-editor .gwd-muted{margin:6px 0 2px}
 .gwd-dyn-add{border-style:dashed!important}.gwd-dyn-del{color:#e08a7a!important}
+/* 0.121.0: плитки-иконки с раскрывающимися панелями */
+.gwd-fold-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.gwd-fold-tile{display:inline-flex!important;align-items:center;gap:7px;padding:6px 10px!important;border:1px solid #4a6759!important;border-radius:6px!important;background:#12251f!important;color:#d6dccd!important;font-size:12px!important;font-weight:650!important;cursor:pointer;box-shadow:none!important;width:auto!important;min-height:0!important}
+.gwd-fold-tile i{color:#bfa66c;font-size:14px}
+.gwd-fold-tile b{background:#0a1712;border:1px solid #536759;border-radius:9px;padding:0 7px;font-size:11px;color:#e5d6ae}
+.gwd-fold-tile:hover{filter:brightness(1.2)}
+.gwd-fold-tile.open{border-color:#d1a761!important;background:linear-gradient(100deg,#3b3420,#16261f)!important;color:#fff6d4!important}
+.gwd-fold-tile.gm b{color:#e08a7a}
+.gwd-fold-panel{animation:gwdFold .14s ease-out}
+.gwd-fold-panel>.gwd-card,.gwd-fold-panel>form.gwd-card{margin-bottom:10px}
+@keyframes gwdFold{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.gwd-fold-card>summary{cursor:pointer;font-weight:750;color:#e5d6ae;font-size:13px;list-style:none}
+.gwd-fold-card>summary::-webkit-details-marker{display:none}
+.gwd-fold-card>summary i{color:#bfa66c;margin-right:6px}
+.gwd-fold-card>summary small{color:var(--gwd-muted);font-weight:400}
+.gwd-fold-card[open]>summary{margin-bottom:10px}
+/* участники: компактнее */
+.gwd-people{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.gwd-person{padding:5px 7px;gap:7px}
+.gwd-person>img,.gwd-person>i{width:32px;height:32px;font-size:14px}
+.gwd-person .gwd-link{padding:2px 6px!important;margin:0!important;font-size:12px}
+/* отношения: поиск и плитки */
+.gwd-rel-search{display:flex;align-items:center;gap:8px;border:1px solid #4a6759;border-radius:6px;background:#0b1c16;padding:4px 10px;margin:6px 0 4px}
+.gwd-rel-search i{color:#bfa66c}
+.gwd-rel-search input{flex:1;background:transparent!important;border:0!important;color:#e9eadd!important;box-shadow:none!important;min-height:30px}
+.gwd-rel-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:5px;margin-bottom:6px}
+.gwd-rel-tile{position:relative;display:flex!important;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 6px!important;border:1px solid #415a4c!important;border-radius:7px!important;background:#0f201bcc!important;color:#d3dcd1!important;cursor:pointer;min-height:0!important;box-shadow:none!important}
+.gwd-rel-tile i{font-size:18px;color:#a9b8a8}
+.gwd-rel-tile span{font-size:11px;line-height:1.15;text-align:center}
+.gwd-rel-tile b{font-size:11px;border-radius:8px;padding:0 6px;background:#24302b}
+.gwd-rel-tile em{position:absolute;top:4px;right:5px;font-size:10px;color:#e0c060}
+.gwd-rel-tile.tone-pos{border-color:#3c9a4c!important}.gwd-rel-tile.tone-pos i,.gwd-rel-tile.tone-pos b{color:#6fd07f}
+.gwd-rel-tile.tone-neg{border-color:#b24636!important}.gwd-rel-tile.tone-neg i,.gwd-rel-tile.tone-neg b{color:#e07563}
+.gwd-rel-tile.open{outline:2px solid #d1a761;background:#2a2a1a!important}
+.gwd-rel-section .gwd-fold-panel>.gwd-rel{margin:0 0 10px}
+/* особенности: колонки разделов */
+.gwd-trait-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.gwd-trait-units>summary{cursor:pointer;color:#e5d6ae;font-weight:750;margin:6px 0}
+/* хроники: летопись на пергаменте */
+.gwd-chron-new>summary{cursor:pointer;color:#e5d6ae;font-weight:750;list-style:none}
+.gwd-chron-new>summary i{color:#bfa66c;margin-right:6px}
+.gwd-chron-new[open]>summary{margin-bottom:10px}
+.gwd-chron-scroll{position:relative;background:linear-gradient(180deg,#1d1a12f2,#14120cf2)!important;border-color:#6d5a33!important}
+.gwd-chron-scroll h3{font-family:var(--font-primary,serif);letter-spacing:.08em;text-transform:uppercase;color:#e9d59f!important;border-bottom-color:#6d5a33!important}
+.gwd-chron-scroll .gwd-chronicle{grid-template-columns:150px 1fr;border-left:0;position:relative;padding:10px 0 10px 0;margin:0;border-bottom:1px dashed #4f4227}
+.gwd-chron-scroll .gwd-chronicle:last-child{border-bottom:0}
+.gwd-chron-scroll .gwd-chron-date{position:relative;padding-left:22px;border-right:2px solid #6d5a33;padding-right:10px}
+.gwd-chron-scroll .gwd-chron-date::before{content:'';position:absolute;left:4px;top:5px;width:10px;height:10px;transform:rotate(45deg);background:#8a7442;box-shadow:0 0 6px #caad6a66}
+.gwd-chron-scroll .gwd-chronicle.legend .gwd-chron-date::before{background:#a17cc4}
+.gwd-chron-scroll .gwd-chronicle.future .gwd-chron-date::before{background:#5ca8e8}
+.gwd-chron-scroll .gwd-chronicle.today .gwd-chron-date::before{background:#f0d27a;box-shadow:0 0 10px #f0d27a}
+.gwd-chron-scroll .gwd-chron-date strong{color:#f1e1b1;font-size:13px}
+.gwd-chron-scroll .gwd-chronicle-meta b{color:#f1e1b1;font-size:14px;font-family:var(--font-primary,serif)}
+.gwd-chron-scroll .gwd-chronicle-meta .gwd-tag{background:#2e2716;border-color:#6d5a33;color:#d8c08a}
+.gwd-chron-scroll .gwd-chronicle p{color:#e2d7bd;font-size:13px;line-height:1.65;margin:4px 0 0}
+.gwd-chron-scroll.future{background:linear-gradient(180deg,#101d29f2,#0c151ef2)!important;border-color:#3d6a8f!important}

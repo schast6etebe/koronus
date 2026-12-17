@@ -1,0 +1,7 @@
+CHANGED-FILES-0.121.0.txt
+IMPLEMENTATION-0.121.0.md
+factions/scripts/dynasty-traits.mjs
+factions/scripts/main.mjs
+factions/styles/dynasties.css
+factions/templates/sheet.hbs
+system.json
