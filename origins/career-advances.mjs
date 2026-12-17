@@ -89,7 +89,9 @@ export function careerAdvanceView(actor,src='own'){
     ranks.push({rank:i+1,open:i+1<=rank,alt:def?{id:def.id,name:def.name,source:def.source,special:def.special}:null,
       rows:rows.map(([raw,j])=>{const r=row(raw),p=advancePlan(actor,r,i+1),chk=r.req?checkRequirements(actor,r.req):{ok:true,unmet:[],unknown:[],text:''};
         const free=i+1<=rank&&!p.owned&&!p.blocked&&r.cost<=left;
-        return {...r,idx:`${def?def.id:'c'}:${i}:${j}`,kind:p.kind,choose:!!p.choose,owned:p.owned,reqOk:chk.ok,reqLabel:requirementLabel(chk),canBuy:free&&chk.ok,needsGM:free&&!chk.ok};})});
+        return {...r,idx:`${def?def.id:'c'}:${i}:${j}`,kind:p.kind,choose:!!p.choose,owned:p.owned,reqOk:chk.ok,reqLabel:requirementLabel(chk),canBuy:free&&chk.ok,needsGM:free&&!chk.ok};}),
+      // 0.129.0: базовая таблица ранга, заменённого альтернативным, открывается со следующего ранга.
+      base:def&&table?.ranks?.[i]?{open:rank>i+1,opensAt:i+2,rows:(table.ranks[i]||[]).map((r,j)=>[r,j]).filter(([r])=>real(r)).map(([r,j])=>viewRow(actor,r,`c:${i}:${j}`,i+1,rank>i+1,left,VIA_CAREER))}:null});
   }
   return {career,source:table?.source||null,known:!!table,rank,left,ranks,stats:statView(actor,career,left),free,src:'own',sources:free?freeSources(actor):null};
 }
@@ -119,7 +121,8 @@ function findRow(actor,idx){
     const r=src[0]==='k'?CAREER_TABLES[CAREER_NAMES()[Number(src.slice(1))]]?.ranks?.[i]?.[Number(j)]:ALT_RANK_BY_ID[src.slice(1)]?.rows?.[Number(j)];
     if(!r)throw Error('Неизвестное улучшение.');if(src[0]==='f'&&i+1!==(Number(ALT_RANK_BY_ID[src.slice(1)].minRank)||1))throw Error('Неверный ранг.');
     return {r:row(r),i,via:VIA_FREE};}
-  if(src==='c'){const alt=altRanksOf(actor).find(x=>Number(x.rank)===i+1);if(alt)throw Error('Этот ранг заменён альтернативным.');
+  if(src==='c'){const alt=altRanksOf(actor).find(x=>Number(x.rank)===i+1);
+    if(alt&&rankForXp(Number(actor.system?.experience?.used)||0)<=i+1)throw Error(`Этот ранг заменён альтернативным; его обычная таблица откроется с ранга ${i+2}.`);
     const r=CAREER_TABLES[career]?.ranks?.[i]?.[Number(j)];if(!r)throw Error('Неизвестное улучшение.');return {r:row(r),i};}
   const alt=altRanksOf(actor).find(x=>x.id===src&&Number(x.rank)===i+1);if(!alt)throw Error('Этот альтернативный ранг не выбран.');
   const r=ALT_RANK_BY_ID[src].rows[Number(j)];if(!r)throw Error('Неизвестное улучшение.');return {r:row(r),i};

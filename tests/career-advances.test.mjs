@@ -48,3 +48,14 @@ test('особое улучшение: ведущий меняет цену, т�
   assert.ok(Object.values(a.flags.koronus.talents).some(t=>t.name==='Мнемоник'));
   assert.equal(a.flags.koronus.xpHistory.at(-1).via,'Особое улучшение (одобрено ведущим)');
 });
+test('0.129.0: обычная таблица ранга под альтернативным открывается со следующего ранга',async()=>{
+  const a=actor('Эксплоратор');a.system.experience.used=7000;a._source.system.experience.used=7000;
+  const arch=ALT_RANKS.find(x=>x.name==='Архиеретех');a.flags.koronus.altRanks=[{id:arch.id,rank:2}];
+  let v=careerAdvanceView(a);assert.ok(v.ranks[1].base&&!v.ranks[1].base.open);assert.ok(v.ranks[1].base.rows.every(r=>!r.canBuy));
+  await assert.rejects(buyCareerAdvance(a,'c:1:0'),/ранга 3/);
+  a.system.experience.used=10000;a._source.system.experience.used=10000;
+  v=careerAdvanceView(a);assert.ok(v.ranks[1].base.open);assert.equal(v.ranks[1].rows.length,arch.rows.length);
+  const row=v.ranks[1].base.rows.find(r=>r.canBuy&&r.kind!=='manual'&&!r.choose);
+  await buyCareerAdvance(a,row.idx);assert.equal(a.system.experience.used,10000+row.cost);
+  assert.equal(a.flags.koronus.xpHistory.at(-1).rank,2);
+});

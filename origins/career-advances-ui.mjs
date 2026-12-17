@@ -26,10 +26,13 @@ function renderStats(v){
   const stats=v.stats.length?`<details open><summary><b>Характеристики</b> (цены вашего рода деятельности)</summary><table style="width:100%">${v.stats.map(s=>`<tr><td>${esc(s.label)}</td><td><small>${s.costs.join(' / ')}</small></td><td>${s.next!=null?`${esc(s.nextLabel)}: ${s.next}`:'предел'}</td><td>${s.canBuy?`<button type="button" data-stat="${s.key}">Купить</button>`:''}</td></tr>`).join('')}</table></details>`:'';
   return stats;
 }
+const rowHtml=x=>`<tr><td>${esc(x.name)}</td><td>${x.cost}</td><td><small>${esc(x.type)}${x.kind==='manual'?' · запись':''}${x.req?` · <span style="color:${x.reqOk?'#6a9':'#c75'}">${esc(x.reqLabel)}</span>`:''}</small></td><td>${x.owned?'✓':x.canBuy?`<button type="button" data-buy="${x.idx}" data-choose="${x.choose?1:''}">Купить</button>`:x.needsGM?`<label style="font-size:10px"><input type="checkbox" data-ask-check="${x.idx}"> просить разрешение ГМ</label><button type="button" data-ask="${x.idx}" data-choose="${x.choose?1:''}" disabled>Запросить</button>`:''}</td></tr>`;
+const baseHtml=r=>!r.base?'':r.base.open?`<p style="font-size:11px;margin:6px 0 2px"><b>Обычная таблица ранга ${r.rank}</b> — открыта, т. к. персонаж уже на ранге ${r.base.opensAt} или выше.</p><table style="width:100%">${r.base.rows.map(rowHtml).join('')}</table>`
+  :`<p style="font-size:11px;margin:6px 0 2px;opacity:.75">Обычная таблица ранга ${r.rank} откроется с ранга ${r.base.opensAt}.</p>`;
 function renderRanks(v){
   const ranks=v.ranks.map(r=>`<details${r.open?' open':''}><summary>Ранг ${r.rank}${r.alt?` — альтернативный ранг «${esc(r.alt.name)}» (${esc(r.alt.source)})`:''}${r.open?'':' (закрыт)'}</summary>
     ${r.alt?.special?`<p style="font-size:11px">${esc(r.alt.special)}</p>`:''}
-    <table style="width:100%">${r.rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.cost}</td><td><small>${esc(x.type)}${x.kind==='manual'?' · запись':''}${x.req?` · <span style="color:${x.reqOk?'#6a9':'#c75'}">${esc(x.reqLabel)}</span>`:''}</small></td><td>${x.owned?'✓':x.canBuy?`<button type="button" data-buy="${x.idx}" data-choose="${x.choose?1:''}">Купить</button>`:x.needsGM?`<label style="font-size:10px"><input type="checkbox" data-ask-check="${x.idx}"> просить разрешение ГМ</label><button type="button" data-ask="${x.idx}" data-choose="${x.choose?1:''}" disabled>Запросить</button>`:''}</td></tr>`).join('')}</table></details>`).join('');
+    <table style="width:100%">${r.rows.map(rowHtml).join('')}</table>${baseHtml(r)}</details>`).join('');
   return ranks;
 }
 export async function careerAdvanceDialog(actor){
