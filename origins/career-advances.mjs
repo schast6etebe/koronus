@@ -12,6 +12,16 @@ export {CAREER_TABLES,CAREER_STAT_COSTS,ALT_RANKS};
 const MOD='koronus';
 export const ALT_RANK_BY_ID=Object.fromEntries(ALT_RANKS.map(a=>[a.id,a]));
 export const VIA_CAREER='Улучшение рода деятельности';
+export const VIA_FREE='Свободная трата опыта';
+/** 0.128.0: правило мира «Свободная трата опыта» (настройка koronus.freeXp; без настройки — выключено). */
+export function freeXpOn(){const g=globalThis.game;if(!g?.settings?.settings?.has?.('koronus.freeXp'))return false;try{return !!g.settings.get('koronus','freeXp');}catch{return false;}}
+const CAREER_NAMES=()=>Object.keys(CAREER_TABLES);
+/** Таблицы для выбора в окне: своя, другие рода деятельности, альтернативные ранги (только в свободном режиме). */
+export function freeSources(actor){
+  const own=careerOf(actor);
+  return {careers:CAREER_NAMES().map((name,n)=>({src:`k${n}`,name,source:CAREER_TABLES[name].source})).filter(x=>x.name!==own),
+    alts:ALT_RANKS.map(a=>({src:`f${a.id}`,name:a.name,source:a.source,minRank:a.minRank}))};
+}
 
 // Разные переводы одного названия в таблицах книг и в справочниках системы.
 const TALENT_ALIASES={'Благословление оружия':'Благословение оружия','Благословление предков':'Благословение предков','Обострённый чувства':'Обострённые чувства','Чувство Варпа':'Чутьё Варпа','Вспомнить всё':'Мнемоник','Сплетник':'Шпион','Вложенное знание':'Вложенные знания','Коварное перепрограммирование':'Коварное программирование','Очисть нечистое':'Очисти нечестивца','Проницательный глаз':'Проницательный взгляд'};
@@ -68,9 +78,11 @@ export const altRanksOf=actor=>(actor?.getFlag?.(MOD,'altRanks')||[]).filter(x=>
 export const careerOf=actor=>originChoice(actor,'career');
 
 /** Таблицы на листе: ранги карьеры, где альтернативный ранг подменяет свой. */
-export function careerAdvanceView(actor){
+export function careerAdvanceView(actor,src='own'){
   const career=careerOf(actor),table=CAREER_TABLES[career],alts=altRanksOf(actor);
   const used=Number(actor.system?.experience?.used)||0,rank=rankForXp(used),left=(Number(actor.system?.experience?.total)||0)-used;
+  const free=freeXpOn();
+  if(free&&src&&src!=='own'){const v=freeView(actor,src,rank,left);if(v)return {...v,career,free,src,sources:freeSources(actor),stats:statView(actor,career,left)};}
   const ranks=[];
   for(let i=0;i<8;i++){
     const alt=alts.find(x=>Number(x.rank)===i+1),def=alt?ALT_RANK_BY_ID[alt.id]:null,rows=(def?def.rows:table?.ranks?.[i]||[]).map((r,j)=>[r,j]).filter(([r])=>real(r));
@@ -79,7 +91,20 @@ export function careerAdvanceView(actor){
         const free=i+1<=rank&&!p.owned&&!p.blocked&&r.cost<=left;
         return {...r,idx:`${def?def.id:'c'}:${i}:${j}`,kind:p.kind,choose:!!p.choose,owned:p.owned,reqOk:chk.ok,reqLabel:requirementLabel(chk),canBuy:free&&chk.ok,needsGM:free&&!chk.ok};})});
   }
-  return {career,source:table?.source||null,known:!!table,rank,left,ranks,stats:statView(actor,career,left)};
+  return {career,source:table?.source||null,known:!!table,rank,left,ranks,stats:statView(actor,career,left),free,src:'own',sources:free?freeSources(actor):null};
+}
+const viewRow=(actor,raw,idx,rankNo,open,left,via)=>{const r=row(raw),p=advancePlan(actor,r,rankNo,via),chk=r.req?checkRequirements(actor,r.req):{ok:true,unmet:[],unknown:[],text:''};
+  const ok=open&&!p.owned&&!p.blocked&&r.cost<=left;
+  return {...r,idx,kind:p.kind,choose:!!p.choose,owned:p.owned,reqOk:chk.ok,reqLabel:requirementLabel(chk),canBuy:ok&&chk.ok,needsGM:ok&&!chk.ok};};
+/** Чужая таблица в свободном режиме: k<n> — род деятельности, f<id> — альтернативный ранг (строки — на его минимальном ранге). */
+function freeView(actor,src,rank,left){
+  if(src[0]==='k'){const name=CAREER_NAMES()[Number(src.slice(1))],t=CAREER_TABLES[name];if(!t)return null;
+    return {viewName:name,source:t.source,known:true,rank,left,ranks:Array.from({length:8},(_,i)=>({rank:i+1,open:i+1<=rank,alt:null,
+      rows:(t.ranks?.[i]||[]).map((r,j)=>[r,j]).filter(([r])=>real(r)).map(([r,j])=>viewRow(actor,r,`${src}:${i}:${j}`,i+1,i+1<=rank,left,VIA_FREE))}))};}
+  if(src[0]==='f'){const a=ALT_RANK_BY_ID[src.slice(1)];if(!a)return null;const i=Math.max(0,(Number(a.minRank)||1)-1);
+    return {viewName:a.name,source:a.source,known:true,rank,left,ranks:[{rank:i+1,open:i+1<=rank,alt:{id:a.id,name:a.name,source:a.source,special:a.special},
+      rows:a.rows.map((r,j)=>[r,j]).filter(([r])=>real(r)).map(([r,j])=>viewRow(actor,r,`${src}:${i}:${j}`,i+1,i+1<=rank,left,VIA_FREE))}]};}
+  return null;
 }
 const STAT_LABEL={ws:'Ближний бой',bs:'Дальний бой',s:'Сила',t:'Выносливость',ag:'Ловкость',int:'Интеллект',per:'Восприятие',wp:'Сила воли',fel:'Товарищество'};
 const STEP_LABEL=['Простой','Средний','Отточенный','Предельный'];
@@ -90,17 +115,21 @@ function statView(actor,career,left){
 }
 function findRow(actor,idx){
   const [src,ri,j]=String(idx).split(':'),i=Number(ri),career=careerOf(actor);
+  if(src[0]==='k'||src[0]==='f'){if(!freeXpOn())throw Error('Свободная трата опыта выключена ведущим.');
+    const r=src[0]==='k'?CAREER_TABLES[CAREER_NAMES()[Number(src.slice(1))]]?.ranks?.[i]?.[Number(j)]:ALT_RANK_BY_ID[src.slice(1)]?.rows?.[Number(j)];
+    if(!r)throw Error('Неизвестное улучшение.');if(src[0]==='f'&&i+1!==(Number(ALT_RANK_BY_ID[src.slice(1)].minRank)||1))throw Error('Неверный ранг.');
+    return {r:row(r),i,via:VIA_FREE};}
   if(src==='c'){const alt=altRanksOf(actor).find(x=>Number(x.rank)===i+1);if(alt)throw Error('Этот ранг заменён альтернативным.');
     const r=CAREER_TABLES[career]?.ranks?.[i]?.[Number(j)];if(!r)throw Error('Неизвестное улучшение.');return {r:row(r),i};}
   const alt=altRanksOf(actor).find(x=>x.id===src&&Number(x.rank)===i+1);if(!alt)throw Error('Этот альтернативный ранг не выбран.');
   const r=ALT_RANK_BY_ID[src].rows[Number(j)];if(!r)throw Error('Неизвестное улучшение.');return {r:row(r),i};
 }
 export async function buyCareerAdvance(actor,idx,{specialization,force=false}={}){
-  const {r,i}=findRow(actor,idx),rank=rankForXp(Number(actor.system.experience?.used)||0);
+  const {r,i,via=VIA_CAREER}=findRow(actor,idx),rank=rankForXp(Number(actor.system.experience?.used)||0);
   if(r.req&&!force&&!globalThis.game?.user?.isGM){const chk=checkRequirements(actor,r.req);if(!chk.ok)throw Error(`Требования не выполнены (${requirementLabel(chk)}). Отметьте «Просить разрешение ГМ».`);}
   if(i+1>rank)throw Error(`Ранг ${i+1} ещё не открыт.`);
-  const p=advancePlan(actor,r,i+1);if(p.owned)throw Error('Это улучшение уже куплено.');if(p.blocked)throw Error('Сначала купите предыдущую ступень умения.');
-  const form={...p.form,tableChecked:true};if(String(idx).split(':')[0]!=='c')form.altRank=String(idx).split(':')[0];if(p.choose){if(!specialization)throw Error('Укажите специализацию таланта.');form.specialization=specialization;}
+  const p=advancePlan(actor,r,i+1,via);if(p.owned)throw Error('Это улучшение уже куплено.');if(p.blocked)throw Error('Сначала купите предыдущую ступень умения.');
+  const s0=String(idx).split(':')[0],form={...p.form,tableChecked:true};if(s0!=='c'&&via===VIA_CAREER)form.altRank=s0;if(p.choose){if(!specialization)throw Error('Укажите специализацию таланта.');form.specialization=specialization;}
   await applyPurchase(actor,form);
   if(p.kind==='speciality')await actor.update(editSpeciality(actor.system,p.key,p.sub,p.tier));
   return p;

@@ -8,18 +8,34 @@ const MOD='koronus';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const STATS={ws:'Ближний бой',bs:'Дальний бой',s:'Сила',t:'Выносливость',ag:'Ловкость',int:'Интеллект',per:'Восприятие',wp:'Сила воли',fel:'Товарищество'};
 
+const opt=(src,cur,label)=>`<option value="${esc(src)}"${src===cur?' selected':''}>${esc(label)}</option>`;
+function picker(v){
+  if(!v.free||!v.sources)return '';
+  return `<label style="display:flex;gap:6px;align-items:center;font-size:12px"><b>Таблица</b><select data-src style="flex:1">${opt('own',v.src,`Свой род деятельности: ${v.career||'—'}`)}
+    <optgroup label="Рода деятельности">${v.sources.careers.map(c=>opt(c.src,v.src,`${c.name} · ${c.source}`)).join('')}</optgroup>
+    <optgroup label="Альтернативные ранги">${v.sources.alts.map(a=>opt(a.src,v.src,`${a.name} · ${a.source}, ранг ${a.minRank}`)).join('')}</optgroup></select></label>
+    <p style="font-size:11px;margin:2px 0 6px">Свободная трата опыта включена ведущим: можно брать строки любых таблиц. Ранг открывается потраченным опытом, требования талантов проверяются, характеристики — по ценам своего рода деятельности.</p>`;
+}
 function renderView(v){
+  if(v.viewName)return picker(v)+`<p style="font-size:11px">${esc(v.viewName)} · ${esc(v.source)}. Ваш ранг ${v.rank}, свободно ${v.left} ОО.${v.src[0]==='f'?' Особые свойства альтернативного ранга так не выдаются — только строки таблицы; чтобы получить их, возьмите ранг кнопкой «Альтернативный ранг…».':''}</p>`+renderRanks(v)+renderStats(v);
   const head=v.known?`<p style="font-size:11px">${esc(v.career)} · ${esc(v.source)}. Ранг ${v.rank}, свободно ${v.left} ОО. Улучшение берётся, только если требования выполнены (✓); иначе — отметьте «Просить разрешение ГМ» и отправьте запрос.</p>`
     :`<p>Для рода деятельности «${esc(v.career||'не выбран')}» таблиц нет — доступны альтернативные ранги и особые улучшения.</p>`;
+  return picker(v)+head+renderStats(v)+renderRanks(v);
+}
+function renderStats(v){
   const stats=v.stats.length?`<details open><summary><b>Характеристики</b> (цены вашего рода деятельности)</summary><table style="width:100%">${v.stats.map(s=>`<tr><td>${esc(s.label)}</td><td><small>${s.costs.join(' / ')}</small></td><td>${s.next!=null?`${esc(s.nextLabel)}: ${s.next}`:'предел'}</td><td>${s.canBuy?`<button type="button" data-stat="${s.key}">Купить</button>`:''}</td></tr>`).join('')}</table></details>`:'';
+  return stats;
+}
+function renderRanks(v){
   const ranks=v.ranks.map(r=>`<details${r.open?' open':''}><summary>Ранг ${r.rank}${r.alt?` — альтернативный ранг «${esc(r.alt.name)}» (${esc(r.alt.source)})`:''}${r.open?'':' (закрыт)'}</summary>
     ${r.alt?.special?`<p style="font-size:11px">${esc(r.alt.special)}</p>`:''}
     <table style="width:100%">${r.rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.cost}</td><td><small>${esc(x.type)}${x.kind==='manual'?' · запись':''}${x.req?` · <span style="color:${x.reqOk?'#6a9':'#c75'}">${esc(x.reqLabel)}</span>`:''}</small></td><td>${x.owned?'✓':x.canBuy?`<button type="button" data-buy="${x.idx}" data-choose="${x.choose?1:''}">Купить</button>`:x.needsGM?`<label style="font-size:10px"><input type="checkbox" data-ask-check="${x.idx}"> просить разрешение ГМ</label><button type="button" data-ask="${x.idx}" data-choose="${x.choose?1:''}" disabled>Запросить</button>`:''}</td></tr>`).join('')}</table></details>`).join('');
-  return head+stats+ranks;
+  return ranks;
 }
 export async function careerAdvanceDialog(actor){
+  let src='own';
   for(;;){
-    const v=careerAdvanceView(actor);
+    const v=careerAdvanceView(actor,src);src=v.src||'own';
     const pick=await new Promise(resolve=>{
       const d=new foundry.applications.api.DialogV2({window:{title:`Улучшения рода деятельности — ${actor.name}`,resizable:true},position:{width:620,height:700},
         content:`<div class="kor-scroll-body" style="max-height:calc(100vh - 230px);min-height:200px;overflow-y:auto;padding-right:8px">${renderView(v)}</div><p><button type="button" data-alt>Альтернативный ранг…</button> <button type="button" data-special>Особое улучшение…</button></p>`,
@@ -28,12 +44,14 @@ export async function careerAdvanceDialog(actor){
         el.querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',()=>{resolve({buy:b.dataset.buy,choose:!!b.dataset.choose});d.close();}));
         el.querySelectorAll('[data-ask-check]').forEach(cb=>cb.addEventListener('change',()=>{const b=el.querySelector(`[data-ask="${CSS.escape(cb.dataset.askCheck)}"]`);if(b)b.disabled=!cb.checked;}));
         el.querySelectorAll('[data-ask]').forEach(b=>b.addEventListener('click',()=>{resolve({ask:b.dataset.ask,choose:!!b.dataset.choose});d.close();}));
+        el.querySelector('[data-src]')?.addEventListener('change',e=>{resolve({src:e.target.value});d.close();});
         el.querySelectorAll('[data-stat]').forEach(b=>b.addEventListener('click',()=>{resolve({stat:b.dataset.stat});d.close();}));
         el.querySelector('[data-alt]')?.addEventListener('click',()=>{resolve({alt:true});d.close();});
         el.querySelector('[data-special]')?.addEventListener('click',()=>{resolve({special:true});d.close();});},{once:true});
       d.addEventListener('close',()=>resolve(null),{once:true});d.render(true);
     });
     if(!pick)return;
+    if(pick.src){src=pick.src;continue;}
     try{
       if(pick.alt){await requestAltRank(actor);continue;}
       if(pick.special){await requestSpecialAdvance(actor);continue;}

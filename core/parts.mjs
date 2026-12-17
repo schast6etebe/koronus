@@ -12,16 +12,25 @@ export function partOn(id){
   if(id==='campaign')return raw('campaign')&&raw('ground');
   return raw(id);
 }
+// 0.128.0: правила мира без перезагрузки (не части системы).
+export const OPTIONS=Object.freeze([
+  {key:'freeXp',label:'Свободная трата опыта',hint:'Опыт можно тратить на таблицы любых родов деятельности и любых альтернативных рангов (без замены ранга). Открытый ранг по-прежнему зависит от потраченного опыта, требования талантов — как обычно. Выключено — только своя таблица, как по книге.',def:false},
+]);
+/** Включено ли правило мира (неизвестное или незарегистрированное — значение по умолчанию). */
+export function optionOn(key){const o=OPTIONS.find(x=>x.key===key);if(!o||!registered(key))return !!o?.def;try{return !!game.settings.get(MOD,key);}catch{return !!o.def;}}
 Hooks.once('init',()=>{
   for(const p of PARTS)game.settings.register(MOD,p.key,{name:`Часть системы: ${p.label}`,hint:p.hint,scope:'world',config:true,type:Boolean,default:true,requiresReload:true});
+  for(const o of OPTIONS)game.settings.register(MOD,o.key,{name:o.label,hint:o.hint,scope:'world',config:true,type:Boolean,default:o.def});
 });
 export async function openParts(){
   if(!game.user.isGM)throw Error('Доступно только ведущему.');
   const row=p=>`<label class="kor-auto-row"><input type="checkbox" name="${p.key}" ${raw(p.id)?'checked':''}><span><b>${p.label}</b><small>${p.hint}</small></span></label>`;
-  const content=`<div class="kor-auto">${PARTS.map(row).join('')}<p class="kor-auto-note">Для всего мира. После сохранения страница перезагрузится у всех. Данные выключенных частей не удаляются.</p></div>`;
+  const opt=o=>`<label class="kor-auto-row"><input type="checkbox" name="${o.key}" ${optionOn(o.key)?'checked':''}><span><b>${o.label}</b><small>${o.hint}</small></span></label>`;
+  const content=`<div class="kor-auto">${PARTS.map(row).join('')}<p class="kor-auto-note"><b>Правила</b> (без перезагрузки)</p>${OPTIONS.map(opt).join('')}<p class="kor-auto-note">Для всего мира. После сохранения страница перезагрузится у всех. Данные выключенных частей не удаляются.</p></div>`;
   const result=await foundry.applications.api.DialogV2.input({window:{title:'Части системы'},position:{width:460},content,ok:{label:'Сохранить'}});
   if(!result)return;
   const v=k=>result?.get?.(k)??result?.object?.[k]??result?.[k];
+  for(const o of OPTIONS){const next=!!v(o.key);if(next!==optionOn(o.key))await game.settings.set(MOD,o.key,next);}
   let changed=false;
   for(const p of PARTS){const next=!!v(p.key);if(next!==raw(p.id)){await game.settings.set(MOD,p.key,next);changed=true;}}
   if(!changed)return;
