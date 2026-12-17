@@ -36,7 +36,7 @@ export function personalInitiative(
         (xenosCareer(actor)==='Круут-наёмник'&&actor.getFlag?.('koronus','originSelections')?.career?.kindred==='Хитроумные гибриды'?1:0) +
         (originChoice(actor,'homeWorld')==='Мир-улей'?1:0) +
         ((actor.getFlag?.('koronus','combatData')?.weapons||[]).some(w=>w.carried&&w.equipped&&archMilitantWeaponBonus(actor,w))?2:0) +
-        (hasTalent(actor, "Паранойя") ? 2 : 0)-(hasTalent(actor,'Бортовой боец')&&actor.getFlag?.('koronus','fleetPlanetOpen')?2:0),
+        (hasTalent(actor, "Паранойя") ? 2 : 0)-(hasTalent(actor,'Церебральный дуализм')?5:0)-(hasTalent(actor,'Бортовой боец')&&actor.getFlag?.('koronus','fleetPlanetOpen')?2:0),
     ),
   );
 }

@@ -4,6 +4,7 @@ import {talents} from '../core/talents.mjs';
 import {CATALOG} from '../character/scripts/skills-catalog.mjs';
 import {applyPurchase,rankForXp} from '../core/advance.mjs';
 import {canonical} from '../talents/model.mjs';
+import {ELITE_PACKAGES,ELITE_BY_ID,elitesOf,buyElite,eliteGrants} from './elite-packages.mjs';
 const MOD='koronus';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const STATS={ws:'Ближний бой',bs:'Дальний бой',s:'Сила',t:'Выносливость',ag:'Ловкость',int:'Интеллект',per:'Восприятие',wp:'Сила воли',fel:'Товарищество'};
@@ -20,7 +21,10 @@ function renderView(v){
   if(v.viewName)return picker(v)+`<p style="font-size:11px">${esc(v.viewName)} · ${esc(v.source)}. Ваш ранг ${v.rank}, свободно ${v.left} ОО.${v.src[0]==='f'?' Особые свойства альтернативного ранга так не выдаются — только строки таблицы; чтобы получить их, возьмите ранг кнопкой «Альтернативный ранг…».':''}</p>`+renderRanks(v)+renderStats(v);
   const head=v.known?`<p style="font-size:11px">${esc(v.career)} · ${esc(v.source)}. Ранг ${v.rank}, свободно ${v.left} ОО. Улучшение берётся, только если требования выполнены (✓); иначе — отметьте «Просить разрешение ГМ» и отправьте запрос.</p>`
     :`<p>Для рода деятельности «${esc(v.career||'не выбран')}» таблиц нет — доступны альтернативные ранги и особые улучшения.</p>`;
-  return picker(v)+head+renderStats(v)+renderRanks(v);
+  return picker(v)+head+renderStats(v)+renderRanks(v)+renderElites(v);
+}
+function renderElites(v){
+  return (v.elites||[]).map(e=>`<details open><summary>Элитный набор «${esc(e.name)}»${e.spec?` (${esc(e.spec)})`:''} · ${esc(e.source)} — таблица открыта всегда</summary>${e.special?`<p style="font-size:11px">${esc(e.special)}</p>`:''}<table style="width:100%">${e.rows.map(rowHtml).join('')}</table></details>`).join('');
 }
 function renderStats(v){
   const stats=v.stats.length?`<details open><summary><b>Характеристики</b> (цены вашего рода деятельности)</summary><table style="width:100%">${v.stats.map(s=>`<tr><td>${esc(s.label)}</td><td><small>${s.costs.join(' / ')}</small></td><td>${s.next!=null?`${esc(s.nextLabel)}: ${s.next}`:'предел'}</td><td>${s.canBuy?`<button type="button" data-stat="${s.key}">Купить</button>`:''}</td></tr>`).join('')}</table></details>`:'';
@@ -41,7 +45,7 @@ export async function careerAdvanceDialog(actor){
     const v=careerAdvanceView(actor,src);src=v.src||'own';
     const pick=await new Promise(resolve=>{
       const d=new foundry.applications.api.DialogV2({window:{title:`Улучшения рода деятельности — ${actor.name}`,resizable:true},position:{width:620,height:700},
-        content:`<div class="kor-scroll-body" style="max-height:calc(100vh - 230px);min-height:200px;overflow-y:auto;padding-right:8px">${renderView(v)}</div><p><button type="button" data-alt>Альтернативный ранг…</button> <button type="button" data-special>Особое улучшение…</button></p>`,
+        content:`<div class="kor-scroll-body" style="max-height:calc(100vh - 230px);min-height:200px;overflow-y:auto;padding-right:8px">${renderView(v)}</div><p><button type="button" data-alt>Альтернативный ранг…</button> <button type="button" data-elite>Элитный набор…</button> <button type="button" data-special>Особое улучшение…</button></p>`,
         buttons:[{action:'close',label:'Закрыть',default:true}],submit:()=>resolve(null)});
       d.addEventListener('render',()=>{const el=d.element;
         el.querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',()=>{resolve({buy:b.dataset.buy,choose:!!b.dataset.choose});d.close();}));
@@ -50,6 +54,7 @@ export async function careerAdvanceDialog(actor){
         el.querySelector('[data-src]')?.addEventListener('change',e=>{resolve({src:e.target.value});d.close();});
         el.querySelectorAll('[data-stat]').forEach(b=>b.addEventListener('click',()=>{resolve({stat:b.dataset.stat});d.close();}));
         el.querySelector('[data-alt]')?.addEventListener('click',()=>{resolve({alt:true});d.close();});
+        el.querySelector('[data-elite]')?.addEventListener('click',()=>{resolve({elite:true});d.close();});
         el.querySelector('[data-special]')?.addEventListener('click',()=>{resolve({special:true});d.close();});},{once:true});
       d.addEventListener('close',()=>resolve(null),{once:true});d.render(true);
     });
@@ -57,14 +62,78 @@ export async function careerAdvanceDialog(actor){
     if(pick.src){src=pick.src;continue;}
     try{
       if(pick.alt){await requestAltRank(actor);continue;}
+      if(pick.elite){await requestElite(actor);continue;}
       if(pick.special){await requestSpecialAdvance(actor);continue;}
       if(pick.stat){await buyCareerStat(actor,pick.stat);ui.notifications.info(`${STATS[pick.stat]} повышена.`);continue;}
       let specialization;
       if(pick.choose){specialization=await foundry.applications.api.DialogV2.prompt({window:{title:'Специализация'},content:'<label>Специализация таланта <input name="s" autofocus></label>',ok:{callback:(e,b)=>b.form.elements.s.value.trim()}}).catch(()=>null);if(!specialization)continue;}
-      if(pick.ask){const row=v.ranks.flatMap(r=>r.rows).find(x=>x.idx===pick.ask);await requestTalentApproval(actor,{idx:pick.ask,specialization,cost:row?.cost,rank:Number(pick.ask.split(':')[1])+1,label:row?.name||'улучшение',req:row?.req||'',check:row?.reqLabel||''});ui.notifications.info('Запрос отправлен ведущему.');continue;}
+      if(pick.ask){const row=[...v.ranks.flatMap(r=>[...r.rows,...(r.base?.rows||[])]),...(v.elites||[]).flatMap(e=>e.rows)].find(x=>x.idx===pick.ask);await requestTalentApproval(actor,{idx:pick.ask,specialization,cost:row?.cost,rank:Number(pick.ask.split(':')[1])+1,label:row?.name||'улучшение',req:row?.req||'',check:row?.reqLabel||''});ui.notifications.info('Запрос отправлен ведущему.');continue;}
       const p=await buyCareerAdvance(actor,pick.buy,{specialization});ui.notifications.info(`Куплено: ${p.form.label} (${p.form.cost} ОО).`);
     }catch(e){ui.notifications.warn(e.message||String(e));}
   }
+}
+
+// ---------- элитные наборы (0.130.0) ----------
+const gmWhisper=()=>[...new Set([...game.users.filter(u=>u.isGM).map(u=>u.id),game.user.id])];
+/** Окно выбора элитного набора: описание, цена, требования; покупка сразу, ведущему — сообщение. */
+export async function requestElite(actor){
+  const have=new Set(elitesOf(actor).map(x=>x.id)),list=ELITE_PACKAGES.filter(p=>!have.has(p.id));
+  if(!list.length)throw Error('Все элитные наборы уже взяты.');
+  const left=(Number(actor.system?.experience?.total)||0)-(Number(actor.system?.experience?.used)||0);
+  const r=await foundry.applications.api.DialogV2.prompt({window:{title:'Элитный набор улучшений'},position:{width:560},
+    content:`<p style="font-size:11px">Элитные наборы — «Сквозь шторм», гл. II. Берутся по согласованию с ведущим: он получит сообщение в чате. Набор можно удалить на листе (×) — опыт вернётся. Свободно: ${left} ОО.</p>
+      <label>Набор <select name="id">${list.map(p=>`<option value="${p.id}">${esc(p.name)} — ${p.cost} ОО</option>`).join('')}</select></label>
+      <div data-elite-info style="font-size:11px;margin:6px 0"></div>
+      <label data-elite-spec>Выбор <select name="spec"></select></label>
+      <label data-elite-scar>2к10 идут в <select name="scar"><option value="corruption">порчу</option><option value="insanity">безумие</option></select> (решает ведущий)</label>
+      <label>Пояснение (для чата) <input name="why" maxlength="200"></label>`,
+    render:(event,dialog)=>{const el=dialog.element,sel=el.querySelector('[name=id]'),info=el.querySelector('[data-elite-info]'),spec=el.querySelector('[data-elite-spec]'),scar=el.querySelector('[data-elite-scar]');
+      const show=()=>{const p=ELITE_BY_ID[sel.value];info.innerHTML=`<b>Требования:</b> ${esc(p.requires)}<br><b>Эффект:</b> ${esc(p.effect)}${p.rows.length?`<br><b>Таблица:</b> ${p.rows.length} строк`:''}`;
+        spec.hidden=!p.choose;if(p.choose){spec.firstChild.textContent=p.choose.label+' ';spec.querySelector('select').innerHTML=p.choose.options.map(o=>`<option>${esc(o)}</option>`).join('');}
+        scar.hidden=!p.scar;};
+      sel.addEventListener('change',show);show();},
+    ok:{label:'Взять набор',callback:(e,b)=>({id:b.form.elements.id.value,spec:b.form.elements.spec.value,scar:b.form.elements.scar.value,why:b.form.elements.why.value.trim()})}}).catch(()=>null);
+  if(!r)return null;
+  const p=ELITE_BY_ID[r.id];if(p.cost>left)throw Error(`Не хватает опыта: нужно ${p.cost} ОО, свободно ${left}.`);
+  let scarRoll=null;
+  if(p.scar){const roll=await new Roll(p.scar).evaluate();scarRoll=roll.total;await roll.toMessage({speaker:ChatMessage.getSpeaker({actor}),flavor:`Элитный набор «${p.name}»: ${r.scar==='insanity'?'безумие':'порча'}`});}
+  const res=await buyElite(actor,r.id,{spec:p.choose?r.spec:'',scarTo:r.scar,scarRoll});
+  let partner='';
+  if(p.partner){const a=await createCortexPartner(actor);if(a)partner=` Создан лист второго разума «${esc(a.name)}».`;}
+  await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),whisper:gmWhisper(),content:`<p><b>${esc(actor.name)}</b> берёт элитный набор <b>«${esc(p.name)}»</b> (${esc(p.source)}, ${p.cost} ОО).${r.why?` «${esc(r.why)}»`:''}</p><p style="font-size:11px">Требования по книге: ${esc(p.requires)}<br>${esc(res)}${partner}</p>`});
+  ui.notifications.info(`Элитный набор «${p.name}» взят.`);
+}
+/** «Церебральный дуализм»: отдельный лист второго разума. Инт 40+2к10, СВ 30+2к10 (уже с 2 и 1 улучшением), тело — нет. */
+export async function createCortexPartner(actor){
+  const ri=await new Roll('2d10').evaluate(),rw=await new Roll('2d10').evaluate(),int=40+ri.total,wp=30+rw.total;
+  const sys=foundry.utils.deepClone(actor._source?.system||actor.system);
+  for(const k of Object.keys(sys.characteristics||{}))sys.characteristics[k]={...sys.characteristics[k],base:0,advance:0,modifier:0};
+  if(sys.characteristics?.intelligence)sys.characteristics.intelligence={...sys.characteristics.intelligence,base:int-10,advance:10};
+  if(sys.characteristics?.willpower)sys.characteristics.willpower={...sys.characteristics.willpower,base:wp-5,advance:5};
+  for(const k of Object.keys(sys.skills||{}))sys.skills[k]={...sys.skills[k],advance:0,...(sys.skills[k].specialities?{specialities:Object.fromEntries(Object.entries(sys.skills[k].specialities).map(([sk,sv])=>[sk,{...sv,advance:0}]))}:{})};
+  sys.experience={total:0,used:0};
+  const a=await Actor.create({name:`Второй разум: ${actor.name}`,type:actor.type,system:sys,ownership:foundry.utils.deepClone(actor.ownership||{}),
+    flags:{[MOD]:{cortexHost:actor.uuid,originSelections:foundry.utils.deepClone(actor.getFlag(MOD,'originSelections')||{})}}});
+  await actor.setFlag(MOD,'cortexPartner',a?.uuid||'');
+  await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),whisper:gmWhisper(),content:`<p>Второй разум <b>${esc(a?.name)}</b>: Интеллект 40+${ri.total} = ${int}, Сила воли 30+${rw.total} = ${wp}. По книге он сразу выбирает умений на Интеллекте, равное бонусу Интеллекта (${Math.floor(int/10)}), из таблиц уже открытых рангов носителя, и получает половину опыта носителя (выдаёт ведущий). Тела нет: физические характеристики 0.</p>`});
+  return a;
+}
+export async function removeElite(actor,id){
+  const p=ELITE_BY_ID[id];if(!p||!elitesOf(actor).some(x=>x.id===id))return;
+  const {rows,talents:tal}=eliteGrants(actor,id),what=[...rows.map(r=>`${r.label} (${Number(r.cost)||0} ОО)`),...tal.map(t=>t.name)];
+  const ok=await foundry.applications.api.DialogV2.confirm({window:{title:'Удалить элитный набор'},content:`<p>Удалить «${esc(p.name)}»?</p>${what.length?`<p>Будет убрано, опыт вернётся: ${what.map(esc).join(', ')}.</p>`:''}${p.scar?'<p>Полученные порча или безумие не снимаются — это решает ведущий.</p>':''}${p.partner?'<p>Лист второго разума не удаляется — удалите его вручную, если нужно.</p>':''}`});
+  if(!ok)return;
+  const {revertDelta}=await import('../core/advance.mjs'),notes=[];
+  for(const row of rows.slice().reverse()){
+    const {delta,note}=revertDelta(actor,row);if(note)notes.push(note);
+    const hist=(actor.getFlag(MOD,'xpHistory')||[]).filter(h=>h.id!==row.id),used=Number(actor._source?.system?.experience?.used??actor.system.experience?.used)||0;
+    await actor.update({...delta,'system.experience.used':Math.max(0,used-(Number(row.cost)||0)),[`flags.${MOD}.xpHistory`]:hist});
+  }
+  const del={};for(const t of tal)if(actor.getFlag(MOD,'talents')?.[t.id])del[`flags.${MOD}.talents.-=${t.id}`]=null;
+  del[`flags.${MOD}.elitePackages`]=elitesOf(actor).filter(x=>x.id!==id);
+  await actor.update(del);
+  await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),whisper:gmWhisper(),content:`<p>${esc(actor.name)} удаляет элитный набор «${esc(p.name)}».${what.length?` Убрано: ${what.map(esc).join(', ')}.`:''}</p>`});
+  if(notes.length)ui.notifications.warn(notes.join(' '));
 }
 
 /** Отменить альтернативный ранг (передумали или ошиблись). Купленные улучшения остаются в журнале опыта. */

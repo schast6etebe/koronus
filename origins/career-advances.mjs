@@ -8,6 +8,7 @@ import {rankForXp,applyPurchase} from '../core/advance.mjs';
 import {originChoice} from './catalog.mjs';
 import {CAREER_TABLES,CAREER_STAT_COSTS,ALT_RANKS} from './career-advances-data.mjs';
 import {checkRequirements,requirementLabel} from './requirements.mjs';
+import {ELITE_BY_ID,elitesOf,VIA_ELITE} from './elite-packages.mjs';
 export {CAREER_TABLES,CAREER_STAT_COSTS,ALT_RANKS};
 const MOD='koronus';
 export const ALT_RANK_BY_ID=Object.fromEntries(ALT_RANKS.map(a=>[a.id,a]));
@@ -93,7 +94,10 @@ export function careerAdvanceView(actor,src='own'){
       // 0.129.0: базовая таблица ранга, заменённого альтернативным, открывается со следующего ранга.
       base:def&&table?.ranks?.[i]?{open:rank>i+1,opensAt:i+2,rows:(table.ranks[i]||[]).map((r,j)=>[r,j]).filter(([r])=>real(r)).map(([r,j])=>viewRow(actor,r,`c:${i}:${j}`,i+1,rank>i+1,left,VIA_CAREER))}:null});
   }
-  return {career,source:table?.source||null,known:!!table,rank,left,ranks,stats:statView(actor,career,left),free,src:'own',sources:free?freeSources(actor):null};
+  // 0.130.0: таблицы взятых элитных наборов — открыты всегда, покупка записывается на текущий ранг.
+  const elites=elitesOf(actor).map(x=>{const p=ELITE_BY_ID[x.id];return {id:p.id,name:p.name,source:p.source,special:p.special||'',spec:x.spec||'',
+    rows:p.rows.map((r,j)=>viewRow(actor,r,`e${p.id}:${rank-1}:${j}`,rank,true,left,VIA_ELITE))};}).filter(e=>e.rows.length);
+  return {career,source:table?.source||null,known:!!table,rank,left,ranks,elites,stats:statView(actor,career,left),free,src:'own',sources:free?freeSources(actor):null};
 }
 const viewRow=(actor,raw,idx,rankNo,open,left,via)=>{const r=row(raw),p=advancePlan(actor,r,rankNo,via),chk=r.req?checkRequirements(actor,r.req):{ok:true,unmet:[],unknown:[],text:''};
   const ok=open&&!p.owned&&!p.blocked&&r.cost<=left;
@@ -117,6 +121,9 @@ function statView(actor,career,left){
 }
 function findRow(actor,idx){
   const [src,ri,j]=String(idx).split(':'),i=Number(ri),career=careerOf(actor);
+  if(src[0]==='e'){const id=src.slice(1);if(!elitesOf(actor).some(x=>x.id===id))throw Error('Этот элитный набор не взят.');
+    const r=ELITE_BY_ID[id]?.rows?.[Number(j)];if(!r)throw Error('Неизвестное улучшение.');
+    return {r:row(r),i:rankForXp(Number(actor.system?.experience?.used)||0)-1,via:VIA_ELITE,elite:id};}
   if(src[0]==='k'||src[0]==='f'){if(!freeXpOn())throw Error('Свободная трата опыта выключена ведущим.');
     const r=src[0]==='k'?CAREER_TABLES[CAREER_NAMES()[Number(src.slice(1))]]?.ranks?.[i]?.[Number(j)]:ALT_RANK_BY_ID[src.slice(1)]?.rows?.[Number(j)];
     if(!r)throw Error('Неизвестное улучшение.');if(src[0]==='f'&&i+1!==(Number(ALT_RANK_BY_ID[src.slice(1)].minRank)||1))throw Error('Неверный ранг.');
@@ -128,11 +135,11 @@ function findRow(actor,idx){
   const r=ALT_RANK_BY_ID[src].rows[Number(j)];if(!r)throw Error('Неизвестное улучшение.');return {r:row(r),i};
 }
 export async function buyCareerAdvance(actor,idx,{specialization,force=false}={}){
-  const {r,i,via=VIA_CAREER}=findRow(actor,idx),rank=rankForXp(Number(actor.system.experience?.used)||0);
+  const {r,i,via=VIA_CAREER,elite}=findRow(actor,idx),rank=rankForXp(Number(actor.system.experience?.used)||0);
   if(r.req&&!force&&!globalThis.game?.user?.isGM){const chk=checkRequirements(actor,r.req);if(!chk.ok)throw Error(`Требования не выполнены (${requirementLabel(chk)}). Отметьте «Просить разрешение ГМ».`);}
   if(i+1>rank)throw Error(`Ранг ${i+1} ещё не открыт.`);
   const p=advancePlan(actor,r,i+1,via);if(p.owned)throw Error('Это улучшение уже куплено.');if(p.blocked)throw Error('Сначала купите предыдущую ступень умения.');
-  const s0=String(idx).split(':')[0],form={...p.form,tableChecked:true};if(s0!=='c'&&via===VIA_CAREER)form.altRank=s0;if(p.choose){if(!specialization)throw Error('Укажите специализацию таланта.');form.specialization=specialization;}
+  const s0=String(idx).split(':')[0],form={...p.form,tableChecked:true};if(s0!=='c'&&via===VIA_CAREER)form.altRank=s0;if(elite)form.elite=elite;if(p.choose){if(!specialization)throw Error('Укажите специализацию таланта.');form.specialization=specialization;}
   await applyPurchase(actor,form);
   if(p.kind==='speciality')await actor.update(editSpeciality(actor.system,p.key,p.sub,p.tier));
   return p;

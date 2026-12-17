@@ -1,0 +1,13 @@
+CHANGED-FILES-0.130.0.txt
+IMPLEMENTATION-0.130.0.md
+character/scripts/main.mjs
+character/templates/sheet.hbs
+core/advance.mjs
+origins/career-advances-ui.mjs
+origins/career-advances.mjs
+origins/elite-packages.mjs
+system.json
+talents/alt-ranks.mjs
+talents/initiative.mjs
+tests/alt-rank-talents.test.mjs
+tests/elite-packages-0130.test.mjs

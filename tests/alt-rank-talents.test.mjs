@@ -20,7 +20,7 @@ beforeEach(() => {
 });
 test("все таланты и особенности альтернативных рангов есть в справочнике", () => {
   const names = new Set(LIBRARY.map((t) => t.name));
-  assert.equal(ALT_RANK_TALENTS.length, 26);
+  assert.equal(ALT_RANK_TALENTS.length, 29); // 0.130.0: +3 особенности элитных наборов
   for (const t of ALT_RANK_TALENTS) assert.ok(names.has(t.name), t.name);
   assert.ok(LIBRARY.find((t) => t.name === "Неприкасаемый").specialized);
 });

@@ -9,6 +9,7 @@ import {isStackedWeapon,stackedLabel} from '../../weapons/registry.mjs';
 import {isCombi,combiLabel,combineError,combineWeapons,swapBarrel,splitWeapons} from '../../weapons/combi.mjs';
 import {characterSheetTheme,displayedCharacterPortrait} from './themes.mjs';
 import {altRanksOf,ALT_RANK_BY_ID} from '../../origins/career-advances.mjs';
+import {elitesOf,ELITE_BY_ID} from '../../origins/elite-packages.mjs';
 import {draftRaceBonuses} from '../../core/starting-characteristics.mjs';
 import {xenosCareer,xenosDescription,xenosRolls,xenosFate} from '../../origins/xenos.mjs';
 import {isStormChoice,stormDescription,stormCost,stormRolls,stormValidation} from '../../origins/storm-model.mjs';
@@ -279,6 +280,8 @@ Hooks.once('init',()=>{
         gwOrganicPick:async function(event,target){try{const sel=target.closest('.gwcs-origin-die')?.querySelector('[data-organic-choice]'),choice=sel?.value;if(!choice)return ui.notifications.warn('Выберите мутацию.');
           const {request}=await import('../../weapons/runtime.mjs');await request(this.actor,null,'talent:use',{id:'organicMachine',choice});}catch(e){ui.notifications.warn(e.message||String(e));}},
         gwAltRankRemove:async function(event,target){try{const {removeAltRank}=await import('../../origins/career-advances-ui.mjs');return await removeAltRank(this.actor,target.dataset.rank);}catch(e){ui.notifications.warn(e.message||String(e));}},
+        gwEliteRemove:async function(event,target){try{const {removeElite}=await import('../../origins/career-advances-ui.mjs');return await removeElite(this.actor,target.dataset.elite);}catch(e){ui.notifications.warn(e.message||String(e));}},
+        gwElite:async function(){try{const {requestElite}=await import('../../origins/career-advances-ui.mjs');return await requestElite(this.actor);}catch(e){ui.notifications.warn(e.message||String(e));}},
         gwAltRank:async function(){try{const {requestAltRank}=await import('../../origins/career-advances-ui.mjs');return await requestAltRank(this.actor);}catch(e){ui.notifications.warn(e.message||String(e));}},
         gwSpecialAdvance:async function(){try{const {requestSpecialAdvance}=await import('../../origins/career-advances-ui.mjs');return await requestSpecialAdvance(this.actor);}catch(e){ui.notifications.warn(e.message||String(e));}},
         gwWeirdboyAdvances:async function(){try{const {weirdboyAdvanceDialog}=await import('../../origins/weirdboy-ui.mjs');return await weirdboyAdvanceDialog(this.actor);}catch(e){ui.notifications.warn(e.message||String(e));}},
@@ -408,7 +411,7 @@ Hooks.once('init',()=>{
         originRelicNeeded:originChoice(actor,'motivation')==='Гордыня'&&actor.getFlag(MOD,'originSelections')?.motivation?.reward==='relic',
         originRelic:relicAt(Number(actor.getFlag(MOD,'originRelicRoll'))),originCost:originRewardCost(actor),
         originDuplicates,originXpBonus:origin.xpBonus,originXpSources:origin.duplicates.filter(row=>row.choice==='xp'),
-        xpUsed:Number(system.experience?.used)||0,isWeirdboy:xenosCareer(actor)==='Чудила',altRanks:altRanksOf(actor).map(x=>({rank:x.rank,name:ALT_RANK_BY_ID[x.id].name})),organicMachine:organicContext(actor),xpRank:rankForXp(Number(system.experience?.used)||0),xpRanks:rankGroups(actor),
+        xpUsed:Number(system.experience?.used)||0,isWeirdboy:xenosCareer(actor)==='Чудила',altRanks:altRanksOf(actor).map(x=>({rank:x.rank,name:ALT_RANK_BY_ID[x.id].name})),elitePackages:elitesOf(actor).map(x=>({id:x.id,name:ELITE_BY_ID[x.id].name+(x.spec?` (${x.spec})`:'')})),organicMachine:organicContext(actor),xpRank:rankForXp(Number(system.experience?.used)||0),xpRanks:rankGroups(actor),
         originWoundsReady:!!xenosCareer(actor)||originChoice(actor,'homeWorld') in HOME_WOUND_BONUS,
         carry:carriedWeight(actor),
         skillsOne:catalogRows(skills,'basic'), skillsTwo:catalogRows(skills,'advanced'),
