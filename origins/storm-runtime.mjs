@@ -6,7 +6,7 @@ import {originEffects} from './catalog.mjs';
 import {withoutOriginAssets,syncCareerPowerItems} from './assets.mjs';
 export async function rollStormOrigin(actor,row,id){
  if(!actor.isOwner&&!actor.testUserPermission?.(game.user,'OWNER'))throw Error('Нет прав на происхождение.');
- const definition=(row==='career'||row==='owDrawback'?xenosRolls(actor,row):stormRolls(actor,row)).find(r=>r.id===id);if(!definition)throw Error('Бросок не требуется для этого варианта.');
+ const definition=(row==='career'||row==='owDrawback'||row==='owHome'?xenosRolls(actor,row):stormRolls(actor,row)).find(r=>r.id===id);if(!definition)throw Error('Бросок не требуется для этого варианта.');
  const recipe=stormRecipe(actor,row)||{name:xenosCareer(actor,{draft:true})||actor.system?.bio?.originPath?.[row]?.value||''};let value,name='',roll;
  for(let attempt=0;attempt<100;attempt++){
   roll=await new Roll(definition.formula).evaluate();value=Number(roll.total);

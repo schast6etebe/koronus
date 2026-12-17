@@ -25,7 +25,7 @@ test('мир смерти полка: +3/+3, Выживание +10, талан�
   mixed=false;const a=actor({career:'Стрелок',owHome:'Мир смерти'},{owHome:{st1:'s',st2:'per',talent:'Чуткий сон'}});
   assert.ok(owPath(a));const r=regimentEffects(a);
   assert.deepEqual(r.stats,{s:3,per:3});assert.deepEqual(r.skills,['survival','survival']);assert.ok(r.talents.includes('Чуткий сон'));
-  const o=originEffects(a);assert.ok(o.talents.some(t=>t.name==='Неграмотные'&&/не читает/.test(t.notes)));
+  const o=originEffects(a);assert.ok(o.talents.some(t=>t.name==='Неграмотные'&&/Языкознание \(Низкий готический\)/.test(t.notes)));
   assert.equal(o.stats.strength,3-5);
   assert.equal(initialWounds(a,3),8+3+2);
   assert.equal(originFate(a,7),1);assert.equal(originFate(a,9),2);assert.equal(originFate(a,10),3);assert.equal(owFate(11),null);

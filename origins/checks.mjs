@@ -1,4 +1,5 @@
 import {xenosCheckOptions} from './xenos.mjs';
+import {owCheckOptions} from './only-war-checks.mjs';
 import {stormCheckOptions} from './storm-checks.mjs';
 import {mutationCheckOptions} from '../mutations/model.mjs';
 import {corruptionCheckOptions} from '../corruption/effects.mjs';
@@ -15,7 +16,7 @@ export function originCheckOptions(actor,q={}){
   const home=confirmedOriginChoice(actor,'homeWorld'),lure=confirmedOriginChoice(actor,'lureOfTheVoid');
   const trial=confirmedOriginChoice(actor,'trialsAndTravails');
   const path=actor?.getFlag?.('koronus','originSelections')?.lureOfTheVoid?.path;
-  const choices=[...talentCheckOptions(actor,q),...xenosCheckOptions(actor,q),...stormCheckOptions(actor,q),...corruptionCheckOptions(actor,q),...mutationCheckOptions(actor,q,originEffects(actor).mutations)];
+  const choices=[...talentCheckOptions(actor,q),...xenosCheckOptions(actor,q),...owCheckOptions(actor,q),...stormCheckOptions(actor,q),...corruptionCheckOptions(actor,q),...mutationCheckOptions(actor,q,originEffects(actor).mutations)];
   if(social(q)){
     if(home==='Мир смерти')choices.push(option('formal','Параноик: официальная обстановка',-10));
     if(home==='Аристократия'){

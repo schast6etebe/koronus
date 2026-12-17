@@ -11,6 +11,7 @@ import {companionEffects} from '../character/companions.mjs';
 import {directControlEffects} from '../talents/tau.mjs';
 import {originEffects} from '../origins/catalog.mjs';
 import {originCheckEffects} from '../origins/checks.mjs';
+import {owCheckEffects} from '../origins/only-war-checks.mjs';
 import {gameplayMode, activeCombat} from "../play/mode.mjs";
 import { contextEnvironment, contextTokenState } from "../play/context.mjs";
 import {
@@ -513,7 +514,7 @@ export function featureEffects(actor, query = {}, options = {}) {
     ...environment(actor, options.token),
     ...(query.environmentOverrides || {}),
   });
-  effects.push(...xenosCheckEffects(actor,query,options),...stormCheckEffects(actor,query),...mutationEffects(actor,query,origin.mutations),...corruptionEffects(actor,query), ...cyber.effects, ...armorEffects(actor, query), ...talentEffects(actor, query), ...originCheckEffects(actor, query), ...pinnedEffects(actor, query), ...navigatorEffects(actor, query), ...companionEffects(actor), ...directControlEffects(actor, query));
+  effects.push(...xenosCheckEffects(actor,query,options),...owCheckEffects(actor,query),...stormCheckEffects(actor,query),...mutationEffects(actor,query,origin.mutations),...corruptionEffects(actor,query), ...cyber.effects, ...armorEffects(actor, query), ...talentEffects(actor, query), ...originCheckEffects(actor, query), ...pinnedEffects(actor, query), ...navigatorEffects(actor, query), ...companionEffects(actor), ...directControlEffects(actor, query));
   const shockPenalty=fearPenalty(actor);if(shockPenalty)effects.push({type:'modifier',skill:'*',value:shockPenalty,sourceName:'Шок от страха',definitionId:'fear:penalty',group:'fear:penalty'});
   trace.push(...cyber.trace);
   // Psychic benefits never stack with one another (RT p.156). Keep the strongest

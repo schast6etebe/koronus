@@ -107,7 +107,8 @@ export function xenosFate(actor,roll,{draft=false}={}){const career=xenosCareer(
 /** 0.136.0: стартовые порча и безумие Only War, которые раньше бросали вручную. */
 export const OW_SCAR_ROLLS=Object.freeze({
   career:{'Санкционированный псайкер':{id:'owPsykerCorruption',label:'Санкционированный псайкер: стартовая порча',formula:'1d5',type:'corruption',max:5}},
-  owDrawback:{'Осквернённые':{id:'owCorruption',label:'Осквернённые: стартовая порча',formula:'1d10',type:'corruption',max:10},
+  owHome:{'Постапокалиптический мир':{id:'owPostApoInsanity',label:'Постапокалиптический мир: стартовое безумие',formula:'1d5',type:'insanity',max:5}},
+  owDrawback:{'Потерянная родина':{id:'owLostHomeInsanity',label:'Потерянная родина («Вина спасшихся»): стартовое безумие',formula:'2d10',type:'insanity',max:20},'Осквернённые':{id:'owCorruption',label:'Осквернённые: стартовая порча',formula:'1d10',type:'corruption',max:10},
     'Сломленные потерями':{id:'owInsanity',label:'Сломленные потерями: стартовое безумие',formula:'1d10',type:'insanity',max:10}}});
 export function owScarRoll(actor,row){
  const value=actor?.system?.bio?.originPath?.[row]?.value,d=OW_SCAR_ROLLS[row]?.[value];
@@ -116,7 +117,7 @@ export function owScarRoll(actor,row){
  return {...d,formulaLabel:d.formula.replace('d','к'),ready:!!saved&&saved.formula===d.formula&&saved.value>=1&&saved.value<=d.max,result:saved?.value};
 }
 export function xenosRolls(actor,row='career'){
- if(row==='owDrawback'){const r=owScarRoll(actor,'owDrawback');return r?[r]:[];}
+ if(row==='owDrawback'||row==='owHome'){const r=owScarRoll(actor,row);return r?[r]:[];}
  const careerName=actor?.system?.bio?.originPath?.career?.value,careerSel=actor?.getFlag?.('koronus','originSelections')?.career||{};
  const owCareer=owScarRoll(actor,'career');if(owCareer)return [owCareer];
  if(careerName==='Навигатор'&&careerSel.house==='renegade'){

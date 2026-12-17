@@ -2,6 +2,7 @@
 // В лист переносится только то, что меняет персонажа: характеристики, склонности, умения, таланты, раны и правила-особенности.
 // Снабжение, техника и стандартный полковой набор — текстом (выдаёт ведущий).
 import {IMPLANTS} from '../cyber/catalog.mjs';
+import {OW_FEATURE_NOTES} from './only-war-feature-texts.mjs';
 const IMPLANT_OPTIONS=()=>IMPLANTS.map(i=>[i.id,i.name]);
 const S=(...k)=>k; // ключи умений: 'skill' или 'skill.speciality'; повтор — ещё ступень (+10)
 const ch=(id,label,options)=>({id,label,options:options.map(v=>Array.isArray(v)?v:[v,v])});
@@ -32,19 +33,19 @@ export const OW_HOMES=Object.freeze({
   'Штрафная колония':{cost:2,page:59,stats:two('s','t','ag'),wounds:1,skills:S('intimidate','speakLanguage.lowGothic'),features:['Барыги','Негодяи и отбросы']},
   // «Молот Императора», гл. I (стр. 36–39)
   'Агромир':{cost:3,page:36,book:'H',stats:two('t','s','fel'),wounds:2,skills:S('drive.groundVehicle','scholasticLore.beasts','speakLanguage.lowGothic'),features:['Едины с землёй','Слепы к ужасам']},
-  'Дикий мир':{cost:4,page:37,book:'H',stats:two('ws','ag','s'),wounds:2,skills:S('awareness'),choices:[ch('skill','Умение',[['intimidate','Запугивание'],['sleightOfHand','Ловкость рук']])],features:['Парирование (Only War)','Неграмотные','Жестокие воины','Насилие решает всё','Сторонящиеся машинных духов']},
-  'Мир-кузница':{cost:4,page:37,book:'H',stats:two('int','per','t'),wounds:-1,skills:S('commonLore.cultMechanicus','commonLore.tech','logic','speakLanguage.lowGothic','speakLanguage.technalingua'),talents:['Связи (Адептус Механикус)'],features:['Конструкторские обряды','Окружённые машинами']},
+  'Дикий мир':{cost:4,page:37,book:'H',stats:two('ws','ag','s'),wounds:2,skills:S('awareness'),choices:[ch('skill','Умение',[['intimidate','Запугивание'],['sleightOfHand','Ловкость рук']]),ch('talent','Начальный талант',['Засада','Неистовство'])],features:['Парирование (Only War)','Неграмотные','Жестокие воины','Насилие решает всё','Сторонящиеся машинных духов']},
+  'Мир-кузница':{cost:4,page:37,book:'H',stats:two('int','per','t'),wounds:-1,skills:S('commonLore.cultMechanicus','commonLore.tech','logic','speakLanguage.lowGothic','speakLanguage.technalingua'),talents:['Связи (Адептус Механикус)'],choices:[ch('talent','Начальный талант',['Ритуал освобождения','Оружейник'])],features:['Конструкторские обряды','Окружённые машинами']},
   'Мир-фронтир':{cost:4,page:38,book:'H',stats:two('per','bs','ag'),wounds:0,skills:S('awareness','survival','logic','navigation.surface','speakLanguage.lowGothic'),choices:[ch('talent','Жизнь на краю света',['Боевое чутьё','Быстрое выхватывание'])],features:['Самостоятельные действия','Недоверие к вышестоящим']},
-  'Феодальный мир':{cost:3,page:38,book:'H',stats:two('ws','t','s'),wounds:1,skills:S('climb','swim','commonLore.war'),features:['Неграмотные','Преданность вассалов','Сторонящиеся машинных духов']},
-  'Шахтёрская колония':{cost:3,page:39,book:'H',stats:two('per','t','ag'),wounds:1,skills:S('awareness','commonLore.tech','techUse','speakLanguage.lowGothic'),features:['Привычка к темноте','Туннельные крысы','Непривычны к свету']},
+  'Феодальный мир':{cost:3,page:38,book:'H',stats:two('ws','t','s'),wounds:1,skills:S('climb','swim','commonLore.war'),choices:[ch('talent','Начальный талант',['Поединщик','Плечом к плечу'])],features:['Неграмотные','Преданность вассалов','Сторонящиеся машинных духов']},
+  'Шахтёрская колония':{cost:3,page:39,book:'H',stats:two('per','t','ag'),wounds:1,skills:S('awareness','commonLore.tech','techUse','speakLanguage.lowGothic'),choices:[ch('talent','Начальный талант',['Обострённые чувства (Слух)','Сопротивляемость (Жара)','Сопротивляемость (Холод)','Сопротивляемость (Токсины)'])],features:['Привычка к темноте','Туннельные крысы','Непривычны к свету']},
   // «Щит Человечества», гл. I (стр. 23–26)
   'Мир ратлингов':{cost:3,page:23,book:'S',stats:{ag:5,per:10,fel:5,s:-5,t:-10},statOneOf:['ag','per','fel'],wounds:-3,skills:S('deceive','trade.cook','speakLanguage.lowGothic'),
     choices:[ch('skill','Умение',[['awareness','Бдительность'],['concealment','Скрытность']])],talents:['Орлиный глаз','Обострённые чувства (Зрение)','Обострённые чувства (Обоняние)','Обострённые чувства (Вкус)','Размер (Небольшой)'],features:['Недолюди']},
-  'Мир-храм':{cost:3,page:24,book:'S',stats:{fel:3},statOr:['ws','wp'],wounds:0,skills:S('commonLore.imperialCreed','commonLore.ecclesiarchy','speakLanguage.lowGothic'),choices:[ch('hatred','Дар ненависти',ENEMIES)],features:['Добродетельное неведение','Доспехи веры']},
-  'Миры-Станки':{cost:4,page:24,book:'S',stats:{int:3},statOr:['bs','per'],wounds:0,skills:S('logic','commonLore.cultMechanicus','commonLore.tech','speakLanguage.lowGothic','speakLanguage.technalingua','techUse','techUse'),talents:['Имплантаты Механикус'],features:['Окружённые машинами','Только Станки']},
+  'Мир-храм':{cost:3,page:24,book:'S',stats:{fel:3},statOr:['ws','wp'],wounds:0,skills:S('commonLore.imperialCreed','commonLore.ecclesiarchy','speakLanguage.lowGothic'),choices:[ch('hatred','Дар ненависти',['Еретики','Мутанты','Псайкеры'])],features:['Язык церкви','Добродетельное неведение','Доспехи веры']},
+  'Миры-Станки':{cost:4,page:24,book:'S',stats:{int:3},statOr:['bs','per'],wounds:0,skills:S('logic','commonLore.cultMechanicus','commonLore.tech','speakLanguage.lowGothic','speakLanguage.technalingua','techUse','techUse'),talents:['Имплантаты Механикус'],features:['Окружённые машинами','Солдаты Омниссии']},
   'Огринский мир':{cost:5,page:25,book:'S',stats:{s:10,t:10,ag:-10,int:-15},statOr:['s','t'],wounds:15,skills:S('survival','intimidate'),choices:[ch('talent','Крепыши',['Крепкий орешек','Железная челюсть'])],
     talents:['Автостабилизация','Коренастое','Неуклюжий','Но там темно!','Размер (Крупный)','Сверхъестественная Сила (+2)','Сверхъестественная Выносливость (+2)'],features:['Неграмотные','Недолюди']},
-  'Постапокалиптический мир':{cost:3,page:26,book:'S',stats:two('ws','bs','per'),wounds:0,skills:S('awareness','survival','speakLanguage.lowGothic'),features:['Изобретательные','Ужасы прошлого']},
+  'Постапокалиптический мир':{cost:3,page:26,book:'S',stats:two('ws','bs','per'),wounds:0,skills:S('awareness','survival','speakLanguage.lowGothic'),choices:[ch('talent','Сопротивляемость',['Сопротивляемость (Холод)','Сопротивляемость (Радиация)','Сопротивляемость (Страх)'])],features:['Изобретательные','Ужасы прошлого']},
   'Пустота':{cost:3,page:26,book:'S',stats:{wp:3},statOr:['ag','per'],wounds:-1,skills:S('navigation.stellar','commonLore.tech','techUse','pilot.flyers','speakLanguage.lowGothic'),features:['Зачарованные','Зловещие','Привычка к пустоте']},
 });
 export const OW_COMMANDERS=Object.freeze({
@@ -89,7 +90,7 @@ export const OW_TRAINING=Object.freeze({
   'Строевая подготовка':{cost:2,page:63,choices:[ch('talent','Строевая подготовка',['Боевое построение','Плечом к плечу'])]},
   'Бойцы ближнего боя':{cost:5,page:41,book:'H',choices:[ch('talent','Начальный талант',['Мастер рукопашной','Плечом к плечу'])],features:['Бойцы ближнего боя']},
   'Бронебойщики':{cost:4,page:41,book:'H',skills:S('commonLore.tech'),talents:['Охотник на танки'],features:['Бронебойщики']},
-  'Застрельщики':{cost:4,page:41,book:'H',apt:['Ловкость'],choices:[ch('talent','Начальный талант',['Засада','Искусный наездник'])]},
+  'Застрельщики':{cost:4,page:41,book:'H',apt:['Ловкость'],choices:[ch('talent','Начальный талант',['Засада','Искусный наездник'])],features:['Застрельщики']},
   'Зенитчики':{cost:4,page:41,book:'H',apt:['Дальний бой'],talents:['Свинцовый дождь'],features:['Зенитчики']},
   'Лазутчики':{cost:4,page:41,book:'H',skills:S('concealment','silentMove'),talents:['Бой вслепую'],features:['Лазутчики']},
   'Тяжёлая кавалерия':{cost:5,page:42,book:'H',apt:['Ближний бой'],talents:['Неостановимый натиск']},
@@ -134,7 +135,7 @@ export const OW_DRAWBACKS=Object.freeze({
 export const OW_ROW_DATA=Object.freeze({owHome:OW_HOMES,owCommander:OW_COMMANDERS,owType:OW_TYPES,owTraining:OW_TRAINING,owEquipment:OW_EQUIPMENT,owDrawback:OW_DRAWBACKS});
 const BOOK={H:'Only War: Молот Императора',S:'Only War: Щит Человечества'};
 /** Правила-особенности полка (на лист как особенности; применяет ведущий, если не сказано иное). */
-export const OW_REGIMENT_NOTES=Object.freeze({
+const SHORT_NOTES=Object.freeze({
   'Плавная речь':'Only War, стр. 56: говорит на низком готическом, но не читает и не пишет на нём (умение не выдаётся).',
   'Долг и честь':'Only War, стр. 56: −10 к «Обаянию», «Сбору информации» и «Обману» с неблагородными; +10 к ним со знатью и властями в официальной обстановке (ведущий).',
   'Блаженное неведение':'Only War, стр. 56: −5 ко всем тестам «Запретного знания» (ведущий).',
@@ -182,7 +183,6 @@ export const OW_REGIMENT_NOTES=Object.freeze({
   'Недолюди':'«Щит», стр. 23–25: в таком полку нет приписанных специалистов; специальность выбирается из доступных недолюдям (ведущий).',
   'Добродетельное неведение':'«Щит», стр. 24: неведение — добродетель; штраф к «Запретному знанию» (ведущий).',
   'Доспехи веры':'«Щит», стр. 24: раз за игровую встречу можно потратить очко судьбы, чтобы не получить порчу из одного источника (ведущий).',
-  'Только Станки':'«Щит», стр. 24: полк Станков не входит в Имперскую Гвардию; комиссаров, псайкеров и священников в нём нет (ведущий).',
   'Изобретательные':'«Щит», стр. 26: +10 к «Выживанию» при поиске еды и воды и к «Пользованию техники» при починке хлама (ведущий).',
   'Ужасы прошлого':'«Щит», стр. 26: катастрофа родины закалила — и искалечила (ведущий).',
   'Зачарованные':'«Щит», стр. 26: о пустотниках ходят байки об удаче и невезении (ведущий).',
@@ -195,6 +195,8 @@ export const OW_REGIMENT_NOTES=Object.freeze({
   'Прикосновение Варпа':'«Щит», стр. 32: старт с 1к10 порчи (бросьте и впишите) (ведущий).',
   'Недобровольцы':'«Щит», стр. 32: −10 к тестам Силы воли и «Командования» против дезертирства и паники (ведущий).',
 });
+/** 0.138.0: полные книжные тексты (only-war-feature-texts.mjs) заменяют короткие пересказы; свой текст остаётся только там, где в книге правила нет. */
+export const OW_REGIMENT_NOTES=Object.freeze({...SHORT_NOTES,...OW_FEATURE_NOTES});
 /** Только номера стоимостей и надпись для строки. */
 export const regimentCost=(key,value)=>Number(OW_ROW_DATA[key]?.[value]?.cost)||0;
 /** Выборы «или» для строки полка. */
@@ -230,4 +232,13 @@ export const owStartXp=career=>OW_SPECIALISTS.includes(career)?300:600;
 export function regimentDescription(key,value){
   const d=OW_ROW_DATA[key]?.[value];if(!d||!d.page)return '';
   return `${BOOK[d.book]||'Only War'}, стр. ${d.page}. ${key==='owDrawback'?`Даёт ${d.cost} очк. полка.`:`Цена ${d.cost} ${d.cost===1?'очко':'очка'} полка.`}${d.scar?` Бросьте ${Object.values(d.scar)[0].replace('d','к')} ${d.scar.insanity?'безумия':'порчи'} и впишите в лист.`:''}${d.kit?` Полковой набор (выдаёт ведущий): ${d.kit}.`:''}`;
+}
+
+/** 0.138.0: «Недолюди» и «Только Станки» — ограничения книги «Щит Человечества» (стр. 23–25) на сочетание родного мира и специальности. */
+const ATTACHED=['Комиссар','Священник Министорума','Огрин','Ратлинг','Санкционированный псайкер','Штурмовик'];
+export function owCompatibility(home,career){
+  if(!home||!career)return null;
+  if(['Мир ратлингов','Огринский мир'].includes(home)&&[...ATTACHED,'Техножрец-машиновед'].includes(career))return `«${home}»: уроженцы таких миров не могут быть приписанными специалистами — им доступны только гвардейские специальности («Щит Человечества», стр. 23–25).`;
+  if(home==='Миры-Станки'&&ATTACHED.includes(career))return '«Миры-Станки»: уроженцы Станков не могут быть комиссарами, священниками Министорума, огринами, ратлингами, санкционированными псайкерами и штурмовиками («Щит Человечества», стр. 24).';
+  return null;
 }
