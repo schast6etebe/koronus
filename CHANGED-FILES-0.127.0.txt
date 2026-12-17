@@ -1,0 +1,12 @@
+CHANGED-FILES-0.127.0.txt
+IMPLEMENTATION-0.127.0.md
+defenses/armor-catalog.mjs
+defenses/field-catalog.mjs
+equipment/additional-catalog.mjs
+system.json
+tests/only-war-0127.test.mjs
+tests/weapon-library-completion.test.mjs
+weapons/ammunition.mjs
+weapons/catalog.mjs
+weapons/only-war-ammunition.mjs
+weapons/only-war-catalog.mjs

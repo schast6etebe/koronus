@@ -3,6 +3,8 @@ const black=(id,name,category,weight,table,availability,notes='')=>({id,name,cat
 const tau=(id,name,category,weight,table,availability,notes='')=>({id,name,category,weight,source:{book:'Руководство по персонажам-тау RU 1.03',table},availability,notes});
 const beast=(id,name,category,weight,table,availability,notes='')=>({id,name,category,weight,source:{book:'Бестиарий Коронуса RU 1.03',table},availability,notes});
 const faith=(id,name,category,weight,table,availability,notes='')=>({id,name,category,weight,source:{book:'Вера и монета RU',table},availability,notes});
+const ow=(id,name,category,weight,table,availability,notes='')=>({id,name,category,weight,source:{book:'Only War RU 1.05',table},availability,notes});
+const owHammer=(id,name,category,weight,table,availability,notes='')=>({id,name,category,weight,source:{book:'Only War: Молот Императора RU 1.05',table},availability,notes});
 const starsItem=(id,name,category,weight,table,availability,notes='')=>({id,name,category,weight,source:{book:'Звёзды неравенства RU',table},availability,notes});
 export const ADDITIONAL_EQUIPMENT=Object.freeze([
   black('blackMapOtherPaths','Карта иных путей','tool',1,'2-18','Чрезвычайно редкая','Карта альтернативных маршрутов; применение по описанию книги.'),
@@ -103,5 +105,25 @@ export const ADDITIONAL_EQUIPMENT=Object.freeze([
   starsItem('starsGrappleWhip','Кнут-кошка','tool',3,'2-37','Редкое'),
   starsItem('starsMechadendrite','Исследовательский механодендрит','tool',6,'2-37','Редкое'),
   starsItem('starsSynfordShelter','Быстровозводимое убежище модели Синфорд','tool',200,'2-37','Скудный'),
+  // Only War RU 1.05 (0.127.0): только то, чего нет в книгах Rogue Trader.
+  ow('owJammer','Генератор помех','tool',3,'6-23','Очень редкий','Глушит обычные частоты связи в радиусе 30 м; владельцы средств связи понимают, что их глушат, а сам генератор легко засечь. Можно поставить на включение по таймеру.'),
+  ow('owLoudhailer','Громкоговоритель','tool',4,'6-23','Скудный','Голос отчётливо слышен целой толпе даже в гуще боя.'),
+  ow('owSnare','Капкан','tool',2,'6-23','Распространённый','Наступивший попадает ногой в капкан; освобождение — тест по описанию книги (применяет ведущий).'),
+  ow('owRazorWire','Колючая проволока','tool',0.5,'6-23','Обычный','Быстро разворачивается против пехоты; пересечение — Сложный (−20) тест Акробатики, иначе урон (см. книгу, применяет ведущий).'),
+  ow('owLasCutter','Лазерный резак','tool',4,'6-23','Средний','Режет около 10 см металла за ход. В бою — только против неподвижных целей: Тяжёлое, 2 м, 2к10+16 Э, Маг 5, Пер 2 ПД.'),
+  ow('owMedKit','Медицинский набор','tool',2,'6-23','Обычный','Бонус к тестам Медики (см. книгу).'),
+  ow('owPrimer','«Памятка имперского гвардейца»','tool',null,'6-23','Распространённый','Книжица каждого гвардейца: устройство Гвардии, оружие, тактика, первая помощь, враги. Утрата сурово наказывается.'),
+  ow('owFieldDressing','Перевязочный пакет','tool',0.5,'6-23','Средний','Первая помощь в поле (см. книгу).'),
+  ow('owSignalDampener','Подавитель сигнала','tool',2,'6-23','Редкий','Скрывает владельца от ауспиков и сканеров (см. книгу).'),
+  ow('owRangefinder','Ручной целеуказатель','tool',0.5,'6-23','Скудный','Частичное действие: союзник получает +20 к следующему тесту Дальнего боя оружием со свойством «Навесное».'),
+  ow('owSONR','СОНР (Средство общения на расстоянии каликсидского пехотинца)','tool',null,'6-23','Распространённый','Пишущая палочка с красителем. Низкое качество: на к10 1–2 не срабатывает (Простой (+10) тест Пользования техникой, чтобы заставить работать).'),
+  ow('owMunitorumManual','Справочник Муниторума','tool',0.5,'6-23','Распространённый','Обязательный справочник гвардейца об оружии и снаряжении.'),
+  owHammer('owAstartesCasings','Болтерные гильзы Астартес','wearable',0.1,'3-18','Очень редкие','Трофей-талисман гвардейцев (см. книгу).'),
+  owHammer('owPictTransmitter','Вид-передатчик','wearable',1,'3-18','Средний','Передаёт изображение на вокс-канал (см. книгу).'),
+  owHammer('owPsychicHood','Психический капюшон','wearable',2,'3-18','Чрезвычайно редкий','Помогает псайкеру сдерживать и гасить чужие психосилы (см. книгу, применяет ведущий).'),
+  owHammer('owDropContainer','Десантный контейнер','tool',25,'3-19','Редкий','Сбрасываемый с воздуха контейнер для снаряжения.'),
+  owHammer('owNarthecium','Нартеций','tool',3,'3-19','Редкий','Медицинский набор апотекария (см. книгу).'),
+  owHammer('owTripwire','Растяжка','tool',1,'3-19','Средняя','Ловушка с проволокой на гранату или сигнал (см. книгу, применяет ведущий).'),
+  owHammer('owEntrenchingTool','Шанцевый инструмент 9-70','tool',2,'3-19','Распространённый','Сапёрная лопатка: окапывание; в ближнем бою — как импровизированное оружие (см. книгу).'),
 ].map(Object.freeze));
 export const ADDITIONAL_EQUIPMENT_BY_ID=Object.fromEntries(ADDITIONAL_EQUIPMENT.map(d=>[d.id,d]));

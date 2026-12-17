@@ -1,6 +1,8 @@
 /** «Сквозь шторм», таблицы 3-9 и 3-10. */
 const d=(id,name,rating,weight,availability,notes)=>({id,name,rating,weight,availability,notes,source:'Сквозь шторм RU 1.03, таблица 3-9'});
 export const FIELD_TEMPLATES=Object.freeze([
+ {id:'owPowerFieldPersonal',name:'Силовое поле (личное)',rating:80,weight:50,availability:'Почти уникальное',notes:'Громоздкий ранец-генератор. Отражает попадания по броску к100 ≤ защиты.',source:'Only War RU 1.05, таблица 6-19'},
+ {id:'owPowerFieldVehicle',name:'Силовое поле (для техники)',rating:80,weight:500,availability:'Очень редкое',notes:'Ставится на технику; для пехоты не используется.',source:'Only War RU 1.05, таблица 6-19'},
  {id:'faithRosarius',name:'Розарий',rating:45,weight:1,availability:'Очень редкое',notes:'Ношение на виду: +10 к Социальным проверкам с последователями Имперского Кредо.',source:'Вера и монета RU, таблица 3-9'},
  {id:'faithHaloDevoted',name:'Нимб Преданного',rating:65,weight:0.5,availability:'Уникальное',notes:'Реликвия, поле Лучшего качества. Включается только за очко судьбы и молитву Императору: действует 1к10+5 раундов.',source:'Вера и монета RU, таблица 3-14'},
  {id:'faithStormShield',name:'Поле штормового щита',rating:55,weight:null,availability:'Чрезвычайно редкое',notes:'Встроено в штормовой щит (оружие ближнего боя); никогда не перегружается, даже при парировании силового оружия.',source:'Вера и монета RU, стр. 91'},

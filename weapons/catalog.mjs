@@ -7,6 +7,8 @@ import {ORK_GUIDE_WEAPONS} from './ork-guide-catalog.mjs';
 import {ADDITIONAL_THROWABLES} from './additional-ammunition.mjs';
 import {FAITH_THROWABLES} from './faith-ammunition.mjs';
 import {FAITH_WEAPONS,STARS_WEAPONS} from './faith-catalog.mjs';
+import {ONLY_WAR_WEAPONS} from './only-war-catalog.mjs';
+import {ONLY_WAR_THROWABLES} from './only-war-ammunition.mjs';
 import {newWeapon,cleanWeapon} from '../character/scripts/combat.mjs';
 
 // Rogue Trader RU 1.03.01, tables 5-4, 5-7 and 5-8. Damage excludes the
@@ -110,7 +112,7 @@ export const BOOK_WEAPONS=Object.freeze([
   M('Нож','primitive','1d5','Режущий',0,['primitive'],1),
   M('Посох','primitive','1d10','Ударный',0,['primitive','balanced'],3),
   M('Щит','primitive','1d5','Ударный',0,['primitive','defensive'],3),
-  ...STORM_WEAPONS,...STORM_GRENADES,...BASE_GRENADES,...BLACK_MARKET_WEAPONS,...TAU_WEAPONS,...BESTIARY_WEAPONS,...ORK_GUIDE_WEAPONS,...ADDITIONAL_THROWABLES,...FAITH_WEAPONS,...FAITH_THROWABLES,...STARS_WEAPONS,
+  ...STORM_WEAPONS,...STORM_GRENADES,...BASE_GRENADES,...BLACK_MARKET_WEAPONS,...TAU_WEAPONS,...BESTIARY_WEAPONS,...ORK_GUIDE_WEAPONS,...ADDITIONAL_THROWABLES,...FAITH_WEAPONS,...FAITH_THROWABLES,...STARS_WEAPONS,...ONLY_WAR_WEAPONS,...ONLY_WAR_THROWABLES,
 ]);
 
 export function weaponFromBook(entry,id){

@@ -14,8 +14,9 @@ const book=name=>weaponFromBook(BOOK_WEAPONS.find(row=>row.name===name),name);
 test('personal-weapon tables retain every distinct catalogued profile and the shared Tau and Bestiary rows',()=>{
   // 0.51: +3 из «Руководства по персонажам-оркам» (Испепелила с ближним профилем, Потрясная шоковая пушка).
   // 0.115.0: +52 из «Веры и монеты» и «Звёзд неравенства».
-  assert.equal(BOOK_WEAPONS.length,342);
-  assert.equal(new Set(BOOK_WEAPONS.map(row=>row.name)).size,342);
+  // 0.127.0: +67 из Only War (базовая, «Молот Императора», «Щит Человечества»).
+  assert.equal(BOOK_WEAPONS.length,409);
+  assert.equal(new Set(BOOK_WEAPONS.map(row=>row.name)).size,409);
   for(const name of ['Медный громоотвод','Сквиговый нож с Бивня'])assert.ok(BOOK_WEAPONS.some(row=>row.name===name&&row.book==='Руководство по персонажам-оркам'),name);
   assert.equal(STORM_WEAPONS.length+STORM_GRENADES.length,102);
   assert.ok(BOOK_WEAPONS.some(row=>row.name==='Тяжёлый паутиномёт'));
