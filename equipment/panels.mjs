@@ -1,5 +1,6 @@
 import { canAct } from "../weapons/states.mjs";
 import { EQUIPMENT_CATEGORIES, categoryFor } from "./catalog.mjs";
+import { kindOf } from "./kinds.mjs";
 import {ammunitionPanel} from '../weapons/stock-ui.mjs';
 import {
   equipment,
@@ -16,7 +17,8 @@ const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const button = (i, op, label, reason = "") =>
   `<button type="button" data-action="gwGearAction" data-id="${esc(i.ref)}" data-operation="${op}" ${reason ? "disabled" : ""} title="${esc(reason || label)}">${label}</button>`;
 function title(i) {
-  return `<h4>${esc(i.name)}</h4>`;
+  const [icon, label] = kindOf(i);
+  return `<h4><i class="fa-solid ${icon} kor-kind" title="${esc(label)}" aria-label="${esc(label)}"></i> ${esc(i.name)}</h4>`;
 }
 function effects(i) {
   return i.features
@@ -129,5 +131,5 @@ export function equipmentPanel(actor, category = "general", edit = true) {
       drug: renderDrug,
       wearable: renderWearable,
     }[cat.id];
-  return `<nav class="kor-category-tabs">${EQUIPMENT_CATEGORIES.map((c) => `<button type="button" data-action="gwEquipmentCategory" data-category="${c.id}" aria-pressed="${c.id === cat.id}">${c.name}</button>`).join("")}</nav><p>${cat.description}</p><div class="gwcs-combat-toolbar">${edit ? `<button type="button" data-action="gwItemEdit" data-group="gear">Добавить ${cat.id === "drug" ? "препарат" : "из каталога"}</button><button type="button" data-action="gwInventoryManage">Управление запасами и предметами</button>` : ""}${game.user.isGM ? '<button type="button" data-action="gwGearControl">Среда · время · воздействия</button>' : ""}</div><div class="kor-category-panel kor-category-${cat.id}">${items.map((i) => render(i, actor, edit)).join("") || "<p>Выберите предмет из каталога этой категории.</p>"}</div>`;
+  return `<nav class="kor-category-tabs">${EQUIPMENT_CATEGORIES.map((c) => `<button type="button" data-action="gwEquipmentCategory" data-category="${c.id}" aria-pressed="${c.id === cat.id}">${c.name}</button>`).join("")}</nav><p>${cat.description}</p><div class="gwcs-combat-toolbar">${edit ? `<button type="button" data-action="gwItemEdit" data-group="gear">Добавить ${cat.id === "drug" ? "препарат" : "из каталога"}</button><button type="button" data-action="gwInventoryManage">Управление запасами и предметами</button>` : ""}${game.user.isGM ? '<button type="button" data-action="gwGearControl">Среда · время · воздействия</button>' : ""}</div>${items.length > 1 ? `<input type="search" class="kor-card-filter" data-card-filter placeholder="Поиск по имуществу" aria-label="Поиск по имуществу">` : ""}<div data-card-list class="kor-category-panel kor-category-${cat.id}">${items.map((i) => render(i, actor, edit)).join("") || "<p>Выберите предмет из каталога этой категории.</p>"}</div>`;
 }

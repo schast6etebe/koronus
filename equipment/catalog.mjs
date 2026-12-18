@@ -39,6 +39,7 @@ export function catalogFor(category) {
       name: d.itemName,
       description: d.descriptionRu,
       page: d.source.page,
+      book: "Базовая книга",
     })),
     ...DESCRIPTIVE_ITEMS.filter(([id]) => c.descriptive.includes(id)).map(
       ([id, name]) => ({
@@ -46,10 +47,11 @@ export function catalogFor(category) {
         name,
         description: "Описание предмета; числовые бонусы не добавляются.",
         page: null,
+        book: "Базовая книга",
       }),
     ),
-    ...STORM_EQUIPMENT.filter(d=>d.category===c.id).map(d=>({id:d.id,name:d.name,description:`${FEATURE_BY_ID[d.id]?.descriptionRu||d.notes||'Шаблон предмета из дополнения.'} · ${d.source.book}, таблица ${d.source.table} · ${d.availability}`,page:null})),
-    ...ADDITIONAL_EQUIPMENT.filter(d=>d.category===c.id).map(d=>({id:d.id,name:d.name,description:`${FEATURE_BY_ID[d.id]?.descriptionRu||d.notes||'Шаблон предмета из дополнения.'} · ${d.source.book}, таблица ${d.source.table} · ${d.availability}`,page:null})),
+    ...STORM_EQUIPMENT.filter(d=>d.category===c.id).map(d=>({id:d.id,name:d.name,book:d.source.book,table:d.source.table,description:`${FEATURE_BY_ID[d.id]?.descriptionRu||d.notes||'Шаблон предмета из дополнения.'} · ${d.source.book}, таблица ${d.source.table} · ${d.availability}`,page:null})),
+    ...ADDITIONAL_EQUIPMENT.filter(d=>d.category===c.id).map(d=>({id:d.id,name:d.name,book:d.source.book,table:d.source.table,description:`${FEATURE_BY_ID[d.id]?.descriptionRu||d.notes||'Шаблон предмета из дополнения.'} · ${d.source.book}, таблица ${d.source.table} · ${d.availability}`,page:null})),
   ];
 }
 export function parametersFor(item) {

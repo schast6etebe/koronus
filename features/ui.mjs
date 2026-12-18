@@ -38,6 +38,8 @@ import {
 import { createEquipment, saveEquipment } from "./runtime.mjs";
 import { request, serial } from "../weapons/runtime.mjs";
 import { featureDialog } from "./dialog.mjs";
+import { openPicker } from "../equipment/picker-ui.mjs";
+import { kindOf } from "../equipment/kinds.mjs";
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const val = (r, k) => r?.get?.(k) ?? r?.object?.[k] ?? r?.[k];
 const yes = (v) => [true, "on", "true", 1].includes(v);
@@ -204,38 +206,24 @@ export function openGearFeatures(owner, ref) {
   });
 }
 export async function openGearLibrary(actor, category = "general") {
-  const entries = catalogFor(category);
-  return foundry.applications.api.DialogV2.wait({
-    ...featureDialog(
-      "Каталог · " +
-        ({
-          general: "Снаряжение",
-          tool: "Инструменты",
-          drug: "Препараты",
-          wearable: "Одежда и амуниция",
-        }[category] || category),
-    ),
-    content: `<label>Поиск предмета<input type="search" data-gear-search placeholder="Название или описание"></label><div class="kor-catalog-list">${entries.map((d) => `<button type="button" data-add-profile="${d.id}" data-search="${esc(`${d.name} ${d.description}`.toLocaleLowerCase('ru'))}" title="${esc(d.description)}"><b>${esc(d.name)}</b><small>${esc(d.description)}</small></button>`).join("")}</div>`,
-    buttons: [{ action: "close", label: "Закрыть" }],
-    render: (_e, dialog) => {
-      const search=dialog.element.querySelector('[data-gear-search]');
-      search?.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase('ru');for(const row of dialog.element.querySelectorAll('[data-add-profile]'))row.hidden=!row.dataset.search.includes(q);});
-      for (const b of dialog.element.querySelectorAll("[data-add-profile]"))
-        b.addEventListener("click", async () => {
-          b.disabled = true;
-          try {
-            const doc = await createEquipment(actor, b.dataset.addProfile);
-            await dialog.close();
-            if (
-              ["screamer", "demolition"].includes(b.dataset.addProfile) ||
-              (category === "drug" && !FEATURE_BY_ID[b.dataset.addProfile])
-            )
-              await editEquipment(doc);
-          } catch (e) {
-            ui.notifications.error(e.message);
-            b.disabled = false;
-          }
-        });
+  const names = { general: "Снаряжение", tool: "Инструменты", drug: "Препараты", wearable: "Одежда и амуниция" };
+  const entries = catalogFor(category).map((d) => {
+    const [icon, iconLabel] = kindOf({ profileId: d.id, name: d.name });
+    const description = String(d.description || "").split(" · ")[0];
+    return {
+      id: d.id, name: d.name, icon, iconLabel, description,
+      facets: { "Вид": iconLabel, "Источник": d.book || "Базовая книга" },
+      line: [iconLabel, d.book && d.book !== "Базовая книга" ? d.book : d.page ? `стр. ${d.page}` : ""].filter(Boolean).join(" · "),
+      source: [d.book || "Базовая книга", d.table ? `таблица ${d.table}` : d.page ? `стр. ${d.page}` : ""].filter(Boolean).join(" · "),
+    };
+  });
+  const owned = {};
+  for (const i of equipment(actor)) if (i.profileId) owned[i.profileId] = (owned[i.profileId] || 0) + 1;
+  return openPicker({
+    title: "Каталог · " + (names[category] || category), entries, facetKeys: ["Вид", "Источник"], owned, addLabel: "Добавить в имущество",
+    onAdd: async (entry) => {
+      const doc = await createEquipment(actor, entry.id);
+      if (["screamer", "demolition"].includes(entry.id) || (category === "drug" && !FEATURE_BY_ID[entry.id])) await editEquipment(doc);
     },
   });
 }

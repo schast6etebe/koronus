@@ -10,7 +10,12 @@ const meters=(a,b,scene)=>Math.hypot(a.x-b.x,a.y-b.y)/scale(scene);
 const xy=token=>({x:token.x,y:token.y});
 export function maneuverSource(actor,sceneId){
   const tokens=Array.from(game.scenes||[]).flatMap(scene=>Array.from(scene.tokens||[])).filter(token=>token.actor?.uuid===actor.uuid&&(!sceneId||token.parent?.id===sceneId));
-  return actor.token?.parent&&(!sceneId||actor.token.parent.id===sceneId)?actor.token:tokens.length===1?tokens[0]:null;
+  if(actor.token?.parent&&(!sceneId||actor.token.parent.id===sceneId))return actor.token;
+  if(tokens.length<=1)return tokens[0]||null;
+  // Несколько токенов персонажа на сцене: выделенный, иначе токен текущего хода, иначе первый — выделять вручную не нужно.
+  const controlled=Array.from(globalThis.canvas?.tokens?.controlled||[]).map(t=>t.document||t);
+  const current=globalThis.game?.combat?.combatant;
+  return tokens.find(t=>controlled.some(c=>c.uuid===t.uuid))||tokens.find(t=>t.id===current?.tokenId)||tokens[0];
 }
 export async function armManeuver(actor,kind,weapon,sourceUuid){
   const combat=game.combat;
@@ -18,7 +23,7 @@ export async function armManeuver(actor,kind,weapon,sourceUuid){
   if(combat.combatant?.actor?.uuid!==actor.uuid)throw Error('Дождитесь своего хода.');
   if(!weapon?.equipped||!weapon.carried||weapon.destroyed||weapon.kind!==(kind==='charge'?'melee':'ranged'))throw Error('Возьмите подходящее исправное оружие в руки.');
   const source=sourceUuid?await fromUuid(sourceUuid):maneuverSource(actor);
-  if(!source||source.actor?.uuid!==actor.uuid)throw Error('Выберите свой токен на сцене.');
+  if(!source||source.actor?.uuid!==actor.uuid)throw Error('На сцене нет токена этого персонажа.');
   const speed=movement(actor),maximum=kind==='charge'?speed.charge:speed.full;
   if(!Number.isFinite(maximum)||maximum<=0)throw Error('Скорость этого передвижения не определена.');
   const state=turnState(actor,combat);

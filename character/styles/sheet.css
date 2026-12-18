@@ -574,3 +574,21 @@
 .kor-fig-builtin{display:grid;grid-template-columns:1fr;gap:3px;margin-top:2px}
 .kor-fig-hand.two{border-color:#b18b4d}
 .kor-fig-builtin .kor-fig-hand{border-style:dashed;border-color:#6d6a4a}
+.kor-kind{margin-right:4px;font-size:.8em;color:#c9a95f;opacity:.9}
+
+/* 0.145.0: имущество — карточки брони и поиск */
+.kor-card-filter{width:100%;margin:6px 0 8px;color:#e8d8b5;background:#1d2322;border:1px solid #6a5a3a}
+.kor-card-list{display:grid;gap:10px}
+.kor-armor-item{border:1px solid #596068;background:#1c252a;border-radius:6px;padding:12px;color:#e0d8c7}
+.kor-armor-item.is-worn{border-color:#b99a51}
+.kor-armor-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.kor-armor-head h4{margin:0;font-size:16px}
+.kor-armor-tags{display:flex;gap:5px;flex-wrap:wrap}
+.kor-armor-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin:8px 0}
+.kor-armor-stats>div{padding:5px 8px;background:#161b1a;border:1px solid #4a4a3a;border-radius:3px}
+.kor-armor-stats small{display:block;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:#b6aa88}
+.kor-armor-stats b{font-size:14px;color:#f1dba2}
+.kor-armor-note{margin:6px 0;font-size:12px;line-height:1.5;color:#c7bca0}
+.kor-armor-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.kor-armor-actions button{font-size:12px}
+.kor-armor-actions button.primary{border-color:#b59754;font-weight:bold}

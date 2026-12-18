@@ -31,5 +31,5 @@ export function attackerToken(actor, scene, target = null) {
   if (pick) return pick;
   // В бою — токен того, чей сейчас ход.
   const current = globalThis.game?.combat?.combatant;
-  return same.find(t => t.id === current?.tokenId) || null;
+  return same.find(t => t.id === current?.tokenId) || same[0] || null;
 }

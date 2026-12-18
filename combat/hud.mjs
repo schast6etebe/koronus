@@ -218,7 +218,7 @@ export async function runAbility(actor,ability,w){
         if(answer)message=await sendCombatAction(actor,'disarm',{...tokens,targetWeaponId:val(answer,'targetWeaponId'),modifier:Number(val(answer,'modifier'))||0});
       }
       if(ability.kind==='maneuver'){
-        const source=maneuverSource(actor,globalThis.canvas?.scene?.id);if(!source)throw Error('На сцене нужен ровно один токен персонажа.');
+        const source=maneuverSource(actor,globalThis.canvas?.scene?.id);if(!source)throw Error('На текущей сцене нет токена этого персонажа.');
         message=await sendCombatAction(actor,'armManeuver',{kind:ability.id,weaponId:w?.id,source:source.uuid});
       }
       if(ability.kind==='assassinStrike')message=await sendCombatAction(actor,'assassinStrike');

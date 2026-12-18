@@ -43,7 +43,7 @@ import {coverageFor,statusLabel} from '../../talents/coverage.mjs';
 import {woundState,CATEGORY_LABEL} from '../healing.mjs';
 import {companionsOf,companionInfo,companionAllowance,COMPANIONS} from '../companions.mjs';
 import {effectiveStat as healStat} from '../../features/model.mjs';
-import {request,record,serial} from '../../weapons/runtime.mjs';
+import {request,record,serial,isLuminen,NAV_IMMOLATE_ID} from '../../weapons/runtime.mjs';
 import {equipmentPanel} from '../../equipment/panels.mjs';
 import {carriedWeight} from '../../equipment/weight.mjs';
 import {FIELD_TEMPLATES,FIELD_TEMPLATE_BY_ID} from '../../defenses/field-catalog.mjs';
@@ -99,10 +99,13 @@ const flagValues=actor=>({featureStats:Object.fromEntries(STAT_OPTIONS.map(s=>[s
   skillBasicAccess:basicTalentAccess(actor).skillBasicAccess||{},
   specialityBasicAccess:basicTalentAccess(actor).specialityBasicAccess||{},
   customGroups:actor.getFlag(MOD,'customGroups')||{}});
-const combatRecord=actor=>readCombat(actor.getFlag(MOD,'combatData'));
-const saveCombatRecord=(actor,record)=>actor.update({[`flags.${MOD}.combatData`]:record});
+// Лист видит то же оружие, что и бой: встроенное (когти, желчь, таланты, силы навигатора) строится заново и в данные не пишется.
+const isBuiltinWeapon=w=>isLuminen(w)||String(w?.id||'').startsWith('mutation-')||w?.id===NAV_IMMOLATE_ID;
+const combatRecord=actor=>{try{return record(actor);}catch(error){console.error('koronus | встроенное оружие',error);return readCombat(actor.getFlag(MOD,'combatData'));}};
+const saveCombatRecord=(actor,rec)=>actor.update({[`flags.${MOD}.combatData`]:{...rec,weapons:(rec.weapons||[]).filter(w=>!isBuiltinWeapon(w))}});
 async function transferCombatPossession(actor,group,id){
   const source=combatRecord(actor),item=source[group]?.find(row=>row.id===id);if(!item)return;
+  if(group==='weapons'&&isBuiltinWeapon(item))throw Error('Встроенное оружие (мутация, талант, сила) передать нельзя.');
   const targets=Array.from(game.actors||[]).filter(a=>a.id!==actor.id&&a.system?.characteristics);
   if(!targets.length)throw Error('Нет другого персонажа, которому можно передать предмет.');
   const result=await foundry.applications.api.DialogV2.input({window:{title:`Передать «${item.name||'броню'}»`},position:{width:440},
@@ -1347,6 +1350,12 @@ Hooks.once('init',()=>{
     static openNotes(){this.activeTab='journal';this.render({force:true});}
     async _onRender(context,options){
       await super._onRender(context,options);
+      // Поиск по карточкам имущества (броня, снаряжение, инструменты, препараты, одежда, боеприпасы).
+      for(const filter of this.element.querySelectorAll('[data-card-filter]')){
+        const apply=()=>{const q=filter.value.toLocaleLowerCase('ru').trim().split(/\s+/).filter(Boolean);const list=filter.parentElement.querySelector('[data-card-list]');
+          for(const card of list?.children||[]){const t=card.textContent.toLocaleLowerCase('ru');card.hidden=!q.every(w=>t.includes(w));}};
+        filter.addEventListener('input',apply);
+      }
       const input=this.element.querySelector('[data-gwcs-search]');
       input?.addEventListener('input',()=>{
         const q=input.value.toLocaleLowerCase('ru').trim();

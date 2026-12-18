@@ -4,6 +4,8 @@ import { ARMORS, ARMOR_BY_ID, armorItems } from "./armor-catalog.mjs";
 import "./armor-runtime.mjs";
 import { request } from "../weapons/runtime.mjs";
 import { featureDialog } from "../features/dialog.mjs";
+import { openPicker } from "../equipment/picker-ui.mjs";
+import { armorKind } from "../equipment/kinds.mjs";
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? "")),
   val = (r, k) => r?.get?.(k) ?? r?.object?.[k] ?? r?.[k];
 const quality = {
@@ -12,36 +14,50 @@ const quality = {
   good: "Хорошее",
   best: "Высшее",
 };
+const ZONE_RU = { head: "голова", body: "туловище", leftArm: "левая рука", rightArm: "правая рука", leftLeg: "левая нога", rightLeg: "правая нога" };
 export async function armorCatalogue(actor) {
-  return foundry.applications.api.DialogV2.wait({
-    ...featureDialog("Доспехи · книги Rogue Trader"),
-    content: `<label>Поиск брони<input type="search" data-armor-search placeholder="Название или книга"></label><div class="kor-catalog-list">${ARMORS.map((d) => `<button type="button" data-armor-profile="${d.id}" data-search="${esc(`${d.name} ${d.source.book}`.toLocaleLowerCase('ru'))}"><b>${esc(d.name)}</b><small>${esc(d.source.book)} · ${d.rating} ОБ · ${d.weight==null?'вес не указан':`${d.weight} кг`} · ${d.zones.length === 6 ? "Всё тело" : d.zones.includes("head") ? "Голова" : d.zones.length === 1 ? "Торс" : "Торс, руки и ноги"}</small>${d.note?`<small>${esc(d.note)}</small>`:''}</button>`).join("")}</div>`,
-    buttons: [{ action: "close", label: "Закрыть" }],
-    render: (_e, dialog) => {
-      const input=dialog.element.querySelector('[data-armor-search]');
-      input?.addEventListener('input',()=>{const query=input.value.trim().toLocaleLowerCase('ru');for(const row of dialog.element.querySelectorAll('[data-armor-profile]'))row.hidden=!row.dataset.search.includes(query);});
-      for (const b of dialog.element.querySelectorAll("[data-armor-profile]"))
-        b.addEventListener("click", async () => {
-          b.disabled = true;
-          await request(actor, null, "feature:armor", {
-            operation: "add",
-            profileId: b.dataset.armorProfile,
-          });
-          await dialog.close();
-        });
-    },
+  const entries = ARMORS.map((d) => {
+    const [icon, iconLabel] = armorKind(d), zones = d.zones || [];
+    const whole = zones.length >= 6;
+    return {
+      id: d.id, name: d.name, icon, iconLabel, description: d.note || "",
+      facets: { "Вид": iconLabel, "Источник": d.source.book, "ОБ": d.rating >= 8 ? "8 и выше" : d.rating >= 5 ? "5–7" : d.rating >= 3 ? "3–4" : "1–2" },
+      line: `${d.rating} ОБ · ${d.weight == null ? "вес не указан" : d.weight + " кг"} · ${whole ? "всё тело" : zones.map((z) => ZONE_RU[z] || z).join(", ")}`,
+      source: `${d.source.book}${d.source.table ? ` · таблица ${d.source.table}` : ""}`,
+      rows: [["Очки брони", String(d.rating)], ["Вес", d.weight == null ? "не указан" : `${d.weight} кг`], ["Зоны", whole ? "всё тело" : zones.map((z) => ZONE_RU[z] || z).join(", ")], ["Вид", iconLabel]],
+    };
+  });
+  const owned = {};
+  for (const i of armorItems(actor)) if (i.profileId) owned[i.profileId] = (owned[i.profileId] || 0) + 1;
+  return openPicker({
+    title: "Доспехи · книги Rogue Trader", entries, facetKeys: ["Вид", "Источник", "ОБ"], owned, addLabel: "Добавить в имущество",
+    onAdd: (entry) => request(actor, null, "feature:armor", { operation: "add", profileId: entry.id }),
   });
 }
 export function armorInventory(actor) {
-  return armorItems(actor)
+  const cards = armorItems(actor)
     .map((i) => {
       const d = ARMOR_BY_ID[i.profileId];
       if (!d) return "";
-      const button = (op, label) =>
-        `<button type="button" data-action="gwArmorItemAction" data-operation="${op}" data-id="${i.id}">${label}</button>`;
-      return `<article class="kor-armor-item"><b>${esc(i.name||d.name)}</b><span> · ${quality[i.quality]} · ${i.equipped ? "Надет" : i.carried ? "При себе" : "Оставлен"} · ${d.weight==null?'вес не указан':`${i.quality === "best" ? d.weight / 2 : d.weight} кг`}</span>${d.note?`<p>${esc(d.note)}</p>`:''}${button("equip", i.equipped ? "Снять" : "Надеть")}${button("carry",i.carried?"Оставить":"Взять с собой")}${button("configure", "Параметры")}${button("transfer","Передать")}${i.equipped && i.parameters.nightVision && i.parameters.bestSensors && !i.parameters.helmetRemoved ? button("helmetScan", "Бдительность · свободное действие") : ""}${i.equipped && i.parameters.vox && !i.parameters.helmetRemoved ? button("helmetVox", "Связаться") : ""}${d.type === "power" ? button("power", i.parameters.powered && i.parameters.powerSource === "civilian" && i.parameters.powerEnd <= game.time.worldTime ? "Источник исчерпан · заменить" : i.parameters.powered ? "Питание / выключить" : "Включить питание") : ""}${!i.originRow?button("remove", "Убрать из списка"):''}</article>`;
+      const [icon, kind] = armorKind(d), zones = d.zones || [], whole = zones.length >= 6;
+      const button = (op, label, cls = "") =>
+        `<button type="button" class="${cls}" data-action="gwArmorItemAction" data-operation="${op}" data-id="${i.id}">${label}</button>`;
+      const weight = d.weight == null ? "вес не указан" : `${i.quality === "best" ? d.weight / 2 : d.weight} кг`;
+      const state = i.equipped ? ["Надет", "ok"] : i.carried ? ["При себе", ""] : ["Оставлен", "dim"];
+      const extra = [
+        i.equipped && i.parameters.nightVision && i.parameters.bestSensors && !i.parameters.helmetRemoved ? button("helmetScan", "Бдительность · свободное действие") : "",
+        i.equipped && i.parameters.vox && !i.parameters.helmetRemoved ? button("helmetVox", "Связаться") : "",
+        d.type === "power" ? button("power", i.parameters.powered && i.parameters.powerSource === "civilian" && i.parameters.powerEnd <= game.time.worldTime ? "Источник исчерпан · заменить" : i.parameters.powered ? "Питание / выключить" : "Включить питание") : "",
+      ].join("");
+      const more = `${button("carry", i.carried ? "Оставить" : "Взять с собой")}${button("transfer", "Передать")}${!i.originRow ? button("remove", "Убрать из списка") : ""}`;
+      return `<article class="kor-armor-item${i.equipped ? " is-worn" : ""}"><div class="kor-armor-head"><h4><i class="fa-solid ${icon} kor-kind" title="${esc(kind)}"></i> ${esc(i.name || d.name)}</h4><div class="kor-armor-tags"><span class="kor-wc-tag ${state[1]}">${state[0]}</span><span class="kor-wc-tag">${esc(quality[i.quality] || "")}</span></div></div>
+        <div class="kor-armor-stats"><div><small>Очки брони</small><b>${d.rating}</b></div><div><small>Вес</small><b>${esc(weight)}</b></div><div><small>Зоны</small><b>${whole ? "всё тело" : esc(zones.map((z) => ZONE_RU[z] || z).join(", "))}</b></div></div>
+        ${d.note ? `<p class="kor-armor-note">${esc(d.note)}</p>` : ""}
+        <div class="kor-armor-actions">${button("equip", i.equipped ? "Снять" : "Надеть", "primary")}${button("configure", "Параметры")}${extra}<details class="kor-wc-menu"><summary title="Ещё"><i class="fa-solid fa-ellipsis"></i></summary><div>${more}</div></details></div></article>`;
     })
     .join("");
+  if (!cards) return '<p class="gwcs-muted">Броня не добавлена. Нажмите «Доспех из книги».</p>';
+  return `<input type="search" class="kor-card-filter" data-card-filter placeholder="Поиск по имуществу" aria-label="Поиск по имуществу"><div data-card-list class="kor-card-list">${cards}</div>`;
 }
 export async function armorUiAction(actor, id, operation) {
   const item = armorItems(actor).find((i) => i.id === id);
