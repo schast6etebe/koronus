@@ -29,7 +29,7 @@ export async function openWeaponCatalog(actor,openCustom){
     <aside class="kor-wcat-preview" data-cat-preview></aside>
   </div>`;
   await foundry.applications.api.DialogV2.wait({
-    window:{title:'Добавить оружие · книги Rogue Trader',resizable:true},
+    classes:['kor-wcat-dialog'],window:{title:'Добавить оружие · книги Rogue Trader',resizable:true},
     position:{width:Math.min(1040,(globalThis.innerWidth||1200)-40),height:Math.min(780,(globalThis.innerHeight||900)-60)},
     content,buttons:[{action:'close',label:'Закрыть',default:true}],
     render:(_event,dialog)=>{
@@ -83,7 +83,10 @@ export async function openWeaponCatalog(actor,openCustom){
       list.addEventListener('click',event=>{const row=event.target.closest('[data-cat-index]');if(!row)return;selected=Number(row.dataset.catIndex);renderList();renderPreview();});
       list.addEventListener('dblclick',event=>{const row=event.target.closest('[data-cat-index]');if(!row)return;selected=Number(row.dataset.catIndex);addSelected();});
       preview.addEventListener('click',event=>{if(event.target.closest('[data-cat-add]'))addSelected();});
-      refresh();renderPreview();search.focus();
+      // Страховка вёрстки: высота списка по высоте окна, чтобы поиск и фильтры всегда были на виду, а прокручивался только список.
+      const fit=()=>{const room=root.getBoundingClientRect().bottom-list.getBoundingClientRect().top-120;list.style.maxHeight=`${Math.max(160,Math.floor(room))}px`;preview.style.maxHeight=`${Math.max(200,Math.floor(root.getBoundingClientRect().bottom-preview.getBoundingClientRect().top-70))}px`;};
+      try{new ResizeObserver(fit).observe(root);}catch{}
+      refresh();renderPreview();fit();search.focus();
     }
   });
 }
