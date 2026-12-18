@@ -1,6 +1,7 @@
 // Таланты и особенности, которые дают альтернативные ранги и элитные улучшения:
 // «Руководство по силам Варпа» (гл. III), «Чёрные рынки» (гл. II), «Сквозь шторм».
 // Сами таблицы альтернативных рангов сверяют игроки; здесь — правила талантов.
+import {insanityPatch} from '../insanity/points.mjs';
 import {hasTalent,talentEntries,talentRank,canonical} from './model.mjs';
 import {sessionUsed,markSessionUse} from './session.mjs';
 const MOD='koronus';
@@ -136,14 +137,14 @@ export async function unhallowedPerils(actor,log){
 /** «Нечестивое озарение»: за использованный бонус — 1 безумие. */
 export async function unholyInsightCost(actor,query,log){
   if(!query?.unholyInsight||!hasTalent(actor,'Нечестивое озарение'))return;
-  await actor.update({'system.insanity':(Number(actor.system.insanity)||0)+1});
+  await actor.update(insanityPatch(actor,1));
   log.lines.push('Нечестивое озарение: +1 очко безумия (ведущий может заменить на порчу).');
 }
 /** «Неслышный шёпот»: каждый успешный тест Интеллекта в окне — 1к5−2 безумия. */
 export async function whispersCost(actor,query,r,log){
   if(!r?.success||query?.stat!=='int')return;const w=flag(actor,'whispersUnheard');if(!w||!activeUntil(w))return;
   const n=Math.max(0,(await log.roll('1d5')).total-2);if(!n)return;
-  await actor.update({'system.insanity':(Number(actor.system.insanity)||0)+n});log.lines.push(`Неслышный шёпот: +${n} безумия.`);
+  await actor.update(insanityPatch(actor,n));log.lines.push(`Неслышный шёпот: +${n} безумия.`);
 }
 /** «Взять живым!»: снижение потери ран (точечная атака, режим включён). Возвращает новую потерю. */
 export async function takeAliveAdjust(attacker,target,c,loss,log,perBonus){

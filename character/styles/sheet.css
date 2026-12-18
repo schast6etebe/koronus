@@ -408,3 +408,24 @@
 .gwcs-own-tagline .gwcs-tagline-text{font-style:italic}
 .gwcs-tagline-edit{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:20px;height:20px;min-height:0;padding:0;line-height:18px;font-size:10px;background:transparent;border:none;opacity:.6;color:inherit}
 .gwcs-tagline-edit:hover{opacity:1}
+/* 0.140.0: панель безумия */
+.gwcs-vital-alert{border-bottom-color:#c9582f!important}.gwcs-vital-alert b{background:#d9895f!important}
+.gwcs-vital-count{display:inline-block;min-width:15px;padding:0 4px;margin-left:3px;border-radius:8px;background:#b2431f;color:#fff3dd;font-style:normal;font-weight:bold;font-size:10px;text-align:center;line-height:15px}
+.kor-ins{display:grid;gap:8px;font-size:12px}
+.kor-ins-head{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.kor-ins-head b{display:block;font-size:22px;line-height:1.05}.kor-ins-head span{display:block;font-size:11px;opacity:.75}
+.kor-ins-degree b{font-size:15px}.kor-ins-next{text-align:right}.kor-ins-next b{font-size:18px}
+.kor-ins-meter{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
+.kor-ins-meter i{position:relative;height:12px;background:rgba(128,128,128,.25);border-bottom:2px solid transparent}
+.kor-ins-meter i.lit{background:#9b4a2f}.kor-ins-meter i.mark{border-bottom-color:#d9a441}.kor-ins-meter i.end{background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.35) 0 3px,transparent 3px 6px)}
+.kor-ins-meter i s{position:absolute;top:13px;left:0;right:0;text-align:center;text-decoration:none;font-size:9px;opacity:.65;font-style:normal}
+.kor-ins-meter{margin-bottom:12px}
+.kor-ins-warn{margin:0;padding:6px 8px;border-left:3px solid #b2431f;background:rgba(178,67,31,.15)}
+.kor-ins-card{display:grid;gap:6px;margin:0;padding:6px 8px;border:1px solid rgba(128,128,128,.45)}.kor-ins-card.active{border-color:#c9a14a}
+.kor-ins-card legend{padding:0 4px;font-weight:bold}.kor-ins-card p{margin:0}
+.kor-ins-card button,.kor-ins button{cursor:pointer}
+.kor-ins-disorder{display:grid;gap:4px;padding:5px 0;border-bottom:1px solid rgba(128,128,128,.3)}.kor-ins-disorder:last-child{border-bottom:none}
+.kor-ins-disorder input{width:auto!important;display:inline-block}.kor-ins-disorder small{opacity:.7}
+.kor-ins-grade{padding:1px 6px;font-size:10px;background:rgba(128,128,128,.25)}.kor-ins-grade.serious{background:rgba(201,161,74,.35)}.kor-ins-grade.acute{background:rgba(178,67,31,.45)}
+.kor-ins details{border-top:1px solid rgba(128,128,128,.3);padding-top:4px}.kor-ins summary{cursor:pointer;font-weight:bold}
+.kor-ins-note{margin:0;font-size:11px;opacity:.7}

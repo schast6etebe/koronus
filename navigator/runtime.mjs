@@ -1,5 +1,6 @@
 // Силы навигаторов на сцене: выполняет главный ведущий (общий обработчик действий), результат — в чат.
 // Зоны «взгляда в глаз» рисуются шаблоном на сцене и снимаются в начале следующего хода.
+import {insanityPatch} from '../insanity/points.mjs';
 import {hallucinationAt,inaccurateReturn,NAVIGATOR_BY_ID,powerModifier,powerCost,gazeRadius,targetRange,gazeDamage,huskDamage,stupefyFatigue,secretBonus,tidesMultiplier} from './catalog.mjs';
 import {navigatorView,curseActive,doldrumsAt,roundActive,INVESTIGATION_SKILLS} from './view.mjs';
 export {navigatorEffects} from './view.mjs';
@@ -17,7 +18,7 @@ const sign=n=>n>0?`+${n}`:`${n}`;
 const getPath=(o,path)=>path.split('.').reduce((v,k)=>v?.[k],o);
 const add=async(a,path,n)=>{if(!n)return;const cur=Number(getPath(a,path))||0;await a.update({[path]:cur+n});};
 const addFatigue=(a,n)=>add(a,'system.fatigue.value',n);
-const addInsanity=(a,n)=>add(a,'system.insanity',n);
+const addInsanity=async(a,n)=>{if(n)await a.update(insanityPatch(a,n));};
 const loseWounds=async(a,n)=>{if(n>0)await a.update({'system.wounds.value':(Number(a.system.wounds?.value)||0)-n});};
 const stamp=()=>{const c=activeCombat();return c?.started?{combatId:c.id,round:c.round,turn:c.turn}:{time:worldTime()};};
 const tokenUuid=t=>t?.uuid||t?.document?.uuid;

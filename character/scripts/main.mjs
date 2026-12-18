@@ -19,6 +19,9 @@ import {isStormChoice,stormDescription,stormCost,stormRolls,stormValidation} fro
 import {rollStormOrigin} from '../../origins/storm-runtime.mjs';
 import '../../mutations/runtime.mjs';
 import {corruptionPanel,bindCorruptionPanel} from '../../corruption/ui.mjs';
+import {insanityPanel,bindInsanityPanel} from '../../insanity/ui.mjs';
+import {insanityPendingCount} from '../../insanity/runtime.mjs';
+import {corruptionState} from '../../corruption/runtime.mjs';
 import {basicTalentAccess,talentRank,hasTalent} from '../../talents/model.mjs';
 import {purchase,rankGroups,rankForXp,editXpEntry,deleteXpEntry} from '../../core/advance.mjs';
 import {ORIGIN_ROWS,ORIGIN_PENDING,HOME_WOUND_BONUS,initialWounds,originFate,originChoice,confirmedOriginChoice,originBranches,originEffects,giftedSkillOptions,homeFate,careerImplantCost} from '../../origins/catalog.mjs';
@@ -439,6 +442,7 @@ Hooks.once('init',()=>{
         bleeding:!!actor.getFlag(MOD,'bleeding'),bleedingDead:!!actor.getFlag(MOD,'bleedingDead'),
         corruptionArmor:hasTalent(actor,'Броня презрения'),
         seenItAll:hasTalent(actor,'Всё видавший'),
+        insanityPending:insanityPendingCount(actor),corruptionPending:corruptionState(actor).pending.length,
         frenzyActive:(actor.getFlag(MOD,'featureState')?.sessions||[]).some(s=>s.featureId==='frenzy'&&Number(s.start)<=Number(game.time?.worldTime||0)&&Number(s.end)>Number(game.time?.worldTime||0)),
         intoxication:Number(actor.getFlag(MOD,'intoxication'))||0,
         dependence:Number(actor.getFlag(MOD,'dependence'))||0,
@@ -1107,11 +1111,13 @@ Hooks.once('init',()=>{
       const corruption=button.dataset.condition==='corruption',path=corruption?'system.corruption':'system.insanity';
       const current=Number(corruption?this.actor.system.corruption:this.actor.system.insanity)||0;
       const passives=corruption?(hasTalent(this.actor,'Броня презрения')?'<p>Броня презрения: каждое получение порчи уменьшается на 1, минимум 0. Тест СВ свободным действием может подавить влияние порчи на один раунд.</p>':'<p>Пассивных талантов, снижающих порчу, нет.</p>'):(hasTalent(this.actor,'Всё видавший')?'<p>Всё видавший: обычные ужасы не вызывают у персонажа страха и безумия; сверхъестественные эффекты проверяются отдельно.</p>':'<p>Особых защит от безумия нет.</p>');
-      const result=await foundry.applications.api.DialogV2.input({window:{title:corruption?'Порча':'Безумие',resizable:true},position:{width:560},render:(_event,dialog)=>{if(corruption)bindCorruptionPanel(this.actor,dialog);},content:`<div class="gwcs-condition-dialog"><p>Текущее значение: <b>${current}</b></p>${passives}${corruption&&hasTalent(this.actor,'Тёмная душа')?'<p>Тёмная душа: половина штрафа на тесты осквернения. На сопротивление мутации не влияет.</p>':''}${corruption?corruptionPanel(this.actor,this.isEditable):''}${this.isEditable?'<label>Новое значение <input type="number" name="value" min="0" max="100" value="'+current+'"></label>':'<p>Изменение доступно владельцу листа.</p>'}</div>`,ok:{label:this.isEditable?'Сохранить':'Закрыть'}});
+      const result=await foundry.applications.api.DialogV2.input({window:{title:corruption?'Порча':'Безумие',resizable:true},position:{width:560},render:(_event,dialog)=>{if(corruption)bindCorruptionPanel(this.actor,dialog);else bindInsanityPanel(this.actor,dialog,()=>this.constructor.conditionPanel.call(this,event,button));},content:`<div class="gwcs-condition-dialog"><p>Текущее значение: <b>${current}</b></p>${passives}${corruption&&hasTalent(this.actor,'Тёмная душа')?'<p>Тёмная душа: половина штрафа на тесты осквернения. На сопротивление мутации не влияет.</p>':''}${corruption?corruptionPanel(this.actor,this.isEditable):insanityPanel(this.actor,this.isEditable)}${this.isEditable?'<label>Новое значение <input type="number" name="value" min="0" max="100" value="'+current+'"></label>':'<p>Изменение доступно владельцу листа.</p>'}</div>`,ok:{label:this.isEditable?'Сохранить':'Закрыть'}});
       if(!result||!this.isEditable)return;
       let value=Math.max(0,Math.min(100,Math.trunc(Number(dialogValue(result,'value'))||0)));
       if(corruption&&value>current&&hasTalent(this.actor,'Броня презрения'))value=Math.max(current,value-1);
-      await this.actor.update({[path]:value});
+      // Значение на листе включает добавки происхождения и мутаций; записываем только собственную часть.
+      const stored=Number(this.actor._source?.system?.[corruption?'corruption':'insanity']??current)||0;
+      await this.actor.update({[path]:Math.max(0,value-(current-stored))});
     }
     static async personalState(){
       if(!this.isEditable)return ui.notifications.warn('Нет прав на изменение.');

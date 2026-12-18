@@ -1,4 +1,5 @@
 import {xenosCareer,isOrkCareer} from '../origins/xenos.mjs';
+import {insanityPatch} from '../insanity/points.mjs';
 import {originEffects} from '../origins/catalog.mjs';
 import {navigatorMutations} from '../mutations/model.mjs';
 import {createEventLog,registerFeatureAction,serial,record,saveWeapon} from '../weapons/runtime.mjs';
@@ -57,7 +58,7 @@ export async function fearTest(actor,{level=1,sourceKey,sourceToken,xenos=false,
   }
   if(state.mode==='vomiting')for(const w of record(actor).weapons.filter(w=>w.equipped))await saveWeapon(actor,{...w,equipped:false,carried:false});
  }
- if(insanity){await actor.update({'system.insanity':(Number(actor.system.insanity)||0)+insanity});log.lines.push(`Безумие: +${insanity}.`);}
+ if(insanity){await actor.update(insanityPatch(actor,insanity));log.lines.push(`Безумие: +${insanity}.`);}
  await actor.setFlag('koronus','fearStates',[...fearStates(actor).filter(s=>s.id!==state.id),state]);return log;
 }
 export async function fearAction(actor,c,event,author){

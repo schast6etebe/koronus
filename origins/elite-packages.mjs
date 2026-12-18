@@ -1,6 +1,7 @@
 // 0.130.0: элитные наборы улучшений «Сквозь шторм» (гл. II, стр. 93–97): Агент Трона, Дозволенный ксенос,
 // Космический ужас, Ритуал двойного естества. Берутся сразу (как альтернативные ранги), ведущему уходит сообщение;
 // набор можно удалить — опыт за него и за строки его таблицы возвращается, выданные им таланты снимаются.
+import {insanitySource} from '../insanity/points.mjs';
 import {talents} from '../core/talents.mjs';
 import {canonical} from '../talents/model.mjs';
 import {applyPurchase,rankForXp} from '../core/advance.mjs';
@@ -57,7 +58,7 @@ export async function buyElite(actor,id,{spec='',scarTo='corruption',scarRoll=nu
     delta[`flags.${MOD}.talents.${tid}`]={...def,id:tid,name:def.name+(s?` (${s})`:''),specialization:s,rank:1,source:`Элитный набор «${p.name}»`,elite:id};got.push(def.name+(s?` (${s})`:''));}
   let scar='';
   if(p.scar){const n=Number(scarRoll)||0,key=scarTo==='insanity'?'insanity':'corruption';
-    if(n>0){delta[`system.${key}`]=(Number(actor.system?.[key])||0)+n;scar=` ${key==='insanity'?'Безумие':'Порча'} +${n} (2к10).`;}}
+    if(n>0){delta[`system.${key}`]=(key==='insanity'?insanitySource(actor):Number(actor.system?.[key])||0)+n;scar=` ${key==='insanity'?'Безумие':'Порча'} +${n} (2к10).`;}}
   delta[`flags.${MOD}.elitePackages`]=[...elitesOf(actor),{id,rank,...(spec?{spec}:{})}];
   await actor.update(delta);
   return `Получено: ${got.join(', ')}.${scar}`;

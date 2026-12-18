@@ -2,6 +2,7 @@ import {stacksOf} from './registry.mjs';
 import {seekPathActive,curseActive} from '../navigator/view.mjs';
 import {actorWeaponProfile} from './actor-profile.mjs';
 import {corruptionEffects} from '../corruption/effects.mjs';
+import {insanityEffects} from '../insanity/effects.mjs';
 import {fearPenalty} from '../combat/fear-state.mjs';
 import {damageTalentBonus,talentEffects,hasTalent,talentEntries,meleeModes,unarmedProfile,trainedWith,calledShotPenalty,furiousFusillade} from '../talents/model.mjs';
 import {effectiveStat,modifiersFor,requireResolved} from '../features/model.mjs';
@@ -173,7 +174,7 @@ async function singleAttack(actor,w,c,event,internal={}){
   talentMod=talentEffects(actor,{stat:ranged?'bs':'ws',purpose:'attack',targetGroup:c.targetGroup}).filter(e=>e.type==='modifier').reduce((n,e)=>n+e.value,0)+(archMilitantWeaponBonus(actor,weapon)?10:0),
   modeMod=mode==='single'?0:mode==='semi'?10:20,twinMod=p.has('twinLinked')?Math.min(60,20*Math.max(1,stacksOf(w,'twinLinked'))):0,accMod=aim&&p.has('accurate')?10*Math.max(1,stacksOf(w,'accurate')):0,
   skillPenalty=trained?0:-20,weaponMod=weaponModifier(weapon),
-  traitMod=weaponMod+modeMod+twinMod+skillPenalty+aim+accMod+(ranged?0:({poor:-10,good:5,best:10}[w.quality]||0))-(p.has('defensive')?10:0)+(c.calledZone?calledShotPenalty(actor,w.kind):0),target=base+Math.max(-100,Math.min(100,traitMod+gmModifier+talentMod+corruptionEffects(actor,c).reduce((n,e)=>n+e.value,0)+fearPenalty(actor)));
+  traitMod=weaponMod+modeMod+twinMod+skillPenalty+aim+accMod+(ranged?0:({poor:-10,good:5,best:10}[w.quality]||0))-(p.has('defensive')?10:0)+(c.calledZone?calledShotPenalty(actor,w.kind):0),target=base+Math.max(-100,Math.min(100,traitMod+gmModifier+talentMod+corruptionEffects(actor,c).reduce((n,e)=>n+e.value,0)+insanityEffects(actor,c).filter(e=>e.type==='modifier'&&(e.skill==='*'||e.stat===(ranged?'bs':'ws'))).reduce((n,e)=>n+e.value,0)+fearPenalty(actor)));
  const band=ranged?(RANGE_BANDS.find(b=>b[0]===c.rangeBand)||null):null,bandMod=band&&!(p.has('inaccurate')&&false)?band[2]:0;
  mods.push(`${ranged?'Дальний':'Ближний'} бой ${base}`,`прицеливание +${aim}${accMod?` +${accMod} Точное`:''}`,`оружие ${weaponMod>=0?'+':''}${weaponMod}`,`режим ${modeMod>=0?'+':''}${modeMod}`,...(p.has('twinLinked')?[`Спаренное +${twinMod}`]:[]),...(skillPenalty?[`нет владения ${skillPenalty}`]:[]),`модификатор ГМ ${gmModifier>=0?'+':''}${gmModifier}`);
  if(talentMod)mods.push(`таланты ${talentMod>0?'+':''}${talentMod}`);
