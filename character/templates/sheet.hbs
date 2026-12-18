@@ -141,56 +141,74 @@
           <div class="gwcs-combat-toolbar"><strong>ОРУЖЕЙНАЯ ПАЛУБА</strong><button type="button" data-action="gwWeaponConditions">Состояния / освобождение</button>{{#if canEdit}}<button type="button" data-action="gwWeaponCatalog"><i class="fa-solid fa-plus"></i> Добавить оружие</button>{{/if}}</div>
           <p class="gwcs-combat-help">«Атаковать» определяет попадания (для дальнего оружия — и расход боеприпасов); «Урон» бросает отдельный урон за каждое попадание. Можно создать сколько угодно единиц холодного и дальнобойного оружия. «В руках» отмечает активное вооружение. Тип меняется через «Изменить» без удаления записи.</p>
           {{#each weaponViews}}
-          <article class="gwcs-weapon-card{{#if stacked}} gwcs-weapon-card--stacked{{/if}}{{#if isCombi}} gwcs-weapon-card--combi{{/if}}"{{#if stacked}} title="Нестандартное оружие: {{stackedLabel}}"{{/if}}>
+          <article class="gwcs-weapon-card kor-wc{{#if equipped}} is-held{{/if}}{{#unless carried}} is-stowed{{/unless}}{{#if jammed}} is-jammed{{/if}}{{#if destroyed}} is-destroyed{{/if}}{{#if stacked}} gwcs-weapon-card--stacked{{/if}}{{#if isCombi}} gwcs-weapon-card--combi{{/if}}"{{#if stacked}} title="Нестандартное оружие: {{stackedLabel}}"{{/if}}>
             <div class="gwcs-weapon-header">
-              <div class="gwcs-weapon-name"><i class="fa-solid fa-skull"></i><span><small>{{kindLabel}}{{#if isCombi}} · {{#if combiUnder}}подствольный ствол{{else}}главный ствол{{/if}}{{/if}}</small><strong>{{name}}</strong>{{#if isCombi}}<small class="gwcs-combi-note">{{combiLabel}}</small>{{/if}}</span></div>
+              <div class="gwcs-weapon-name"><i class="fa-solid {{#if isRanged}}fa-gun{{else}}fa-khanda{{/if}}"></i><span><small>{{kindLabel}} · {{weaponClass}}{{#if isCombi}} · {{#if combiUnder}}подствольный ствол{{else}}главный ствол{{/if}}{{/if}}</small><strong>{{name}}</strong>{{#if isCombi}}<small class="gwcs-combi-note">{{combiLabel}}</small>{{/if}}</span></div>
               <div class="gwcs-weapon-actions">
                 <button type="button" data-action="gwWeaponRoll" data-id="{{id}}" data-roll="attack" title="Проверка атаки к100"><i class="fa-solid fa-crosshairs"></i> Атаковать</button>
                 <button type="button" data-action="gwWeaponRoll" data-id="{{id}}" data-roll="damage" title="Отдельные броски урона за попадания"><i class="fa-solid fa-burst"></i> Урон</button>
-                
                 {{#if isCombi}}<button type="button" data-action="gwWeaponBarrel" data-id="{{id}}" {{#unless @root.canEdit}}disabled{{/unless}} title="Сменить ствол. Из двух стволов сразу стрелять нельзя."><i class="fa-solid fa-right-left"></i> {{#if combiUnder}}На главный{{else}}На подствольный{{/if}}</button>{{/if}}
-                {{#unless isRanged}}<button type="button" data-action="gwWeaponRoll" data-id="{{id}}" data-roll="parry" title="Парирование по НББ"><i class="fa-solid fa-shield"></i> ПАРИРОВАТЬ</button>{{/unless}}
+                {{#unless isRanged}}<button type="button" data-action="gwWeaponRoll" data-id="{{id}}" data-roll="parry" title="Парирование по НББ"><i class="fa-solid fa-shield"></i> Парировать</button>{{/unless}}
+                {{#if @root.canEdit}}{{#if canSuppress}}<button type="button" data-action="gwSuppress" data-id="{{id}}" title="Огонь на подавление: длинная очередь в область 45°; все в области — тест Силы воли −20 или «Подавлен»"><i class="fa-solid fa-person-rifle"></i> Подавить</button>{{/if}}{{#if hasOvercharge}}<button type="button" data-action="gwWeaponOvercharge" data-id="{{id}}" class="{{#if overchargeOn}}active{{/if}}"><i class="fa-solid fa-bolt"></i> Перегрузка: {{#if overchargeOn}}вкл{{else}}выкл{{/if}}</button>{{/if}}{{/if}}
               </div>
             </div>
-            <div class="gwcs-weapon-stats">
+            <div class="kor-wc-status">
+              <span class="kor-wc-tag{{#if equipped}} ok{{/if}}" title="{{#if equipped}}Оружие в руках: им можно атаковать{{else}}{{#if carried}}Оружие при себе, но не в руках{{else}}Оружие оставлено: вес не считается{{/if}}{{/if}}">{{#if equipped}}В руках{{#if handLabel}} · {{handLabel}}{{/if}}{{else}}{{#if carried}}При себе{{else}}Не взято{{/if}}{{/if}}</span>
+              {{#unless trained}}<span class="kor-wc-tag warn" title="Нет владения оружием: без таланта −20 к атаке и парированию">нет владения −20</span>{{/unless}}
+              {{#if destroyed}}<span class="kor-wc-tag bad">⚠ Уничтожено</span>{{/if}}{{#if jammed}}<span class="kor-wc-tag bad">⚠ Заклинило</span>{{/if}}{{#if cooldown}}<span class="kor-wc-tag warn">⌛ {{cooldownLabel}} · {{cooldown}} раунд(а)</span>{{/if}}{{#if reloadRemaining}}<span class="kor-wc-tag warn">Перезарядка: {{reloadRemaining}} ЧД</span>{{/if}}
+            </div>
+            <div class="kor-wc-key">
+              <div title="Урон за одно попадание"><small>Урон</small><b>{{damage}}</b></div>
+              <div title="Пробивание брони"><small>Пробивание</small><b>{{penetration}}</b></div>
               {{#if isRanged}}
-                <div><small>ДАЛЬНОСТЬ</small><b>{{range}} м</b></div>
-                <div><small>ДОСТУПНЫЕ РЕЖИМЫ ОГНЯ</small><b>{{fireModesLabel}}</b></div>
-                <div><small>УРОН</small><b>{{damage}}</b></div>
-                <div><small>ТИП УРОНА</small><b>{{damageType}}</b></div>
-                <div><small>ЗАКЛИНИВАНИЕ</small><b>{{jam}}+</b></div>
-                <div><small>БОЕПРИПАСЫ</small><b>{{ammo}} / {{ammoMax}}</b></div>
-                <div><small>ЗАПАС ПРИ СЕБЕ</small><b>{{ammoReserve}}</b></div>
-                <div><small>ПЕРЕЗАРЯДКА</small><b>{{reloadEffective}} ЧД</b></div>
-                <div><small>ПРОБИВАНИЕ</small><b>{{penetration}}</b></div>
+                <div title="Дальность стрельбы"><small>Дальность</small><b>{{range}} м</b></div>
+                <div title="Доступные режимы огня: число выстрелов за действие"><small>Режимы огня</small><b>{{fireModesLabel}}</b></div>
               {{else}}
-                <div><small>УРОН</small><b>{{damage}}</b></div>
-                <div><small>ПРОБИВАНИЕ</small><b>{{penetration}}</b></div>
-                <div><small>ДАЛЬНОСТЬ</small><b>1 клетка</b></div>
-                <div><small>ТИП УРОНА</small><b>{{damageType}}</b></div>
+                <div><small>Тип урона</small><b>{{damageType}}</b></div>
+                <div><small>Дальность</small><b>1 клетка</b></div>
               {{/if}}
-              <div><small>ВЕС</small><b>{{#if weightKnown}}{{weight}} кг{{else}}Не указан{{/if}}</b></div>
-              <div><small>ТИП ОРУЖИЯ</small><b>{{weaponClass}}</b></div>
             </div>
+            {{#if isRanged}}{{#with ammoView}}
+            <div class="kor-wc-ammo{{#if low}} low{{/if}}{{#if empty}} empty{{/if}}">
+              <div class="kor-wc-meter" title="Заряжено {{ammo}} из {{max}}"><i style="width:{{pct}}%"></i><span>{{ammo}} / {{max}}</span></div>
+              <span class="kor-wc-reserve" title="Запас при себе: берётся из «Снаряжение → Боеприпасы»">запас <b>{{reserve}}</b></span>
+              {{#if hasChoice}}<select data-ammo-pick="{{id}}" aria-label="Чем заряжать" title="Чем заряжать при следующей перезарядке. Остаток магазина вернётся в запас." {{#unless @root.canEdit}}disabled{{/unless}}>{{#each options}}<option value="{{id}}" {{#if selected}}selected{{/if}} {{#if disabled}}disabled{{/if}}>{{label}} · запас {{reserve}}{{#if loaded}} · заряжено{{/if}}</option>{{/each}}</select>{{else}}{{#if options.length}}<span class="kor-wc-loaded" title="Заряжено">{{loaded}}</span>{{/if}}{{/if}}
+              <button type="button" data-action="gwWeaponReload" data-id="{{id}}" title="Перезарядка: 1 ЧД. Запас списывается, когда она завершится."><i class="fa-solid fa-rotate"></i> Перезарядить</button>
+            </div>
+            {{/with}}{{/if}}
             <div class="gwcs-weapon-traits">
-              <strong>ОСОБЫЕ СВОЙСТВА</strong>
-              {{#each derivedTraits}}<span class="gwcs-derived-trait" title="{{detail}}">{{name}}</span>{{/each}}{{#each selectedTraits}}<span title="{{detail}}">{{name}}</span>{{else}}{{#unless derivedTraits.length}}<em>Не назначены</em>{{/unless}}{{/each}}
+              <strong>СВОЙСТВА</strong>
+              {{#each derivedTraits}}<span class="gwcs-derived-trait" title="{{detail}}">{{name}}</span>{{/each}}{{#each selectedTraits}}<span title="{{detail}}">{{name}}</span>{{/each}}{{#each upgradeChips}}<span class="kor-wc-upgrade" title="{{detail}}"><i class="fa-solid fa-screwdriver-wrench"></i> {{name}}</span>{{/each}}{{#unless selectedTraits.length}}{{#unless derivedTraits.length}}{{#unless upgradeChips.length}}<em>Не назначены</em>{{/unless}}{{/unless}}{{/unless}}
             </div>
-            {{#if notes}}<p class="gwcs-combat-notes">{{notes}}</p>{{/if}}{{#if ammoProfileNotes}}<p class="gwcs-combat-notes">Выбранный боеприпас: {{ammoProfileLabel}}. {{ammoProfileNotes}}</p>{{/if}}
+            {{#if ammoProfileNotes}}<p class="gwcs-combat-notes">Выбранный боеприпас: {{ammoProfileLabel}}. {{ammoProfileNotes}}</p>{{/if}}
+            <details class="kor-wc-more">
+              <summary>Подробности{{#if notes}} и заметки{{/if}}</summary>
+              <div class="gwcs-weapon-stats">
+                {{#if isRanged}}
+                  <div><small>ТИП УРОНА</small><b>{{damageType}}</b></div>
+                  <div><small>ЗАКЛИНИВАНИЕ</small><b>{{jam}}+</b></div>
+                  <div><small>ПЕРЕЗАРЯДКА</small><b>{{reloadEffective}} ЧД</b></div>
+                {{/if}}
+                <div><small>ВЕС</small><b>{{#if weightKnown}}{{weight}} кг{{else}}Не указан{{/if}}</b></div>
+                <div><small>ТИП ОРУЖИЯ</small><b>{{weaponClass}}</b></div>
+              </div>
+              {{#if notes}}<p class="gwcs-combat-notes">{{notes}}</p>{{/if}}
+            </details>
             <div class="gwcs-combat-card-footer">
               <span class="gwcs-weapon-possession"><button type="button" data-action="gwWeaponCarry" data-id="{{id}}" class="gwcs-equip {{#if carried}}equipped{{/if}}" {{#unless @root.canEdit}}disabled{{/unless}} title="Оружие в инвентаре, но не обязательно в руках">{{#if carried}}✓ При себе{{else}}Взять с собой{{/if}}</button><button type="button" data-action="gwWeaponEquip" data-id="{{id}}" class="gwcs-equip {{#if equipped}}equipped{{/if}}" {{#unless @root.canEdit}}disabled{{/unless}} title="Использовать в руках, учитывается занятость двух рук"><i class="fa-{{#if equipped}}solid{{else}}regular{{/if}} fa-square-check"></i> {{#if equipped}}В РУКАХ{{else}}Взять в руки{{/if}}</button>{{#if handLabel}}<button type="button" data-action="gwWeaponHand" data-id="{{id}}" class="gwcs-equip" {{#unless handOptions.length}}disabled{{/unless}} {{#unless @root.canEdit}}disabled{{/unless}} title="В какой руке оружие (щелчок — сменить)"><i class="fa-solid fa-hand"></i> {{handLabel}}</button>{{/if}}<button type="button" data-action="gwWeaponTrained" data-id="{{id}}" class="gwcs-equip {{#if trained}}equipped{{/if}}" {{#unless @root.canEdit}}disabled{{/unless}} title="Владение оружием: без таланта — −20 к атаке и парированию"><i class="fa-{{#if trained}}solid{{else}}regular{{/if}} fa-square-check"></i> Владение оружием</button></span>
-              {{#if destroyed}}<span>⚠ Уничтожено</span>{{/if}}{{#if cooldown}}<span>⌛ {{cooldownLabel}} · {{cooldown}} раунд(а)</span>{{/if}}{{#if reloadRemaining}}<span>Перезарядка: {{reloadRemaining}} ЧД</span>{{/if}}
-              {{#if isRanged}}<button type="button" data-action="gwWeaponRoll" data-id="{{id}}" data-roll="reload">Перезарядить · 1 ЧД</button>{{/if}}
-              {{#if jammed}}<button type="button" data-action="gwWeaponClearJam" data-id="{{id}}" title="Полное действие: проверка стрельбы; боезапас теряется" {{#unless @root.canEdit}}disabled{{/unless}}>⚠ Заклинило</button>{{/if}}
+              {{#if jammed}}<button type="button" data-action="gwWeaponClearJam" data-id="{{id}}" title="Полное действие: проверка стрельбы; боезапас теряется" {{#unless @root.canEdit}}disabled{{/unless}}>⚠ Устранить заклинивание</button>{{/if}}
               {{#if @root.canEdit}}
+                <button type="button" data-action="gwWeaponTraits" data-id="{{id}}" title="Особые свойства, улучшения и боеприпасы в одном окне"><i class="fa-solid fa-gears"></i> Свойства и улучшения{{#if upgradeChips.length}} · {{upgradeChips.length}}{{/if}}</button>
+                {{#if usesAmmunition}}<button type="button" data-action="gwWeaponAmmo" data-id="{{id}}" title="Выбрать, чем заряжать"><i class="fa-solid fa-box"></i> {{#if isLauncher}}Боеприпас{{else}}Патроны{{/if}}{{#if ammoProfileLabel}} · {{ammoProfileLabel}}{{/if}}</button>{{/if}}
                 <button type="button" data-action="gwWeaponEdit" data-id="{{id}}"><i class="fa-solid fa-pen"></i> Изменить</button>
-                <button type="button" data-action="gwWeaponTraits" data-id="{{id}}"><i class="fa-solid fa-gears"></i> Особые свойства</button>
-                <button type="button" data-action="gwWeaponUpgrades" data-id="{{id}}"><i class="fa-solid fa-screwdriver-wrench"></i> Улучшения</button>
-                {{#if canSuppress}}<button type="button" data-action="gwSuppress" data-id="{{id}}" title="Огонь на подавление: длинная очередь в область 45°; все в области — тест Силы воли −20 или «Подавлен»"><i class="fa-solid fa-person-rifle"></i> Подавить</button>{{/if}}{{#if hasOvercharge}}<button type="button" data-action="gwWeaponOvercharge" data-id="{{id}}" class="{{#if overchargeOn}}active{{/if}}"><i class="fa-solid fa-bolt"></i> Перегрузка: {{#if overchargeOn}}вкл{{else}}выкл{{/if}}</button>{{/if}}
-                {{#if usesAmmunition}}<button type="button" data-action="gwWeaponAmmo" data-id="{{id}}"><i class="fa-solid fa-box"></i> {{#if isLauncher}}Боеприпас{{else}}Патроны{{/if}}{{#if ammoProfileLabel}} · {{ammoProfileLabel}}{{/if}}</button>{{/if}}
-                {{#if isCombi}}<button type="button" data-action="gwWeaponCombi" data-id="{{id}}" title="Разобрать на два оружия">Разобрать комби</button>{{else}}{{#if canCombi}}<button type="button" data-action="gwWeaponCombi" data-id="{{id}}" title="Комбиоружие («Сквозь шторм»): подствольный ствол из второго оружия того же класса">Комбиоружие</button>{{/if}}{{/if}}
-                <button type="button" data-action="gwWeaponTransfer" data-id="{{id}}">Передать</button>
-                {{#unless originRow}}<button type="button" data-action="gwWeaponDelete" data-id="{{id}}" title="Удалить оружие"><i class="fa-solid fa-trash"></i></button>{{/unless}}
+                <details class="kor-wc-menu">
+                  <summary title="Ещё: комбиоружие, передача, удаление"><i class="fa-solid fa-ellipsis"></i></summary>
+                  <div class="kor-wc-menu-list">
+                    {{#if isCombi}}<button type="button" data-action="gwWeaponCombi" data-id="{{id}}" title="Разобрать на два оружия">Разобрать комби</button>{{else}}{{#if canCombi}}<button type="button" data-action="gwWeaponCombi" data-id="{{id}}" title="Комбиоружие («Сквозь шторм»): подствольный ствол из второго оружия того же класса">Комбиоружие</button>{{/if}}{{/if}}
+                    <button type="button" data-action="gwWeaponTransfer" data-id="{{id}}">Передать</button>
+                    {{#unless originRow}}<button type="button" data-action="gwWeaponDelete" data-id="{{id}}" title="Удалить оружие"><i class="fa-solid fa-trash"></i> Удалить</button>{{/unless}}
+                  </div>
+                </details>
               {{/if}}
             </div>
           </article>

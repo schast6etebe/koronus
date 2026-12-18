@@ -81,6 +81,59 @@ export function propertyMarkup(w) {
     "",
   )}</div><label>Радиус взрыва, м<input name="radius" type="number" min="1" max="999" value="${w.propertyParameters.radius}"></label>${effectiveIds(w).has('proven')?`<label>Проверенное (X) · X<input name="proven" type="number" min="2" max="10" value="${Number(w.propertyParameters.proven)||2}"></label>`:''}${effectiveIds(w).has('overcharge')?`<label>Перегрузка (X) · X<input name="overcharge" type="number" min="1" max="99" value="${Number(w.propertyParameters.overcharge)||6}"></label>`:''}<p>Сбалансированное/Несбалансированное, Точное/Неточное и Надёжное/Ненадёжное исключают друг друга: выбор нового свойства снимает противоположное.</p>${effectiveIds(w).has("flame") && effectiveIds(w).has("blast") ? "<p>Огненное + Взрыв: стрелковая атака по точке, круг взрыва, энергетический урон и поджог. Конус не применяется.</p>" : ""}</div>`;
 }
+/** Подключает кнопки свойств к элементу root: окно целиком или его вкладка. */
+export function bindProperties(actor, id, root) {
+  root.addEventListener("click", async (event) => {
+    const stackBtn = event.target.closest("[data-stack]");
+    if (stackBtn && !stackBtn.disabled && actor.isOwner) {
+      await serial(async () => {
+        const current = record(actor).weapons.find((w) => w.id === id);
+        if (!current) return;
+        const id2 = stackBtn.dataset.stack, next = setPropertyStacks(current, id2, stacksOf(current, id2) + Number(stackBtn.dataset.delta));
+        current.propertyStacks = next.propertyStacks;
+        await saveWeapon(actor, current);
+        const pane = root.closest(".dialog-content") || root.querySelector(".dialog-content"), scroll = pane?.scrollTop || 0;
+        root.querySelector(".kor-weapon-properties").outerHTML = propertyMarkup(current);
+        if (pane) pane.scrollTop = scroll;
+      }).catch((e) => ui.notifications.error(e.message));
+      return;
+    }
+    const button = event.target.closest("[data-property]");
+    if (!button || button.disabled || !actor.isOwner) return;
+    button.disabled = true;
+    try {
+      await serial(async () => {
+        const current = record(actor).weapons.find((w) => w.id === id);
+        if (!current) return;
+        const changed=toggleProperty(
+          current,
+          button.dataset.property,
+        );
+        current.traits=changed.traits;
+        current.gyroStabilized=changed.gyroStabilized;
+        await saveWeapon(actor, current);
+        const pane = root.closest(".dialog-content") || root.querySelector(".dialog-content"),
+          scroll = pane?.scrollTop || 0;
+        root.querySelector(".kor-weapon-properties").outerHTML =
+          propertyMarkup(current);
+        if (pane) pane.scrollTop = scroll;
+      });
+    } catch (e) {
+      ui.notifications.error(e.message);
+    } finally {
+      button.disabled = false;
+    }
+  });
+  root.addEventListener("change", (event) => {
+    if (!['radius','proven','overcharge'].includes(event.target.name) || !actor.isOwner) return;
+    const key=event.target.name,number=Number(event.target.value),limits={radius:[1,999],proven:[2,10],overcharge:[1,99]};
+    serial(async () => {
+      const current = record(actor).weapons.find((w) => w.id === id);
+      current.propertyParameters[key]=Math.max(limits[key][0],Math.min(limits[key][1],Number.isFinite(number)?Math.trunc(number):limits[key][0]));
+      await saveWeapon(actor, current);
+    }).catch((error) => ui.notifications.error(error.message));
+  });
+}
 export function openProperties(actor, id) {
   const w = record(actor).weapons.find((w) => w.id === id);
   if (!w) return;
@@ -88,59 +141,7 @@ export function openProperties(actor, id) {
     ...featureDialog(`Особые свойства · ${w.name}`),
     content: propertyMarkup(w),
     buttons: [{ action: "close", label: "Готово", default: true }],
-    render: (_event, dialog) => {
-      const root = dialog.element;
-      root.addEventListener("click", async (event) => {
-        const stackBtn = event.target.closest("[data-stack]");
-        if (stackBtn && !stackBtn.disabled && actor.isOwner) {
-          await serial(async () => {
-            const current = record(actor).weapons.find((w) => w.id === id);
-            if (!current) return;
-            const id2 = stackBtn.dataset.stack, next = setPropertyStacks(current, id2, stacksOf(current, id2) + Number(stackBtn.dataset.delta));
-            current.propertyStacks = next.propertyStacks;
-            await saveWeapon(actor, current);
-            const pane = root.querySelector(".dialog-content"), scroll = pane?.scrollTop || 0;
-            root.querySelector(".kor-weapon-properties").outerHTML = propertyMarkup(current);
-            if (pane) pane.scrollTop = scroll;
-          }).catch((e) => ui.notifications.error(e.message));
-          return;
-        }
-        const button = event.target.closest("[data-property]");
-        if (!button || button.disabled || !actor.isOwner) return;
-        button.disabled = true;
-        try {
-          await serial(async () => {
-            const current = record(actor).weapons.find((w) => w.id === id);
-            if (!current) return;
-            const changed=toggleProperty(
-              current,
-              button.dataset.property,
-            );
-            current.traits=changed.traits;
-            current.gyroStabilized=changed.gyroStabilized;
-            await saveWeapon(actor, current);
-            const pane = root.querySelector(".dialog-content"),
-              scroll = pane?.scrollTop || 0;
-            root.querySelector(".kor-weapon-properties").outerHTML =
-              propertyMarkup(current);
-            if (pane) pane.scrollTop = scroll;
-          });
-        } catch (e) {
-          ui.notifications.error(e.message);
-        } finally {
-          button.disabled = false;
-        }
-      });
-      root.addEventListener("change", (event) => {
-        if (!['radius','proven','overcharge'].includes(event.target.name) || !actor.isOwner) return;
-        const key=event.target.name,number=Number(event.target.value),limits={radius:[1,999],proven:[2,10],overcharge:[1,99]};
-        serial(async () => {
-          const current = record(actor).weapons.find((w) => w.id === id);
-          current.propertyParameters[key]=Math.max(limits[key][0],Math.min(limits[key][1],Number.isFinite(number)?Math.trunc(number):limits[key][0]));
-          await saveWeapon(actor, current);
-        }).catch((error) => ui.notifications.error(error.message));
-      });
-    },
+    render: (_event, dialog) => bindProperties(actor, id, dialog.element),
   });
 }
 export async function weaponAction(actor, id, action, options={}) {
@@ -148,6 +149,8 @@ export async function weaponAction(actor, id, action, options={}) {
   if (!w) return;
   try {
     if(action==='parry')return await rollManualParry(actor,w);
+    // Быстрая перезарядка с карточки: тип патронов или снаряд уже выбран, окно не нужно.
+    if(action==='reload'&&options.reload)return await request(actor,w,'reload',options.reload);
     if(action==='dualAttack'){
       const {dualWeapons}=await import('./quick-attack.mjs');
       const choices=record(actor).weapons.filter(other=>{try{dualWeapons(actor,w,other);return true;}catch{return false;}});

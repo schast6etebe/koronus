@@ -61,14 +61,14 @@ import {openGearLibrary,manageInventory,editEquipment,openGearFeatures,gearViews
 import {statAdjustment,effectiveArmor,armorBreakdown,effectiveStat,movement,attackGearContext} from '../../features/model.mjs';
 import '../../weapons/runtime.mjs';
 import {hasCombatFormation,requestFormation,requestInitiative,requestJoinCombat} from './initiative.mjs';
-import {openProperties,weaponAction,openConditions} from '../../weapons/ui.mjs';
+import {weaponAction,openConditions} from '../../weapons/ui.mjs';
+import {openWeaponSetup} from '../../weapons/setup-ui.mjs';
 import {openWeaponCatalog} from '../../weapons/catalog-ui.mjs';
 import {manageAmmunition} from '../../weapons/stock-ui.mjs';
-import {openUpgrades} from '../../weapons/upgrades-ui.mjs';
-import {AMMUNITION,ammoChoices,equipAmmunition,specialRoundChoices} from '../../weapons/ammunition.mjs';
-import {reserveCount,stockKey,profileKey,roundsKey} from '../../weapons/stock.mjs';
-import {roundsSummary} from '../../weapons/round-effects.mjs';
+import {AMMUNITION,specialRoundChoices} from '../../weapons/ammunition.mjs';
+import {reserveCount,stockKey} from '../../weapons/stock.mjs';
 import {effectiveWeapon} from '../../weapons/upgrades.mjs';
+import {weaponAmmoView,quickReloadContext,upgradeChips} from '../../weapons/card-model.mjs';
 import {canAct,removeCondition,hasCondition,CONDITIONS} from '../../weapons/states.mjs';
 import {attackProfile,reloadCost} from '../../weapons/rules.mjs';
 import {assigned,openTalents} from '../../core/talents.mjs';
@@ -324,7 +324,7 @@ Hooks.once('init',()=>{
         gwWeaponClearJam:GalacticCharacterSheet.weaponClearJam,
         gwWeaponTraits:GalacticCharacterSheet.weaponTraits,
         gwWeaponUpgrades:GalacticCharacterSheet.weaponUpgrades,
-        gwWeaponAmmo:GalacticCharacterSheet.weaponAmmo,
+        gwWeaponAmmo:GalacticCharacterSheet.weaponAmmo,gwWeaponReload:GalacticCharacterSheet.weaponReload,
         gwWeaponTransfer:GalacticCharacterSheet.weaponTransfer,
         gwWeaponDelete:GalacticCharacterSheet.weaponDelete,
         gwWeaponCombi:GalacticCharacterSheet.weaponCombi,
@@ -381,7 +381,7 @@ Hooks.once('init',()=>{
       const activeCombat=game.combat||null;
       const initiativeCombatant=activeCombat?.combatants?.find(c=>c.actor?.uuid===actor.uuid);
       const inCombat=Boolean(initiativeCombatant);
-      const weaponViews=combat.weapons.map(w=>({...w,stacked:isStackedWeapon(w),stackedLabel:stackedLabel(w),isCombi:isCombi(w),combiUnder:isCombi(w)&&w.combi.role==='under',combiLabel:combiLabel(w),canCombi:!isCombi(w)&&w.kind==='ranged'&&combat.weapons.some(o=>!combineError(w,o)),...actorWeaponProfile(actor,effectiveWeapon(w)),damageType:displayedProfile(w).damageType,isLauncher:w.bookFamily==='launcher',usesAmmunition:w.bookFamily==='launcher'||(w.kind==='ranged'&&!w.grenadeAmmoId&&!w.natural&&specialRoundChoices(w).length>0),hasOvercharge:(w.traits||[]).includes('overcharge'),canSuppress:w.kind==='ranged'&&!!w.modes?.auto&&Number(w.shots?.auto)>0,ammoProfileLabel:AMMUNITION.find(a=>a.id===(w.ammoProfile||w.specialRounds))?.name||'',ammoReserve:reserveCount(combat,stockKey(w)),notes:w.ammoProfile?w.notes.replace('Заполните профиль боеприпаса перед атакой.','').trim():w.notes,
+      const weaponViews=combat.weapons.map(w=>({...w,stacked:isStackedWeapon(w),stackedLabel:stackedLabel(w),isCombi:isCombi(w),combiUnder:isCombi(w)&&w.combi.role==='under',combiLabel:combiLabel(w),canCombi:!isCombi(w)&&w.kind==='ranged'&&combat.weapons.some(o=>!combineError(w,o)),...actorWeaponProfile(actor,effectiveWeapon(w)),damageType:displayedProfile(w).damageType,isLauncher:w.bookFamily==='launcher',usesAmmunition:w.bookFamily==='launcher'||(w.kind==='ranged'&&!w.grenadeAmmoId&&!w.natural&&specialRoundChoices(w).length>0),ammoView:weaponAmmoView(w,combat),upgradeChips:upgradeChips(w),hasOvercharge:(w.traits||[]).includes('overcharge'),canSuppress:w.kind==='ranged'&&!!w.modes?.auto&&Number(w.shots?.auto)>0,ammoProfileLabel:AMMUNITION.find(a=>a.id===(w.ammoProfile||w.specialRounds))?.name||'',ammoReserve:reserveCount(combat,stockKey(w)),notes:w.ammoProfile?w.notes.replace('Заполните профиль боеприпаса перед атакой.','').trim():w.notes,
         cooldownLabel:w.cooldownKind==='overheat'?'Перегрев':'Зарядка',handOptions:weaponHandOptions(w,attackGearContext(actor)),handLabel:!w.equipped?'':weaponHandOptions(w,attackGearContext(actor)).length===0?'Обе руки':w.oneHandedBasic||handsRequired(w,attackGearContext(actor))===1?(w.heldHand==='leftArm'?'Левая рука':'Правая рука'):'Обе руки',derivedTraits:[...(w.equipped&&w.oneHandedBasic&&!(w.upgrades||[]).includes('blackPistolGrip')?[{name:'Взято в одну руку',detail:'Лёгкое оружие держат одной рукой: −20 к стрельбе из него (учитывается само). Пистолетная рукоять или снаряжение для хвата одной рукой снимают штраф.'}]:[]),...(w.kind==='ranged'&&w.weaponClass==='Пистолет'?[{name:'Пистолет',detail:'Пистолетное оружие: держится одной рукой без условий и штрафов; подходит для стрельбы с двух рук.'}]:[])],kindLabel:(displayedProfile(w).hybrid?'Пусковое · огненный взрыв':w.kind==='melee'?'Ближний бой':'Дальний бой')+(w.oneHandedBasic&&w.equipped?' · одной рукой (−20)':''),isRanged:w.kind==='ranged',
         jam:w.quality==='best'?'нет':jamThreshold(w),weightKnown:w.weight!=null,reloadEffective:conflictSafeReload(w),
         selectedTraits:w.traits.map(id=>WEAPON_TRAITS.find(t=>t.id===id)||{id,name:`Прежнее свойство: ${id}`,detail:'Сохранено без изменений; отсутствует в 25 свойствах базовой книги.'}),
@@ -844,37 +844,18 @@ Hooks.once('init',()=>{
     static async weaponClearJam(event,button){
       return weaponAction(this.actor,button.dataset.id,'clearJam');
     }
+    /** Свойства, улучшения и боеприпасы оружия — одно окно, три вкладки. */
     static async weaponTraits(event,button){
       if(!this.isEditable)return;
-      return openProperties(this.actor,button.dataset.id);
+      return openWeaponSetup(this.actor,button.dataset.id,'traits');
     }
     static async weaponUpgrades(event,button){
       if(!this.isEditable)return;
-      return openUpgrades(this.actor,button.dataset.id);
+      return openWeaponSetup(this.actor,button.dataset.id,'upgrades');
     }
     static async weaponAmmo(event,button){
       if(!this.isEditable)return;
-      const data=combatRecord(this.actor),w=data.weapons.find(row=>row.id===button.dataset.id);if(!w)return;
-      if(w.bookFamily!=='launcher'){
-        // 0.116.1: вид патронов для обычного оружия — штатные или особые; смена = перезарядка.
-        const rounds=specialRoundChoices(w),cur=w.specialRounds||'';
-        const list=[['',`Штатные патроны · запас ${reserveCount(data,roundsKey(w))}`,''],...rounds.map(a=>[a.id,`${a.name} · запас ${reserveCount(data,profileKey(a.id))}`,a.notes])];
-        const result=await foundry.applications.api.DialogV2.input({window:{title:`Патроны · ${w.name}`,resizable:true},position:{width:600},
-          content:`<div class="gwcs-formula-dialog"><p>Заряжено ${w.ammo}/${w.ammoMax}: <b>${cleanText(rounds.find(a=>a.id===cur)?.name||'штатные патроны')}</b>. Смена вида — это перезарядка (тратит действие в бою); остаток магазина вернётся в запас. Патроны берутся из «Снаряжение → Боеприпасы».</p>
-          <label>Вид патронов<select name="specialRounds">${list.map(([id,label])=>`<option value="${cleanText(id)}" ${id===cur?'selected':''}>${cleanText(label)}</option>`).join('')}</select></label>
-          <div class="gwcs-muted">${rounds.map(a=>`<p><b>${cleanText(a.name)}</b> (${cleanText(a.availability||'')}): ${cleanText(a.notes)}${roundsSummary(a.id,w.weaponClass)?`<br><i>${cleanText(roundsSummary(a.id,w.weaponClass))}</i>`:''}</p>`).join('')||'<p>Подходящих особых патронов в справочнике нет.</p>'}</div></div>`,
-          ok:{label:'Зарядить'}});
-        if(!result)return;
-        const want=dialogValue(result,'specialRounds')||'';
-        if(want===cur&&w.ammo===w.ammoMax)return ui.notifications.info('Эти патроны уже заряжены, магазин полон.');
-        try{return request(this.actor,w,'reload',{specialRounds:want});}catch(error){return ui.notifications.warn(error.message||String(error));}
-      }
-      const choices=ammoChoices(w);
-      const result=await foundry.applications.api.DialogV2.input({window:{title:`Боеприпас · ${w.name}`,resizable:true},position:{width:590},
-        content:`<p>Заряжено ${w.ammo}/${w.ammoMax}. Выбор следующего снаряда не меняет магазин: после опустошения нажмите «Перезарядить». Боеприпасы должны быть в «Снаряжение → Боеприпасы».</p><label>Снаряд<select name="ammoProfile">${choices.map(a=>`<option value="${a.id}" ${a.id===(w.nextAmmoProfile||w.ammoProfile)?'selected':''}>${cleanText(a.name)} · запас ${reserveCount(data,stockKey(w,a.id))} · ${a.damage} · ББ ${a.pen}${a.radius?` · взрыв ${a.radius} м`:''}</option>`).join('')}</select></label>`,ok:{label:'Выбрать снаряд'}});
-      if(!result)return;
-      try{const ammo=choices.find(a=>a.id===dialogValue(result,'ammoProfile'));if(!ammo)throw Error('Выберите снаряд.');if(w.ammo>0&&w.ammoProfile&&w.ammoProfile!==ammo.id)throw Error('Другой вид снаряда можно зарядить после опустошения магазина.');const next=w.ammo>0?equipAmmunition(w,ammo):{...w,nextAmmoProfile:ammo.id};data.weapons=upsertById(data.weapons,next);await saveCombatRecord(this.actor,data);}
-      catch(error){ui.notifications.warn(error.message||String(error));}
+      return openWeaponSetup(this.actor,button.dataset.id,'ammo');
     }
     static async editXpTotal(){
       if(!this.isEditable)return;
@@ -918,6 +899,13 @@ Hooks.once('init',()=>{
     static async weaponTransfer(event,button){try{return await transferCombatPossession(this.actor,'weapons',button.dataset.id);}catch(error){ui.notifications.warn(error.message||String(error));}}
     static async weaponRoll(event,button){
       return weaponAction(this.actor,button.dataset.id,button.dataset.roll);
+    }
+    /** Перезарядка с карточки: берёт тип патронов или снаряд из выпадающего списка рядом с кнопкой. */
+    static async weaponReload(event,button){
+      const id=button.dataset.id,w=combatRecord(this.actor).weapons.find(row=>row.id===id);
+      if(!w)return;
+      const pick=button.closest('.kor-wc-ammo')?.querySelector('select[data-ammo-pick]');
+      return weaponAction(this.actor,id,'reload',pick?{reload:quickReloadContext(w,pick.value)}:{});
     }
     static async weaponConditions(){return openConditions(this.actor);}
     static async equipmentCategoryClick(event,button){this.equipmentCategory=button.dataset.category;this.render();}

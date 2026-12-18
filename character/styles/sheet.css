@@ -463,3 +463,108 @@
 .kor-fig-preview svg{display:block;width:100%;height:100%}
 .kor-fig-note{margin:8px 0 0;font-size:11px;color:#a9b4ac}
 @media (max-width:760px){.kor-fig-gallery{grid-template-columns:repeat(2,1fr)}}
+/* 0.143.0: карточка оружия — компактная, главное сверху, остальное в «Подробностях» и меню */
+.kor-wc{padding:8px 10px}
+.kor-wc .gwcs-weapon-header{padding:2px 2px 8px}
+.kor-wc .gwcs-weapon-name>i{font-size:22px}
+.kor-wc .gwcs-weapon-name strong{font-size:18px}
+.kor-wc .gwcs-weapon-actions button{min-height:32px!important;padding:5px 10px!important}
+.kor-wc.is-held{border-color:#6fae7c;box-shadow:inset 0 0 14px #0009,0 0 0 1px #2c5238}
+.kor-wc.is-stowed{opacity:.86}
+.kor-wc.is-jammed,.kor-wc.is-destroyed{border-color:#a04545}
+.kor-wc-status{display:flex;flex-wrap:wrap;gap:5px;padding:7px 2px 0}
+.kor-wc-tag{font-size:10.5px;line-height:1.4;padding:2px 8px;border-radius:9px;border:1px solid #6d6046;color:#b6aa88;background:#171a18}
+.kor-wc-tag.ok{color:#c8ffd7;border-color:#4f8a5f;background:#1c3326}
+.kor-wc-tag.warn{color:#f1d28a;border-color:#8a6d2c;background:#262010}
+.kor-wc-tag.bad{color:#ffb5aa;border-color:#a2423b;background:#2a1211}
+.kor-wc-key{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;padding:8px 0 6px}
+.kor-wc-key>div{display:flex;flex-direction:column;gap:2px;padding:5px 8px;min-width:0;background:#1b2020;border:1px solid #4a4a3a;border-radius:3px}
+.kor-wc-key small{font-size:9px;letter-spacing:.06em;color:#b6aa88;text-transform:uppercase}
+.kor-wc-key b{font-size:14px;font-weight:600;color:#f1dba2;overflow-wrap:anywhere;line-height:1.25}
+.kor-wc-ammo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 7px;margin:0 0 6px;background:#161b1a;border:1px solid #4a4a3a;border-radius:3px}
+.kor-wc-meter{position:relative;flex:1 1 110px;min-width:90px;height:22px;background:#0c0f0f;border:1px solid #6d5a36;border-radius:3px;overflow:hidden}
+.kor-wc-meter i{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(90deg,#3f7d55,#6fae7c)}
+.kor-wc-meter span{position:relative;display:block;text-align:center;line-height:20px;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
+.kor-wc-ammo.low .kor-wc-meter i{background:linear-gradient(90deg,#8a6a2a,#c9964e)}
+.kor-wc-ammo.empty .kor-wc-meter{border-color:#a04545}
+.kor-wc-reserve{font-size:11px;color:#b6aa88;white-space:nowrap}.kor-wc-reserve b{color:#eed5a0}
+.kor-wc-ammo select{flex:1 1 170px;min-width:0;max-width:100%;height:26px;font-size:11px;color:#e8d8b5;background:#1d2322;border:1px solid #6a5a3a}
+.kor-wc-ammo select option{background:#1d2322;color:#e8d8b5}
+.kor-wc-ammo select option:disabled{color:#7b7460}
+.kor-wc-loaded{font-size:11px;color:#9fd2a4}
+.kor-wc-ammo button{font-size:11px!important;min-height:26px!important;padding:3px 9px!important;color:#f1dbab!important;background:#382f22!important;border:1px solid #a47e46!important}
+.kor-wc-ammo button i{margin-right:4px}
+.gwcs-weapon-traits>span.kor-wc-upgrade{border-color:#4f9fb3;color:#bfe8f3;background:#12303a}
+.kor-wc-upgrade i{font-size:9px;margin-right:3px}
+.kor-wc-more{margin:2px 0 4px;border-top:1px solid #4a4333}
+.kor-wc-more>summary{cursor:pointer;font-size:11px;color:#c3a16a;padding:5px 2px}
+.kor-wc-more .gwcs-weapon-stats{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));padding:2px 0 6px}
+.kor-wc-more .gwcs-weapon-stats small{min-height:0}
+.kor-wc .gwcs-combat-card-footer{align-items:center}
+.kor-wc-menu>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:28px;min-width:32px;padding:0 9px;font-size:12px;color:#f1dbab;background:#382f22;border:1px solid #a47e46}
+.kor-wc-menu>summary::-webkit-details-marker{display:none}
+.kor-wc-menu[open]{flex-basis:100%}
+.kor-wc-menu-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+/* 0.143.0: общее окно оружия — вкладки «Свойства», «Улучшения», «Боеприпасы» */
+.kor-setup-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.kor-setup-tabs button{flex:1 1 130px;padding:8px 10px;font-size:13px;color:#d8c9a6;background:#22292b;border:1px solid #4e5050;cursor:pointer}
+.kor-setup-tabs button[aria-pressed="true"]{color:#ffe6a1;border-color:#d9af5c;background:#504126}
+.kor-setup-tabs button i{margin-right:6px}
+.kor-setup-filter{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.kor-setup-filter input[type="search"]{flex:1 1 200px;min-width:0}
+.kor-setup-filter label{display:flex;gap:5px;align-items:center;font-size:12px;color:#b6aa88;white-space:nowrap}
+.kor-setup [data-setup-pane][hidden]{display:none}
+.kor-setup .kor-property-grid>[hidden]{display:none}
+.kor-setup-hint{margin:0 0 10px;font-size:12px;line-height:1.5;color:#c7bca0}
+.kor-setup-ammo-list{display:flex;flex-direction:column;gap:6px}
+.kor-setup-ammo-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 10px;background:#1b2020;border:1px solid #4a4a3a;border-radius:3px}
+.kor-setup-ammo-row.loaded{border-color:#4f8a5f;background:#1c3326}
+.kor-setup-ammo-row.selected{border-color:#d9af5c}
+.kor-setup-ammo-row.empty:not(.loaded){opacity:.7}
+.kor-setup-ammo-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.kor-setup-ammo-main b{font-size:14px;color:#f1dba2;overflow-wrap:anywhere}
+.kor-setup-ammo-main span{font-size:11px;color:#b6aa88}
+.kor-setup-ammo-main em{font-style:normal;color:#9fd2a4}
+.kor-setup-ammo-info{grid-column:1/-1;font-size:11px;color:#c7bca0}
+.kor-setup-ammo-info summary{cursor:pointer;color:#c3a16a}
+.kor-setup-ammo-info p{margin:4px 0 0;line-height:1.45}
+.kor-setup-ammo-actions{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;grid-column:2;grid-row:1}
+.kor-setup-ammo-actions button{font-size:12px;padding:5px 10px;color:#f1dbab;background:#382f22;border:1px solid #a47e46;cursor:pointer}
+.kor-setup-ammo-actions button:disabled{opacity:.45;cursor:not-allowed}
+.kor-setup-ammo-actions button i{margin-right:4px}
+/* 0.143.0: каталог оружия — фильтры, список и предпросмотр */
+.kor-wcat{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(250px,1fr);gap:12px;height:100%;min-height:0}
+.kor-wcat-left{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.kor-wcat-left input[type="search"]{width:100%}
+.kor-wcat-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:center}
+.kor-wcat-filters select{min-width:0;width:100%;font-size:12px;color:#e8d8b5;background:#1d2322;border:1px solid #6a5a3a}
+.kor-wcat-filters select option{background:#1d2322;color:#e8d8b5}
+.kor-wcat-filters label{display:flex;gap:5px;align-items:center;font-size:12px;color:#b6aa88}
+.kor-wcat-filters button{font-size:12px;padding:3px 8px;color:#efd4a2;background:#382f22;border:1px solid #a47e46;cursor:pointer}
+.kor-wcat-count{margin:0;font-size:11px;color:#b6aa88}
+.kor-wcat-list{flex:1 1 auto;min-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding:3px;scrollbar-color:#9e7139 #16120c;border:1px solid #3d3a2c;background:#11140f}
+.kor-wcat-row{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;padding:6px 8px;text-align:left;color:#e1ceb0;background:#1b2020;border:1px solid #3d3a2c;cursor:pointer;flex:none;height:auto}
+.kor-wcat-row:hover{border-color:#a47e46}
+.kor-wcat-row.selected{border-color:#d9af5c;background:#3a3020}
+.kor-wcat-row b{font-size:13px;padding-right:62px;overflow-wrap:anywhere}
+.kor-wcat-row small{font-size:11px;color:#b6aa88}
+.kor-wcat-row em{position:absolute;right:8px;top:6px;font-style:normal;font-size:10px;padding:1px 7px;border-radius:9px;color:#c8ffd7;background:#1c3326;border:1px solid #4f8a5f}
+.kor-wcat-empty,.kor-wcat-hint{margin:10px;font-size:12px;color:#b6aa88;line-height:1.5}
+.kor-wcat-custom{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 10px;text-align:left;cursor:pointer;border:1px dashed #b9924e;background:#26231d;color:#e1ceb0;height:auto}
+.kor-wcat-custom small{opacity:.75}
+.kor-wcat-preview{min-width:0;overflow-y:auto;padding:10px 12px;border:1px solid #4a4333;background:#171d20;color:#ddd5c3;scrollbar-color:#9e7139 #16120c}
+.kor-wcat-preview h4{margin:0 0 2px;font-size:17px;color:#f3da9d;font-family:Georgia,serif}
+.kor-wcat-meta{margin:2px 0;font-size:12px;color:#c7bca0}
+.kor-wcat-source{margin:2px 0 8px;font-size:11px;color:#8f9a92}
+.kor-wcat-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0 0 8px}
+.kor-wcat-stats>div{padding:5px 8px;background:#1b2020;border:1px solid #4a4a3a;border-radius:3px}
+.kor-wcat-stats dt{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:#b6aa88}
+.kor-wcat-stats dd{margin:1px 0 0;font-size:14px;color:#f1dba2;overflow-wrap:anywhere}
+.kor-wcat-traits{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}
+.kor-wcat-traits span{font-size:11px;padding:3px 8px;border:1px solid #a17840;background:#4b3721;color:#ffe0a5;border-radius:4px}
+.kor-wcat-notes{margin:6px 0;font-size:11.5px;line-height:1.5;color:#c7bca0}
+.kor-wcat-add{display:flex;gap:10px;align-items:center;margin-top:10px}
+.kor-wcat-add button{padding:7px 14px;font-size:13px;color:#efd4a2;background:linear-gradient(#624929,#241b16);border:2px ridge #b18b4d;cursor:pointer}
+.kor-wcat-add button:disabled{opacity:.5}
+.kor-wcat-add span{font-size:11px;color:#9fd2a4}
+@media (max-width:760px){.kor-wcat{grid-template-columns:1fr}}

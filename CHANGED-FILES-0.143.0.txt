@@ -1,0 +1,14 @@
+CHANGED-FILES-0.143.0.txt
+IMPLEMENTATION-0.143.0.md
+character/scripts/main.mjs
+character/styles/sheet.css
+character/templates/sheet.hbs
+system.json
+tests/weapon-card-0143.test.mjs
+weapons/card-model.mjs
+weapons/catalog-model.mjs
+weapons/catalog-ui.mjs
+weapons/setup-markup.mjs
+weapons/setup-ui.mjs
+weapons/ui.mjs
+weapons/upgrades-ui.mjs
