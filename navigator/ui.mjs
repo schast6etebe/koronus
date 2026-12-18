@@ -1,5 +1,6 @@
 import {NAVIGATOR_POWERS,NAVIGATOR_BY_ID,navigatorMutationAt} from './catalog.mjs';
 import './runtime.mjs';
+import {navigatorIcon,BOOK_LABELS} from './icons.mjs';
 import {effectiveStat} from '../features/model.mjs';
 import {test} from '../core/rules.mjs';
 import {spendAction} from '../weapons/runtime.mjs';
@@ -12,16 +13,27 @@ export {navigatorAllowed,navigatorView} from './view.mjs';
 import {navigatorAllowed,navigatorView,ranks} from './view.mjs';
 export async function navigatorLibrary(actor){
  if(!navigatorAllowed(actor))throw Error('Силы навигатора доступны при наличии таланта «Сила навигатора» или рода занятий «Навигатор».');
- const known=new Set(navigatorView(actor).map(p=>p.id));
- return foundry.applications.api.DialogV2.wait({window:{title:'Силы навигатора',resizable:true},position:{width:720,height:680},
-  content:`<div class="kor-navigator-library"><p>Силы главы VII базовой книги, «Сквозь шторм» и «Руководства по силам Варпа в пространстве Коронус». Действия на борту доступны каждому навигатору без изучения. При изучении бросается Выносливость +10 против мутации. Стоимость ОО запишите в журнале.</p><input type="search" data-navigator-search placeholder="Найти силу по названию или эффекту"><div class="kor-navigator-list">${NAVIGATOR_POWERS.filter(p=>!known.has(p.id)&&!p.ship).map(p=>`<button type="button" data-navigator-learn="${p.id}" data-search="${esc((p.name+' '+p.description).toLocaleLowerCase('ru'))}"><strong>${esc(p.name)}</strong><small>${p.book==='storm'?'«Сквозь шторм»':p.book==='navis'?'«Руководство по силам Варпа»':'Базовая книга'} · ${p.stat==='wp'?'Сила воли':'Восприятие'} · ${p.action==='full'?'полное действие':p.action==='free'?'свободное действие':'частичное действие'}</small><span>${esc(p.description)}</span></button>`).join('')||'<p>Все силы уже изучены.</p>'}</div></div>`,
+ const powers=NAVIGATOR_POWERS.filter(p=>!p.ship),state={selected:null,query:''};
+ const ACT={full:'полное действие',free:'свободное действие',half:'частичное действие'};
+ return foundry.applications.api.DialogV2.wait({window:{title:'Силы навигатора',resizable:true},position:{width:860,height:640},
+  content:`<div class="kor-navigator-library"><p class="kor-pt-hint">Силы главы VII базовой книги, «Сквозь шторм» и «Руководства по силам Варпа». Действия на борту доступны каждому навигатору без изучения. При изучении бросается Выносливость +10 против мутации; стоимость ОО запишите в журнале.</p><div class="kor-pt"><div class="kor-pt-main"><label class="kor-pt-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" data-nav-search placeholder="Найти силу по названию или эффекту"></label><div data-nav-body class="kor-nav-body"></div></div><aside class="kor-pt-info" data-nav-info></aside></div></div>`,
   buttons:[{action:'close',label:'Закрыть',default:true}],render:(_event,dialog)=>{
-   const root=dialog.element,input=root.querySelector('[data-navigator-search]');
-   input.addEventListener('input',()=>{const query=input.value.trim().toLocaleLowerCase('ru');for(const row of root.querySelectorAll('[data-navigator-learn]'))row.hidden=!row.dataset.search.includes(query);});
-   root.addEventListener('click',async event=>{const row=event.target.closest('[data-navigator-learn]');if(!row||row.disabled)return;row.disabled=true;
-    try{const id=row.dataset.navigatorLearn;if(!NAVIGATOR_BY_ID[id]||navigatorView(actor).some(p=>p.id===id))throw Error('Сила уже изучена или не найдена.');await navigatorMutationCheck(actor,NAVIGATOR_BY_ID[id].name);await actor.update({[`flags.koronus.navigatorPowers.${id}`]:{id,rank:1}});await dialog.close();}
-    catch(error){row.disabled=false;ui.notifications.warn(error.message||String(error));}
+   const root=dialog.element,input=root.querySelector('[data-nav-search]'),body=root.querySelector('[data-nav-body]'),info=root.querySelector('[data-nav-info]');
+   const known=()=>new Set(navigatorView(actor).map(p=>p.id));
+   const tile=(p,k)=>`<button type="button" class="kor-pt-node${k.has(p.id)?' known':''}${p.id===state.selected?' sel':''}" data-nav-power="${p.id}" title="${esc(p.name)}"><span class="kor-pt-ico"><i class="fa-solid ${navigatorIcon(p)}"></i>${k.has(p.id)?'<i class="fa-solid fa-circle-check kor-pt-ok"></i>':''}</span><b>${esc(p.name)}</b></button>`;
+   const drawBody=()=>{const k=known(),q=state.query.toLocaleLowerCase('ru').split(/\s+/).filter(Boolean),list=powers.filter(p=>{const t=(p.name+' '+p.description).toLocaleLowerCase('ru');return q.every(w=>t.includes(w));});
+    body.innerHTML=Object.entries(BOOK_LABELS).map(([book,label])=>{const items=list.filter(p=>p.book===book);return items.length?`<h4 class="kor-nav-book">${esc(label)}</h4><div class="kor-pt-results">${items.map(p=>tile(p,k)).join('')}</div>`:'';}).join('')||'<p class="kor-pt-hint">Ничего не найдено.</p>';};
+   const drawInfo=()=>{const p=NAVIGATOR_BY_ID[state.selected];if(!p){info.innerHTML='<p class="kor-pt-hint">Нажмите на силу, чтобы увидеть описание.</p>';return;}
+    const has=known().has(p.id);info.innerHTML=`<h4><span class="kor-pt-ico"><i class="fa-solid ${navigatorIcon(p)}"></i></span> ${esc(p.name)}</h4><p class="kor-pt-meta">${esc(BOOK_LABELS[p.book]||'')} · ${p.stat==='wp'?'Сила воли':p.stat==='int'?'Интеллект':'Восприятие'} · ${ACT[p.action]||ACT.half}</p><p>${esc(p.description)}</p><button type="button" class="kor-pt-learn" data-nav-learn ${has?'disabled':''}>${has?'Уже изучена':'Изучить'}</button>`;};
+   const redraw=()=>{drawBody();drawInfo();};
+   input.addEventListener('input',()=>{state.query=input.value.trim();drawBody();});
+   root.addEventListener('click',async event=>{
+    const tileEl=event.target.closest('[data-nav-power]');if(tileEl){state.selected=tileEl.dataset.navPower;redraw();return;}
+    const btn=event.target.closest('[data-nav-learn]');if(!btn||btn.disabled)return;btn.disabled=true;
+    try{const id=state.selected;if(!NAVIGATOR_BY_ID[id]||known().has(id))throw Error('Сила уже изучена или не найдена.');await navigatorMutationCheck(actor,NAVIGATOR_BY_ID[id].name);await actor.update({[`flags.koronus.navigatorPowers.${id}`]:{id,rank:1}});await dialog.close();}
+    catch(error){btn.disabled=false;ui.notifications.warn(error.message||String(error));}
    });
+   redraw();
   }});
 }
 export async function navigatorUpgrade(actor,id){

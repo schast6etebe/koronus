@@ -636,3 +636,5 @@
 .kor-pt-learn{width:100%;margin-top:6px;cursor:pointer}
 @media (max-width:760px){.kor-pt{grid-template-columns:1fr}.kor-pt-info{position:static}}
 .kor-pt-body{min-width:0}.kor-pt-info{max-width:270px}
+/* 0.148.1: силы навигатора */
+.kor-navigator-library{display:flex;flex-direction:column;gap:6px;max-height:none}.kor-nav-body{overflow-y:auto;max-height:480px;padding-right:4px}.kor-nav-book{margin:8px 0 6px;color:#e6c36a;font-size:12px;border-bottom:1px solid #3d4a44}

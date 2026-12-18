@@ -1,0 +1,5 @@
+// Значки сил навигатора: по названию, иначе по способу действия (mode). Чистая функция.
+const BY_ID = {tides:'fa-hourglass-half',abyss:'fa-eye',voidWatcher:'fa-binoculars',cloud:'fa-smog',lidless:'fa-eye',course:'fa-route',foreshadow:'fa-hourglass-start',tracks:'fa-shoe-prints',gaze:'fa-bullseye',disrupt:'fa-bolt',wake:'fa-eraser',corrupt:'fa-skull',redTide:'fa-droplet',refresh:'fa-heart-pulse',deck:'fa-layer-group',husk:'fa-skull-crossbones',stupefy:'fa-ghost',immolate:'fa-fire',inward:'fa-spa',evilEye:'fa-eye-low-vision',watcher:'fa-user-secret',vigil:'fa-tower-observation',pass:'fa-shield-halved',visions:'fa-dungeon',oblivion:'fa-eye-slash',seekPath:'fa-compass',doldrums:'fa-wind',ebb:'fa-water'};
+const BY_MODE = {area:'fa-circle-dot',cone:'fa-fire',target:'fa-bullseye',self:'fa-user',move:'fa-route',space:'fa-rocket',info:'fa-magnifying-glass'};
+export const navigatorIcon = p => BY_ID[p?.id] || BY_MODE[p?.mode] || 'fa-eye';
+export const BOOK_LABELS = Object.freeze({core:'Базовая книга',storm:'«Сквозь шторм»',navis:'«Руководство по силам Варпа»'});
