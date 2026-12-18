@@ -1,5 +1,6 @@
 import {disciplineSourceText,powerSourceText} from './discipline-sources.mjs';
 import {mountPsychicTree} from './tree-ui.mjs';
+import {disciplineIcon} from './tree-model.mjs';
 import {confirmedOriginChoice} from '../origins/catalog.mjs';
 import {
   POWERS,
@@ -407,15 +408,10 @@ export async function profileDialog(a) {
   const cfg = psychicProfile(a),
     r = await foundry.applications.api.DialogV2.input({
       ...featureDialog("Профиль псайкера"),
-      content: `<div class="kor-psy-panel">${cfg.nature === "waaagh" ? "<p><b>Сила войны!</b> Природа чудилы задаётся карьерой или талантом: скованная мощь и нажим недоступны, дубли бросаются по «Странностям» и «Головотряскам». Дисциплина «Война!» открыта автоматически.</p>" : ""}${select("nature", "Природа", cfg.nature === "unbound" ? { unbound: "Несвязанный", bound: "Связанный" } : { bound: "Связанный", unbound: "Несвязанный" })}${check("soulBound", "Связывание душ с Императором", cfg.soulBound)}${Object.entries(
-        DISCIPLINES,
-      )
-        .map(([k, n]) =>
-          check("discipline:" + k, n, cfg.disciplines.includes(k)),
-        )
-        .join(
-          "",
-        )}${check('theosophyMastery','Ведущий назначил постижение Теософамии после всех семи известных приёмов',cfg.theosophyMastery)}${number("ratingBonus", "Дополнительный бонус ПР (применяется наибольший)", cfg.ratingBonus)}${number("focusModifier", "Модификатор сотворения от талантов / особенностей", cfg.focusModifier)}${number("phenomenaModifier", "Поправка феноменов", cfg.phenomenaModifier)}${number("perilsModifier", "Поправка прорывов", cfg.perilsModifier)}</div>`,
+      content: `<div class="kor-psy-panel kor-pf">${cfg.nature === "waaagh" ? "<p><b>Сила войны!</b> Природа чудилы задаётся карьерой или талантом: скованная мощь и нажим недоступны, дубли бросаются по «Странностям» и «Головотряскам». Дисциплина «Война!» открыта автоматически.</p>" : ""}
+        <section class="kor-pf-sec"><h4><i class="fa-solid fa-dna"></i> Природа силы</h4><div class="kor-pf-row">${select("nature", "Природа", cfg.nature === "unbound" ? { unbound: "Несвязанный", bound: "Связанный" } : { bound: "Связанный", unbound: "Несвязанный" })}${check("soulBound", "Связывание душ с Императором", cfg.soulBound)}</div></section>
+        <section class="kor-pf-sec"><h4><i class="fa-solid fa-layer-group"></i> Открытые дисциплины</h4><div class="kor-pf-discs">${Object.entries(DISCIPLINES).map(([k, n]) => `<label class="kor-pf-disc" title="${esc(n)}"><input type="checkbox" name="discipline:${k}" ${cfg.disciplines.includes(k) ? "checked" : ""}><span class="kor-pt-ico"><i class="fa-solid ${disciplineIcon(k)}"></i></span><b>${esc(n)}</b></label>`).join("")}</div>${check('theosophyMastery','Ведущий назначил постижение Теософии после всех семи известных приёмов',cfg.theosophyMastery)}</section>
+        <section class="kor-pf-sec"><h4><i class="fa-solid fa-sliders"></i> Поправки</h4><div class="kor-pf-nums">${number("ratingBonus", "Доп. бонус ПР (применяется наибольший)", cfg.ratingBonus)}${number("focusModifier", "Сотворение: от талантов и особенностей", cfg.focusModifier)}${number("phenomenaModifier", "Поправка феноменов", cfg.phenomenaModifier)}${number("perilsModifier", "Поправка прорывов", cfg.perilsModifier)}</div></section></div>`,
       ok: { label: "Сохранить" },
     });
   if (!r) return;

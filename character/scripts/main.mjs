@@ -1,4 +1,6 @@
 import {actorWeaponProfile} from '../../weapons/actor-profile.mjs';
+import {powerIcon} from '../../psychic/tree-model.mjs';
+import {navigatorIcon} from '../../navigator/icons.mjs';
 import {OWN_STATS,readOwnSkills,addOwnSkill,setOwnStage,removeOwnSkill,ownSkillModifier,ownStageLabel} from './custom-skills.mjs';
 import {ORGANIC_CHOICES} from '../../talents/expansion.mjs';
 /** «Органическая машина»: сколько рангов, что уже выбрано, что осталось (без повторов). */
@@ -463,8 +465,8 @@ Hooks.once('init',()=>{
           reason:t.id==='psychic'&&(Number(system.psy?.rating)||0)<1?'Псайкана недоступна: у персонажа нет даже 1 пси-рейтинга.':t.id==='navigator'&&!navigatorAllowed(actor)?'Нужен род занятий «Навигатор» или талант «Сила навигатора».':null})),
         isOverview:this.activeTab==='overview',isSkills:this.activeTab==='skills',
         isCombat:this.activeTab==='combat',isTalents:this.activeTab==='talents',
-        psychic:(()=>{const view=psychicView(this.actor);return {...view,items:view.items.filter(i=>!i.navigator)};})(),psychicLocked:(Number(system.psy?.rating)||0)<1,
-        navigatorPowers:navigatorView(actor),navigatorMutations:actor.getFlag(MOD,'navigatorMutations')||[],
+        psychic:(()=>{const view=psychicView(this.actor);return {...view,items:view.items.filter(i=>!i.navigator).map(i=>({...i,icon:powerIcon({name:i.name})}))};})(),psychicLocked:(Number(system.psy?.rating)||0)<1,
+        navigatorPowers:navigatorView(actor).map(p=>({...p,icon:navigatorIcon(p),pips:[1,2,3].map(n=>({on:n<=p.rank}))})),navigatorMutations:actor.getFlag(MOD,'navigatorMutations')||[],
         isGM:game.user.isGM,gmMode:gmMode(),isPsychic:this.activeTab==='psychic',isNavigator:this.activeTab==='navigator',isJournal:this.activeTab==='journal',
         showDynasty:Boolean(dynastyModule?.active&&dynastyModule.api?.open),
         hasSkills:skills.length>0,

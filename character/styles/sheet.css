@@ -638,3 +638,24 @@
 .kor-pt-body{min-width:0}.kor-pt-info{max-width:270px}
 /* 0.148.1: силы навигатора */
 .kor-navigator-library{display:flex;flex-direction:column;gap:6px;max-height:none}.kor-nav-body{overflow-y:auto;max-height:480px;padding-right:4px}.kor-nav-book{margin:8px 0 6px;color:#e6c36a;font-size:12px;border-bottom:1px solid #3d4a44}
+/* 0.149.0: редизайн разделов псайкера и навигатора */
+.kor-px-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.kor-px-head h3{margin:0}.kor-px-head h3 i{margin-right:6px}
+.kor-px-metrics{display:flex;gap:8px}.kor-px-m{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;min-width:104px;padding:5px 10px;border:1px solid #6d5a33;border-radius:6px;background:#12181a;color:#f0e6c8}
+.kor-px-m i{grid-row:1/3;font-size:20px;color:#e0b45c;filter:drop-shadow(0 0 4px #e0b45c)}.kor-px-m b{font-size:20px;line-height:1}.kor-px-m span{font-size:10.5px;opacity:.75}
+.kor-px-actions{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.kor-px-actions button{width:auto;height:auto;padding:6px 12px;cursor:pointer}.kor-px-actions button.warn{border-color:#b04a38}
+.kor-px-chip{margin:6px 0;padding:5px 9px;border-left:4px solid #d08a00;border-radius:3px;background:rgba(240,190,80,.15);font-size:12px}.kor-px-chip i{margin-right:6px}
+.kor-px-acc{display:grid;gap:4px;margin:6px 0}.kor-px-acc details{border:1px solid rgba(60,40,20,.35);border-radius:4px;padding:3px 8px;background:rgba(255,255,255,.3)}.kor-px-acc summary{cursor:pointer;font-weight:600}.kor-px-acc summary i{width:18px;color:#7a5a22}
+.kor-px-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:7px;margin-top:6px}
+.kor-px-card{display:flex;align-items:center;gap:10px;padding:7px 9px;border:1px solid currentColor;border-left-width:5px;border-color:#6d5a33;border-radius:4px;background:rgba(255,255,255,.35)}.kor-px-card.active{border-color:#2f7d3a;background:rgba(80,160,100,.14)}
+.kor-px-card .kor-tal-icon{width:44px;height:44px;font-size:22px}
+.kor-px-body{flex:1;min-width:0}.kor-px-body b{display:block;font-size:13.5px}.kor-px-body small{display:block;font-size:11px;opacity:.8;line-height:1.3}
+.kor-px-btns{display:flex;flex-direction:column;gap:4px}.kor-px-btns button{width:auto;height:auto;padding:4px 9px;font-size:11.5px;cursor:pointer;white-space:nowrap}
+.kor-px-pips{margin-left:6px;font-size:7px;vertical-align:middle;color:#b8862b}.kor-px-pips i{margin-right:2px}.kor-px-pips i.off{opacity:.25}
+.kor-px-empty{opacity:.7;font-size:12px;margin:4px}
+/* профиль псайкера */
+.kor-pf{display:grid;gap:10px}.kor-pf-sec{padding:9px 11px;border:1px solid #6d5a33;border-radius:6px;background:#12181a}.kor-pf-sec h4{margin:0 0 8px;color:#e0b45c;font-size:12.5px}.kor-pf-sec h4 i{margin-right:6px}
+.kor-pf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}.kor-pf-nums{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kor-pf-nums label,.kor-pf-row label{display:flex;flex-direction:column;gap:3px;font-size:11.5px}
+.kor-pf-discs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-bottom:8px}
+.kor-pf-disc{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 3px;border:1px solid #3d4a44;border-radius:6px;cursor:pointer;text-align:center;opacity:.6}.kor-pf-disc b{font-size:11px}
+.kor-pf-disc input{position:absolute;opacity:0;pointer-events:none}.kor-pf-disc:has(input:checked){opacity:1;border-color:#7fe0a0;background:#1b2124}.kor-pf-disc:has(input:checked) .kor-pt-ico{--c:#7fe0a0}.kor-pf-disc:has(input:focus-visible){outline:2px solid #e0b45c}
+.kor-pf-disc .kor-pt-ico{width:40px;height:40px;font-size:19px}
