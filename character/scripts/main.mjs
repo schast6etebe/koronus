@@ -1,4 +1,6 @@
 import {actorWeaponProfile} from '../../weapons/actor-profile.mjs';
+import {skillIcon} from '../../features/skill-icon.mjs';
+const withSkillIcons=rows=>rows.map(r=>({...r,icon:skillIcon(r.name)}));
 import {powerIcon} from '../../psychic/tree-model.mjs';
 import {navigatorIcon} from '../../navigator/icons.mjs';
 import {OWN_STATS,readOwnSkills,addOwnSkill,setOwnStage,removeOwnSkill,ownSkillModifier,ownStageLabel} from './custom-skills.mjs';
@@ -281,6 +283,7 @@ Hooks.once('init',()=>{
         gwDynasty:GalacticCharacterSheet.openDynasty,
         gwSaveNotes:GalacticCharacterSheet.saveNotes,
         gwAvatar:GalacticCharacterSheet.changeAvatar,
+        gwTokenLib:async function(){try{return await (await import('../../tokens/library.mjs')).openTokenLibrary({actor:this.actor});}catch(e){ui.notifications.warn(e.message||String(e));}},
         gwSaveField:GalacticCharacterSheet.saveField,
         gwDeathCheck:GalacticCharacterSheet.deathCheck,
         gwBleeding:GalacticCharacterSheet.toggleBleeding,
@@ -342,7 +345,7 @@ Hooks.once('init',()=>{
         gwEquipmentCategory:GalacticCharacterSheet.equipmentCategoryClick,gwAmmunitionManage:GalacticCharacterSheet.ammunitionManage,gwInventoryManage:GalacticCharacterSheet.inventoryManage,gwCyberAdd:GalacticCharacterSheet.cyberAdd,gwCyberEdit:GalacticCharacterSheet.cyberEdit,gwCyberAction:GalacticCharacterSheet.cyberAction,gwCyberContext:GalacticCharacterSheet.cyberContext,gwGearAction:GalacticCharacterSheet.gearAction,gwGearControl:GalacticCharacterSheet.gearControl,
         gwItemTraits:GalacticCharacterSheet.combatItemTraits,
         gwItemDelete:GalacticCharacterSheet.combatItemDelete,
-        gwArmorCatalogue:GalacticCharacterSheet.armorCatalogue,gwArmorItemAction:GalacticCharacterSheet.armorItemAction,gwArmorEdit:GalacticCharacterSheet.armorEdit,gwFigureStyle:GalacticCharacterSheet.figureStyleDialog,
+        gwArmorCatalogue:GalacticCharacterSheet.armorCatalogue,gwArmorItemAction:GalacticCharacterSheet.armorItemAction,gwArmorEdit:GalacticCharacterSheet.armorEdit,
         gwFieldEdit:GalacticCharacterSheet.fieldEdit,gwFieldCatalog:GalacticCharacterSheet.fieldCatalog,gwFieldTransfer:GalacticCharacterSheet.fieldTransfer,gwCritical:GalacticCharacterSheet.criticalStep,gwManualHit:GalacticCharacterSheet.manualHit,gwRitualHuman:GalacticCharacterSheet.ritualHuman,gwXenos:GalacticCharacterSheet.xenos
       }
     };
@@ -435,12 +438,12 @@ Hooks.once('init',()=>{
         xpUsed:Number(system.experience?.used)||0,isWeirdboy:xenosCareer(actor)==='Чудила',altRanks:altRanksOf(actor).map(x=>({rank:x.rank,name:ALT_RANK_BY_ID[x.id].name})),elitePackages:elitesOf(actor).map(x=>({id:x.id,name:ELITE_BY_ID[x.id].name+(x.spec?` (${x.spec})`:'')})),organicMachine:organicContext(actor),xpRank:rankForXp(Number(system.experience?.used)||0),xpRanks:rankGroups(actor),
         originWoundsReady:!!xenosCareer(actor)||originChoice(actor,'homeWorld') in HOME_WOUND_BONUS||owPath(actor)&&!!originChoice(actor,'owHome'),
         carry:carriedWeight(actor),
-        skillsOne:catalogRows(skills,'basic'), skillsTwo:catalogRows(skills,'advanced'),
-        skillsExtra:catalogRows(skills,'other'),skillsCore:[...catalogRows(skills,'basic'),...catalogRows(skills,'advanced')],
-        ...(()=>{const own=readOwnSkills(actor.getFlag(MOD,'customSkills')).map(o=>{const v=stats.find(x=>x.id===o.stat);const mod=ownSkillModifier(o,v?.value);return {...o,statShort:v?.short||o.stat,value:mod==null?'—':(Number(v?.value)||0)+mod,canRoll:mod!=null,stageLabel:ownStageLabel(o),pips:skillPips(o.stage,!o.advanced)};});return {ownCore:own.filter(o=>o.section==='core'),ownExtra:own.filter(o=>o.section==='extra')};})(),
+        skillsOne:withSkillIcons(catalogRows(skills,'basic')), skillsTwo:withSkillIcons(catalogRows(skills,'advanced')),
+        skillsExtra:withSkillIcons(catalogRows(skills,'other')),skillsCore:withSkillIcons([...catalogRows(skills,'basic'),...catalogRows(skills,'advanced')]),
+        ...(()=>{const own=readOwnSkills(actor.getFlag(MOD,'customSkills')).map(o=>{const v=stats.find(x=>x.id===o.stat);const mod=ownSkillModifier(o,v?.value);return {...o,icon:skillIcon(o.name),statShort:v?.short||o.stat,value:mod==null?'—':(Number(v?.value)||0)+mod,canRoll:mod!=null,stageLabel:ownStageLabel(o),pips:skillPips(o.stage,!o.advanced)};});return {ownCore:own.filter(o=>o.section==='core'),ownExtra:own.filter(o=>o.section==='extra')};})(),
         statSet:stats.filter(s=>s.available),
         combat,weaponViews,equipmentMovement:movement(actor),gearViews:equipmentViews(actor),cyberViews:gearViews('cyber'),
-        armorViews,armorInventory:armorInventory(actor),armorFigure:armorFigure(armorViews,armorLevels,this.isEditable,toughnessBonus),...(()=>{const model=figureModel(figureInput(actor,combat,{armorViews,armorLevels,toughnessBonus,healthPercent,hp,max,fatigue:system.fatigue?.value}));this._figureModel=model;const style=figureStyle(currentFigureStyle()),fig=statusFigureWithMarks(actor,combat,style.render(model),{overlay:style.marks});return {statusFigure:fig.figure,effectLegend:figureChips(model)+fig.legend,figureStyleName:style.name};})(),toughnessBonus,equipmentPanel:equipmentPanel(actor,this.equipmentCategory,this.isEditable),cyberPanel:cyberPanel(actor,this.isEditable),combatField:combat.field,
+        armorViews,armorInventory:armorInventory(actor),armorFigure:armorFigure(armorViews,armorLevels,this.isEditable,toughnessBonus),...(()=>{const model=figureModel(figureInput(actor,combat,{armorViews,armorLevels,toughnessBonus,healthPercent,hp,max,fatigue:system.fatigue?.value}));this._figureModel=model;const style=figureStyle(DEFAULT_FIGURE_STYLE),fig=statusFigureWithMarks(actor,combat,style.render(model),{overlay:style.marks});return {statusFigure:fig.figure,effectLegend:figureChips(model)+fig.legend,figureStyleName:style.name};})(),toughnessBonus,equipmentPanel:equipmentPanel(actor,this.equipmentCategory,this.isEditable),cyberPanel:cyberPanel(actor,this.isEditable),combatField:combat.field,
         combatSections:COMBAT_SECTIONS.map(s=>({...s,active:this.combatSection===s.id})),
         isWeaponSection:this.combatSection==='weapons',isGearSection:this.combatSection==='gear',
         isArmorSection:this.combatSection==='armor',isFieldSection:this.combatSection==='field',isCyberSection:this.combatSection==='cyber',isAbilitySection:this.combatSection==='abilities',abilityViews:this.combatSection==='abilities'?(()=>{try{return combatAbilities(this.actor).map(a=>({key:a.key,label:a.label,title:a.title||a.label,disabled:!!a.disabled}));}catch(e){console.error(e);return [];}})():[],
@@ -1107,18 +1110,6 @@ Hooks.once('init',()=>{
       await this.actor.setFlag(MOD,'ritualHuman',next);
     }
     /** Окно выбора вида фигурки: все стили с данными этого персонажа. Выбор хранится на этом компьютере. */
-    static async figureStyleDialog(){
-      const model=this._figureModel;
-      if(!model)return;
-      const current=currentFigureStyle(),sheet=this;
-      const cards=FIGURE_STYLES.map(s=>`<button type="button" class="kor-fig-card${s.id===current?' active':''}" data-fig-style="${s.id}" title="${s.hint}"><span class="kor-fig-preview"><img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(s.render(model))}"></span><b>${s.name}</b><small>${s.hint}</small></button>`).join('');
-      await foundry.applications.api.DialogV2.wait({
-        window:{title:'Вид фигурки персонажа',resizable:true},position:{width:800},rejectClose:false,
-        content:`<div class="kor-fig-gallery">${cards}</div><p class="kor-fig-note">На фигурках показаны данные этого персонажа. Выбор запоминается на этом компьютере и не меняет персонажа.</p>`,
-        buttons:[{action:'close',label:'Закрыть',default:true}],
-        render:(_event,dialog)=>{for(const card of dialog.element.querySelectorAll('[data-fig-style]'))card.addEventListener('click',async()=>{await game.settings.set(MOD,'figureStyle',card.dataset.figStyle);dialog.close();sheet.render();});},
-      });
-    }
     static async conditionPanel(event,button){
       const corruption=button.dataset.condition==='corruption',path=corruption?'system.corruption':'system.insanity';
       const current=Number(corruption?this.actor.system.corruption:this.actor.system.insanity)||0;
@@ -1450,7 +1441,6 @@ Hooks.on('renderActorSheetV2',(app,html)=>injectOpenButton(app,html));
 
 
 /** Выбранный на этом компьютере вид фигурки. */
-function currentFigureStyle(){try{return game.settings.get(MOD,'figureStyle')||DEFAULT_FIGURE_STYLE;}catch{return DEFAULT_FIGURE_STYLE;}}
 /** Исходные данные для фигурки: броня, раны, состояния, страх, оружие в руках. */
 /** Оружие для фигурки: сколько рук занимает (как в бою) и откуда оно встроено. Встроенное рук не занимает. */
 function figureWeapons(actor,combat){

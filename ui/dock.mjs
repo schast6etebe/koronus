@@ -20,6 +20,7 @@ const GM_TOOLS=[
   {id:'env',icon:'fa-solid fa-wind',label:'Среда сцены',title:'Вакуум, гравитация, газ, жара, дым',run:()=>openEnvironment()},
   {id:'day',icon:'fa-solid fa-sun',label:'Прошли сутки',title:'Лечение, усталость, урон характеристикам, игровое время',run:()=>import('../character/healing.mjs').then(m=>m.openTimeDialog(24))},
   {id:'time',icon:'fa-solid fa-hourglass-half',label:'Прошло время',title:'Часы, сутки, недели: лечение, длительный уход, отдых',run:()=>import('../character/healing.mjs').then(m=>m.openTimeDialog(null))},
+  {id:'tokens',icon:'fa-solid fa-images',label:'Библиотека токенов',title:'Токены и портреты: бойцы, техника, корабли, станции',run:()=>import('../tokens/library.mjs').then(m=>m.openTokenLibrary())},
   {id:'session',icon:'fa-solid fa-flag-checkered',label:'Игровая сессия',title:'Начать новую, вернуть ресурсы «раз за сцену»',run:()=>import('../talents/session.mjs').then(m=>m.openSessionDialog())},
 ];
 
