@@ -288,7 +288,7 @@ Hooks.once('init',()=>{
         gwOwToggle:async function(event,target){
           if(!this.isEditable){target.checked=!target.checked;return ui.notifications.warn('Нет прав на редактирование персонажа.');}
           const on=!!target.checked;
-          if(!on&&isOwCareer(String(this.actor.system?.bio?.originPath?.career?.value||''))){target.checked=true;return ui.notifications.warn('Сначала выберите другой род занятий: у персонажа специальность Only War.');}
+          if(!on&&isOwCareer(String(this.actor.system?.bio?.originPath?.career?.value||''))){target.checked=true;return ui.notifications.warn('Нельзя снять галочку: у персонажа выбрана специальность Only War. Сначала отмените подтверждение рода занятий (кнопка «Отменить») и выберите другой.');}
           await this.actor.setFlag(MOD,'owEnabled',on);
         },
         gwTokenLib:async function(){try{return await (await import('../../tokens/library.mjs')).openTokenLibrary({actor:this.actor});}catch(e){ui.notifications.warn(e.message||String(e));}},

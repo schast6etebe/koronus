@@ -690,3 +690,6 @@
 .gwcs-skills-complete .gwcs-skill-attributes{flex:0 0 34px;padding:2px;font-size:10px}
 .gwcs-skills-complete .gwcs-skill-roll{min-width:52px!important;min-height:24px!important;padding:1px 6px!important;font-size:11px!important}
 .gwcs-skills-complete .gwcs-skill-gear{width:22px!important;min-width:22px!important;height:22px!important;min-height:22px!important}
+/* 0.150.2: кнопка удаления мутации вне <summary> (интерактивный элемент внутри summary — ошибка доступности) */
+.kor-talent-card{position:relative}
+.kor-talent-card>.kor-mut-x{position:absolute;top:5px;right:6px;z-index:1}

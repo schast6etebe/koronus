@@ -1,4 +1,5 @@
 CHANGED-FILES-0.150.2.txt
 IMPLEMENTATION-0.150.2.md
+character/scripts/main.mjs
 character/styles/sheet.css
-system.json
+character/templates/sheet.hbs
