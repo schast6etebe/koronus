@@ -1360,6 +1360,8 @@ Hooks.once('init',()=>{
           for(const card of list?.children||[]){const t=card.textContent.toLocaleLowerCase('ru');card.hidden=!q.every(w=>t.includes(w));}};
         filter.addEventListener('input',apply);
       }
+      // 0.147.0: клик по части фигурки — окно ввода попадания по зоне.
+      for(const zone of this.element.querySelectorAll('.gwcs-status-card [data-fig-zone]'))zone.addEventListener('click',async event=>{event.preventDefault();try{const {openZoneHit}=await import('../../defenses/zone-hit-ui.mjs');await openZoneHit(this.actor,zone.dataset.figZone);}catch(error){ui.notifications.warn(error.message||String(error));}});
       const input=this.element.querySelector('[data-gwcs-search]');
       input?.addEventListener('input',()=>{
         const q=input.value.toLocaleLowerCase('ru').trim();

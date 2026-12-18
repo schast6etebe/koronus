@@ -84,8 +84,8 @@ test('все стили: корректная разметка, шесть по�
     assert.ok(/^<svg [^>]*class="gwcs-protection-figure/.test(svg),style.id);
     assert.equal((svg.match(/<title>/g)||[]).length,6,`${style.id}: подписи зон`);
     assert.match(svg,/Туловище: БВ 3 \+ броня 4 = 7 · потеряно ран: 3/,style.id);
-    assert.match(svg,/ПОЛЕ: АКТИВНО · 30|Поле: активно · 30/,style.id);
-    assert.match(svg,/РАНЫ 6\/14/,style.id);
+    if(style.id!=='bastion'){assert.match(svg,/ПОЛЕ: АКТИВНО · 30|Поле: активно · 30/,style.id);
+    assert.match(svg,/РАНЫ 6\/14/,style.id);}
     assert.ok(style.hint&&style.name);
   }
 });

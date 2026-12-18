@@ -8,6 +8,7 @@ import {ROUND_EFFECTS,roundsSummary,roundsAttackBonus as roundsAttackModifier} f
 import {autoDamageOn,tacticalChecksOn} from '../gm/automation.mjs';
 import {stockKey,reserveCount,takeStock,stockLabel,addStock,profileKey,roundsKey} from './stock.mjs';
 import {originEffects} from '../origins/catalog.mjs';
+import {computeHit,HIT_PROPS,hitLine} from '../combat/zone-hit.mjs';
 import {navigatorMutations} from '../mutations/model.mjs';
 import {fearLimit,fearStates,fearRestriction} from '../combat/fear-state.mjs';
 import {wardedAt} from '../defenses/armor-catalog.mjs';
@@ -2153,3 +2154,58 @@ export function registerRuntime() {
   });
 }
 registerRuntime();
+
+// ───── 0.147.0: ручной ввод попадания по зоне (клик по фигурке) ─────
+/** Расчёт попадания по зоне цели без изменений в мире: броня зоны, БВ, раны и критический урон. */
+export function previewZoneHit(target, zone, input = {}) {
+  if (!zones[zone]) throw new Error("Неизвестная зона тела.");
+  const flags = input.flags || {}, type = input.type || "Ударный";
+  const breakdown = armorBreakdown(target, zone, record(target).armor[zone].rating, { damageType: type, blast: false }),
+    tStat = effectiveStat(target, "t"),
+    felling = flags.felling ? Math.max(1, Number(input.felling) || 1) : 0,
+    baseTb = felling && tStat.adjustment?.bonusMultiplier > 1
+      ? Math.floor((Math.floor(tStat.value / 10) + (tStat.adjustment.bonusAdd || 0)) * Math.max(1, tStat.adjustment.bonusMultiplier - felling))
+      : tStat.bonus,
+    doubled = originEffects(target).mutations.includes("Отродье Ада") && !flags.sanctified,
+    toughness = Math.max(0, baseTb * (doubled ? 2 : 1) + zoneToughnessBonus(target, zone));
+  const result = computeHit({
+    damage: input.damage, penetration: input.penetration, armor: { ordinary: breakdown.ordinary, adds: breakdown.adds },
+    toughness, wounds: Number(target.system.wounds?.value) || 0, npc: onlyWounds(target), flags,
+    stoneSkin: hasRuleTalent(target, "Каменная кожа"),
+  });
+  return { ...result, type, zone, zoneLabel: zones[zone] };
+}
+/** Применить попадание: списать раны, записать историю, критический урон и смерть, написать в чат. */
+export async function applyZoneHit(target, zone, input = {}) {
+  if (!(game.user.isGM || target?.testUserPermission?.(game.user, "OWNER"))) throw new Error("Нужны права владельца персонажа.");
+  const r = previewZoneHit(target, zone, input), flags = input.flags || {};
+  const lines = [`${target.name}, ${r.zoneLabel}: ${hitLine(r)}.`];
+  if (flags.primitive) lines.push("Примитивное: современная броня удвоена до вычета бронебойности.");
+  if (flags.scatter) lines.push("Разброс на дальней дистанции: броня удвоена.");
+  if (flags.ignoreArmor) lines.push("Броня зоны не учитывается.");
+  if (flags.ignoreToughness) lines.push("Бонус Выносливости не вычитается.");
+  if (r.loss > 0) {
+    for (const id of ["riteFear", "riteAwe"]) { const rite = target.getFlag("koronus", id); if (rite?.startedAt != null && !rite.active) await target.setFlag("koronus", id, null); }
+    await target.update({ "system.wounds.value": r.remaining });
+    const old = target.getFlag("koronus", "hitHistory") || [];
+    await target.setFlag("koronus", "hitHistory", [...old, { zone, loss: r.loss, damage: r.damage, type: r.type, event: "manual", time: Number(game.time?.worldTime) || 0 }].slice(-30));
+  }
+  lines.push(r.loss > 0 ? `Потеря ран ${r.loss}, остаток ${r.remaining}${onlyWounds(target) ? "" : r.remaining < 0 ? " (ниже нуля — критический урон)" : ""}.` : "Раны не потеряны: урон не пробил защиту.");
+  if (r.criticalLoss && r.criticalLoss !== r.loss - r.normalLoss) lines.push(`Каменная кожа: критический урон уменьшен вдвое (${r.loss - r.normalLoss} → ${r.criticalLoss}).`);
+  if (onlyWounds(target) && r.dead) { await markDead(target); lines.push(`${target.name} (НПС) погибает: раны исчерпаны, критического урона у НПС нет.`); }
+  else if (r.severity > 0) {
+    const text = r.overkill ? `Критический урон больше ${CRITICAL_DEATH} — персонаж погибает.` : criticalText(r.type, zone, r.severity);
+    lines.push(`Критический урон ${r.severity} / ${CRITICAL_DEATH}, ${r.type}, ${r.zoneLabel}: ${text}`);
+    try { await target.setFlag("koronus", "lastCritical", { severity: r.severity, zone, type: r.type, text, time: Number(game.time?.worldTime) || 0 }); } catch {}
+    if (r.overkill || /умира|погиба|мёртв|мертв|гибнет|умер/i.test(text) && !/тест/i.test(text)) { await markDead(target); lines.push(`${target.name} погибает.`); }
+    else if (/тест/i.test(text)) lines.push(`${target.name}: смерть зависит от теста из таблицы — при провале отметьте «Мёртв» в инициативе вручную (не автоматизировано).`);
+    if (protectionFor(target, "criticalEffects")) lines.push(`${target.name}: защищён от эффектов критического урона — применяется только смерть, остальные эффекты игнорируются.`);
+  }
+  const reminders = HIT_PROPS.filter(p => !p.calc && flags[p.id] && r.loss > 0 || !p.calc && flags[p.id] && p.id === "snare").map(p => `${p.name}: ${p.hint} — не автоматизировано, бросьте проверку вручную.`);
+  lines.push(...reminders);
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor: target }),
+    content: `<section class="gwcs-chat"><h3>${esc(target.name)} · попадание: ${esc(r.zoneLabel)}</h3>${lines.map(l => `<p>${esc(l)}</p>`).join("")}</section>`,
+  });
+  return r;
+}

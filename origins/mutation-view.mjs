@@ -13,8 +13,9 @@ export function mutationIcon(name) {
   return MUTATION_ICONS[n] || BY_WORD.find(([re]) => re.test(n))?.[1] || 'fa-dna';
 }
 const STATUS_TONE = { 'Автоматический эффект': 'ok', 'Частичный эффект': 'warn' };
+const TS = { ok: 'auto', warn: 'partial', dim: 'pending' };
 /** Дополняет запись мутации данными для карточки. */
 export function decorateMutation(m) {
   const source = m.navigator ? 'Навигатор' : m.origin ? 'Происхождение' : m.manual ? 'Вручную' : '';
-  return { ...m, icon: mutationIcon(m.name), source, tone: STATUS_TONE[m.status] || 'dim', short: String(m.detail || '').length > 150 ? String(m.detail).slice(0, 147).trimEnd() + '…' : String(m.detail || '') };
+  return { ...m, icon: mutationIcon(m.name), source, tone: STATUS_TONE[m.status] || 'dim', ts: TS[STATUS_TONE[m.status] || 'dim'], short: String(m.detail || '').length > 150 ? String(m.detail).slice(0, 147).trimEnd() + '…' : String(m.detail || '') };
 }

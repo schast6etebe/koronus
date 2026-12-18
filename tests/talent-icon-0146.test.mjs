@@ -11,6 +11,6 @@ test('у каждой мутации есть значок, карточка п�
   for(const m of MUTATIONS)assert.match(mutationIcon(m.name),/^fa-/,m.name);
   assert.equal(mutationIcon('Неведомая'),'fa-dna');
   const d=decorateMutation({name:'Крылья',manual:true,status:'Автоматический эффект',detail:'x'.repeat(300)});
-  assert.equal(d.source,'Вручную');assert.equal(d.tone,'ok');assert.ok(d.short.length<=150);
+  assert.equal(d.source,'Вручную');assert.equal(d.tone,'ok');assert.equal(d.ts,'auto');assert.ok(d.short.length<=150);
   assert.equal(decorateMutation({name:'А',navigator:true,status:'Частичный эффект',detail:''}).tone,'warn');
 });

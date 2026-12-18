@@ -592,28 +592,22 @@
 .kor-armor-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .kor-armor-actions button{font-size:12px}
 .kor-armor-actions button.primary{border-color:#b59754;font-weight:bold}
-/* 0.146.0: раздел «Мутации» — карточки со значками */
+/* 0.146.0: раздел «Мутации» — те же карточки, что у талантов */
 .kor-mut{margin:4px 0}
-.kor-mut-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.kor-mut-head h4{margin:0;font-size:13px;color:#e6cd94}.kor-mut-head h4 i{margin-right:4px;color:#9fd2a4}
+.kor-mut-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.kor-mut-head h4{margin:0;font-size:14px;color:#2a1d12}
 .kor-mut-head button{width:auto;height:auto;padding:2px 10px;line-height:1.5;font-size:11px;cursor:pointer}
-.kor-mut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
-.kor-mut-card{display:grid;gap:4px;padding:6px 7px;background:#12181a;border:1px solid #3d4a44;border-left:3px solid #5b6a62;border-radius:4px;min-width:0}
-.kor-mut-card.tone-ok{border-left-color:#7fcf94}.kor-mut-card.tone-warn{border-left-color:#c9a95f}
-.kor-mut-top{display:flex;align-items:center;gap:10px;min-width:0}
-.kor-mut-top b{flex:1;min-width:0;font-size:12px;line-height:1.25;color:#f0e6c8}
-.kor-mut-icon{--c:#8fa39a;flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;font-size:21px;color:var(--c);border:2px solid var(--c);border-radius:7px;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 38%,#0b1012) 0%,#0b1012 78%);box-shadow:inset 0 0 0 2px #05090a,inset 0 0 9px color-mix(in srgb,var(--c) 45%,transparent),0 0 7px color-mix(in srgb,var(--c) 40%,transparent)}
-.kor-mut-icon::before,.kor-mut-icon::after{content:"";position:absolute;width:6px;height:6px;border:2px solid var(--c);opacity:.9}
-.kor-mut-icon::before{left:-4px;top:-4px;border-right:0;border-bottom:0}.kor-mut-icon::after{right:-4px;bottom:-4px;border-left:0;border-top:0}
-.kor-mut-icon i{filter:drop-shadow(0 0 4px var(--c))}
-.kor-mut-card.tone-ok .kor-mut-icon{--c:#7fe0a0}.kor-mut-card.tone-warn .kor-mut-icon{--c:#e6c36a}
-.kor-mut-x{flex:none;width:20px;height:20px;padding:0;font-size:10px;line-height:18px;color:#ffb5aa;background:transparent;border:1px solid #6b3a35;border-radius:3px;cursor:pointer}
-.kor-mut-x:hover{background:#2a1211}
-.kor-mut-tags{display:flex;flex-wrap:wrap;gap:3px}
-.kor-mut-text{margin:0;font-size:10.5px;line-height:1.35;color:#a9b4ac}
+.kor-mut-x{flex:none;width:22px;height:22px;padding:0;font-size:10px;line-height:20px;color:#8a2a1f;background:transparent;border:1px solid #b04a38;border-radius:3px;cursor:pointer}
+.kor-mut-x:hover{background:rgba(176,74,56,.15)}
 /* 0.146.0: умения — значок-эмблема в игровом стиле */
 .kor-talent-card summary{display:flex;align-items:center;gap:8px;list-style:none}.kor-talent-card summary::-webkit-details-marker{display:none}
 .kor-talent-card summary b{flex:1;min-width:0}.kor-talent-card .kor-ts-label{margin-left:auto;font-size:10px;white-space:nowrap}.kor-talent-card .kor-ts-label i{width:auto}
 .kor-tal-icon{--c:#8fa39a;flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;font-size:17px;color:var(--c);border:2px solid var(--c);border-radius:6px;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 36%,#0b1012) 0%,#0b1012 80%);box-shadow:inset 0 0 0 2px #05090a,inset 0 0 7px color-mix(in srgb,var(--c) 45%,transparent)}
 .kor-tal-icon i{width:auto!important;color:inherit!important;filter:drop-shadow(0 0 3px var(--c))}
 .kor-ts-auto .kor-tal-icon{--c:#7fe0a0}.kor-ts-partial .kor-tal-icon{--c:#e6c36a}.kor-ts-pending .kor-tal-icon{--c:#e08a7a}
+/* 0.147.0: клик по зоне фигурки и окно попадания */
+.gwcs-status-card .kor-zone{cursor:pointer}.gwcs-status-card .kor-zone:hover path{filter:brightness(1.25)}
+.kor-zh{display:grid;gap:8px}.kor-zh-row{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}.kor-zh-row label{display:grid;gap:2px;font-size:11px}
+.kor-zh-wounds{margin:0;font-weight:bold}.kor-zh-props{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:4px}.kor-zh-prop{font-size:11.5px;display:flex;align-items:center;gap:4px}.kor-zh-prop em{font-size:9.5px;opacity:.7}
+.kor-zh-calc{margin:0;padding:6px 8px;border:1px solid #8d6e38;border-radius:4px;background:rgba(0,0,0,.08);font-weight:bold}.kor-zh-calc.crit{border-color:#b04a38;color:#8a2a1f}.kor-zh-calc.dead{background:#4a0f0c;color:#fff;border-color:#ff5148}
+.kor-zh-note{margin:0;font-size:10.5px;opacity:.75}

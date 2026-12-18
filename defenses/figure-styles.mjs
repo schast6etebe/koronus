@@ -148,31 +148,24 @@ function dossier(m){
   return root('dossier',m,'',body);
 }
 
-// ───────── Бастион: крупные блоки зон из металла; цвет = уровень брони, красная полоска = раны ─────────
+// ───────── Бастион: просто модель — металл по уровню брони, красное свечение ран, контур здоровья; зона = кнопка ─────────
 const MET=[['#3b4548','#1b2224'],['#c6d3d6','#43555c'],['#f3d089','#7a521b'],['#fff3bf','#a8761f']];
 const RIM=['#59635f','#b4c4c6','#e0b45c','#ffe08a'];
 function bastion(m){
   const id=newIds(),glow={ok:'#58e08a',warn:'#f2b84a',bad:'#ff5148',dead:'#7b7b7b'}[m.health.tone];
   const defs=`${MET.map((c,k)=>`<linearGradient id="${id('m'+k)}" x1="0" x2="1" y1="0" y2="1"><stop stop-color="${c[0]}"/><stop offset=".55" stop-color="${shade(c[1],1.5)}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`).join('')}
 <radialGradient id="${id('bg')}" cx=".5" cy=".42" r=".8"><stop stop-color="#22323a"/><stop offset=".65" stop-color="#101a1d"/><stop offset="1" stop-color="#070b0c"/></radialGradient>
-<filter id="${id('blur')}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>`;
-  const zones=ZONE_ORDER.map(z=>{
-    const r=m.zones[z],b=BLOCK[z],lv=r.level,sev=r.hit.severity,cx=b.c?b.c[0]:b.x+b.w/2,cy=b.c?b.c[1]:b.y+b.h/2,top=b.c?b.c[1]-b.r:b.y,h=b.c?b.r*2:b.h,w=b.c?b.r*2:b.w;
-    const maxLoss=Math.max(3,r.hit.loss),bar=r.hit.loss?`<rect x="${cx-w/2+4}" y="${top+h-11}" width="${w-8}" height="6" rx="3" fill="#1a0707" stroke="#000" stroke-width=".6"/><rect x="${cx-w/2+4}" y="${top+h-11}" width="${Math.max(4,(w-8)*Math.min(1,r.hit.loss/Math.max(4,m.health.max?m.health.max/3:6)))}" height="6" rx="3" fill="${SEV[sev]}"/>${text(cx,top+h-15,`−${r.hit.loss}`,{size:8.5,weight:700,fill:'#ffe0d8',stroke:'#1a0707'})}`:'';
-    const pips=[1,2,3].map(i=>`<rect x="${cx-8+(i-1)*6}" y="${top+4}" width="4.4" height="4.4" fill="${i<=lv?'#fff3c0':'none'}" stroke="#fff3c0" stroke-width=".6"/>`).join('');
-    const stroke=r.hit.loss?SEV[sev]:RIM[lv];
-    return zoneGroup(m,z,`${blockShape(z,`fill="url(#${id('m'+lv)})" stroke="#050808" stroke-width="5" stroke-linejoin="round"`)}${blockShape(z,`fill="none" stroke="${stroke}" stroke-width="${r.hit.loss?2.6:1.6}"`)}<path d="M${cx-w/2+7} ${top+h*.3} H${cx+w/2-7}" stroke="#000" stroke-opacity=".25"/>${pips}${text(cx,cy+(b.c?7:9),r.total,{size:b.c?19:25,weight:700,fill:r.total>0?'#fff':'#9aa6a4',stroke:'#050808'})}${bar}`);}).join('');
-  const link='<path d="M100 54 V62 M70 70 H66 M130 70 H134 M86 154 V160 M114 154 V160" stroke="#566978" stroke-width="3"/>';
-  const aura=ZONE_ORDER.map(z=>blockShape(z,`fill="${glow}" stroke="${glow}" stroke-width="4"`)).join('');
-  const outline=ZONE_ORDER.map(z=>blockShape(z,'')).join('');
-  const pct=m.health.percent==null?0:m.health.percent;
-  const hp=`<rect x="22" y="267" width="70" height="6" rx="3" fill="#050808" stroke="#6b7a76"/><rect x="23" y="268" width="${Math.max(0,68*Math.min(100,pct)/100)}" height="4" rx="2" fill="${glow}"/>${text(22,263,healthText(m),{anchor:'start',size:6.5,fill:'#d8e0d8',spacing:.6})}${m.field.state==='none'?'':text(178,272,`ПОЛЕ: ${m.field.label}`,{anchor:'end',size:6.5,fill:m.field.ready?'#a6e8f3':'#c9b48a',spacing:1})}`;
+<radialGradient id="${id('hurt')}"><stop stop-color="#ff3b30" stop-opacity=".95"/><stop offset="1" stop-color="#ff3b30" stop-opacity="0"/></radialGradient>
+<filter id="${id('blur')}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>${clipDefs(id)}`;
+  const aura=bodyOutline(`fill="${glow}" stroke="${glow}" stroke-width="5" stroke-linejoin="round"`);
+  const zones=ZONE_ORDER.map(z=>{const r=m.zones[z],d=PATHS[z],lv=r.level,h=r.hit,[x,y]=WOUND_AT[z],rad=[0,15,22,30][h.severity||0];
+    return zoneGroup(m,z,`<path d="${d}" fill="url(#${id('m'+lv)})" stroke="#050808" stroke-width="2.6" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${RIM[lv]}" stroke-width="1" stroke-linejoin="round" transform="translate(-.5 -.5)" opacity=".85" clip-path="url(#${id('clip-'+z)})"/><path d="${PLATE_LINES[z].join(' ')}" fill="none" stroke="#050808" stroke-width="1.1" opacity=".5" clip-path="url(#${id('clip-'+z)})"/>${h.loss?`<g class="kor-wound sev-${h.severity}" clip-path="url(#${id('clip-'+z)})"><circle cx="${x}" cy="${y}" r="${rad}" fill="url(#${id('hurt')})"/></g><path d="${d}" fill="none" stroke="${SEV[h.severity]}" stroke-width="1.8" stroke-linejoin="round"/>`:''}<path d="${d}" fill="#fff" fill-opacity="0" class="kor-zone-hit"/>`);}).join('');
   const frame=`<rect x="3" y="3" width="194" height="274" rx="8" fill="none" stroke="#6d5a33" stroke-width="1.4"/><path d="M12 22 V12 H22 M178 12 H188 V22 M12 258 V268 H22 M178 268 H188 V258" fill="none" stroke="#e0b45c" stroke-width="2"/>`;
-  return root('bastion',m,defs,`<rect width="200" height="280" rx="8" fill="url(#${id('bg')})"/>${fieldHalo(m)}<g filter="url(#${id('blur')})" opacity=".55">${aura}</g>${link}${zones}${effectsLayer(m,outline)}${hp}${frame}`);
+  return root('bastion',m,defs,`<rect width="200" height="280" rx="8" fill="url(#${id('bg')})"/><ellipse cx="100" cy="266" rx="46" ry="5" fill="#000" opacity=".5"/>${fieldHalo(m)}<g filter="url(#${id('blur')})" opacity=".5">${aura}</g>${zones}${effectsLayer(m,bodyOutline())}${frame}`);
 }
 
 export const FIGURE_STYLES=[
-  {id:'bastion',name:'Бастион',hint:'Крупные блоки из металла: цвет — уровень брони, красная полоска — раны, контур — здоровье.',marks:true,render:bastion},
+  {id:'bastion',name:'Бастион',hint:'Просто модель: металл по уровню брони, красное свечение ран, контур здоровья. Нажмите на часть тела — ввод урона.',marks:true,render:bastion},
   {id:'plates',name:'Пластины',hint:'Стальные пластины на силуэте, цвет ядра показывает раны.',marks:true,render:plates},
   {id:'cogitator',name:'Когитатор',hint:'Зелёный люминофор: штриховка брони и моноширинные цифры.',marks:true,render:cogitator},
   {id:'scan',name:'Медсканер',hint:'Синий скан тела, красное свечение ран, кардиограмма.',marks:true,render:scan},
