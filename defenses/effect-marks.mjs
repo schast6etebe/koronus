@@ -3,6 +3,7 @@
 import {STAT_NAMES} from '../character/scripts/progression.mjs';
 import {CATALOG} from '../character/scripts/skills-catalog.mjs';
 import {IMPLANT_BY_ID} from '../cyber/catalog.mjs';
+import {placeHeld} from './figure-model.mjs';
 
 export const ZONE_NAMES={head:'Голова',body:'Туловище',rightArm:'Правая рука',leftArm:'Левая рука',rightLeg:'Правая нога',leftLeg:'Левая нога',global:'Общие бонусы'};
 /** Значок, место на теле и подпись для каждого типа эффекта. */
@@ -99,7 +100,10 @@ export function equipmentMarks({effects=[],trace=[],gear=[],armor=[],implants=[]
   // Броня — пластины уже на фигурке; здесь — строка с ОБ по зонам.
   for(const a of armor.filter(a=>a.equipped)){const it=get(a.name,'armor',a.zones,'fa-shield-halved');it.active=true;it.lines.unshift(`ОБ ${a.rating}${a.zones.length<6?' · '+a.zones.map(z=>ZONE_NAMES[z].toLowerCase()).join(', '):' · всё тело'}`);}
   // Оружие в руках.
-  const hands=['rightArm','leftArm'];weapons.filter(w=>w.equipped).slice(0,2).forEach((w,k)=>{const it=get(w.name,'weapon',[hands[k]],w.kind==='melee'?'fa-khanda':'fa-gun');it.active=true;it.lines.push('в руке');});
+  // Встроенное оружие (hands=0) рук не занимает и значка в руке не получает; двуручное метит обе руки.
+  const placed=placeHeld(weapons),seen=new Set();
+  for(const side of ['rightArm','leftArm']){const w=placed.hands[side];if(!w||seen.has(w.name))continue;seen.add(w.name);
+    const it=get(w.name,'weapon',w.twoHanded?['rightArm','leftArm']:[side],w.kind==='melee'?'fa-khanda':'fa-gun');it.active=true;it.lines.push(w.twoHanded?'в обеих руках':'в руке');}
   const list=[...items.values()].map(it=>({...it,zones:[...it.zones],active:it.active||(!it.off.length&&it.lines.length>0),icon:it.icon||'fa-gear'}));
   return {items:list,global};
 }

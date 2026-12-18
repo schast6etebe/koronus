@@ -1434,20 +1434,29 @@ Hooks.on('renderActorSheetV2',(app,html)=>injectOpenButton(app,html));
 /** Выбранный на этом компьютере вид фигурки. */
 function currentFigureStyle(){try{return game.settings.get(MOD,'figureStyle')||DEFAULT_FIGURE_STYLE;}catch{return DEFAULT_FIGURE_STYLE;}}
 /** Исходные данные для фигурки: броня, раны, состояния, страх, оружие в руках. */
+/** Оружие для фигурки: сколько рук занимает (как в бою) и откуда оно встроено. Встроенное рук не занимает. */
+function figureWeapons(actor,combat){
+  let ctx={};try{ctx=attackGearContext(actor);}catch{}
+  return (combat.weapons||[]).map(w=>{
+    let hands=1;try{hands=handsRequired(w,ctx);}catch{}
+    const source=hands>0?'':w.natural?'природное':w.cyberSource?'имплантат':w.mountedTo?'на имплантате':'встроено';
+    return {name:w.name,kind:w.kind,equipped:!!w.equipped,carried:w.carried,heldHand:w.heldHand,ammo:w.ammo,ammoMax:w.ammoMax,hands,source};
+  });
+}
 function figureInput(actor,combat,{armorViews,armorLevels,toughnessBonus,healthPercent,hp,max,fatigue}){
   let conditions=[];
   try{conditions=Object.keys(CONDITIONS).filter(id=>hasCondition(actor,id));}catch(error){console.error('koronus | состояния для фигурки',error);}
   return {zones:armorViews,levels:armorLevels,toughnessBonus,field:combat.field,healthPercent,wounds:{value:hp,max},
     history:actor.getFlag(MOD,'hitHistory')||[],conditions,bleeding:!!actor.getFlag(MOD,'bleeding'),bleedingDead:!!actor.getFlag(MOD,'bleedingDead'),
     fatigue:Number(fatigue)||0,fear:fearStates(actor),woundLabel:woundCategoryLabel(actor),
-    weapons:(combat.weapons||[]).map(w=>({name:w.name,kind:w.kind,equipped:!!w.equipped,carried:w.carried,heldHand:w.heldHand,ammo:w.ammo,ammoMax:w.ammoMax}))};
+    weapons:figureWeapons(actor,combat)};
 }
 /** Фигурка справа: значки всех эффектов надетого снаряжения, имплантов и оружия в руках. Ошибка здесь не ломает лист. */
 function statusFigureWithMarks(actor,combat,svg,{overlay=true}={}){
   try{
     const fx=allEquipmentEffects(actor);
     const armor=wornArmorItems(actor).filter(i=>i.equipped&&ARMOR_PROFILES[i.profileId]).map(i=>({name:i.name||ARMOR_PROFILES[i.profileId].name,zones:ARMOR_PROFILES[i.profileId].zones,rating:wornArmorRating(i),equipped:true}));
-    const marks=equipmentMarks({effects:fx.effects,trace:fx.trace,gear:equipmentItems(actor),armor,implants:actorImplants(actor),weapons:(combat.weapons||[]).map(w=>({name:w.name,kind:w.kind,equipped:!!w.equipped&&w.carried!==false}))});
+    const marks=equipmentMarks({effects:fx.effects,trace:fx.trace,gear:equipmentItems(actor),armor,implants:actorImplants(actor),weapons:figureWeapons(actor,combat)});
     const fig=figureWithMarks(svg,marks,{overlay}),dmg=Object.entries(actor.getFlag('koronus','statDamage')||{}).filter(([,v])=>Number(v)>0);
     if(dmg.length)fig.legend+=`<div class="kor-stat-damage"><b>Урон характеристикам</b> ${dmg.map(([k,v])=>`${STAT_NAMES_RU[k]||k} −${v}`).join(', ')} <button type="button" data-action="gwStatDamage" title="Изменить или снять урон (лечение, отдых)"><i class="fa-solid fa-kit-medical"></i></button></div>`;
     return fig;

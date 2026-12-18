@@ -568,3 +568,6 @@
 .kor-wcat-add button:disabled{opacity:.5}
 .kor-wcat-add span{font-size:11px;color:#9fd2a4}
 @media (max-width:760px){.kor-wcat{grid-template-columns:1fr}}
+.kor-fig-builtin{display:grid;grid-template-columns:1fr;gap:3px;margin-top:2px}
+.kor-fig-hand.two{border-color:#b18b4d}
+.kor-fig-builtin .kor-fig-hand{border-style:dashed;border-color:#6d6a4a}
