@@ -76,12 +76,12 @@ test('модель: поле, смерть, пустые руки и без да
 });
 
 test('все стили: корректная разметка, шесть подписей зон и общие данные', () => {
-  assert.deepEqual(FIGURE_STYLES.map(s=>s.id),['plates','cogitator','scan','atlas','blocks','dossier']);
+  assert.deepEqual(FIGURE_STYLES.map(s=>s.id),['bastion','plates','cogitator','scan','atlas','blocks','dossier']);
   const m=figureModel(base);
   for(const style of FIGURE_STYLES){
     const svg=style.render(m);
     checkMarkup(svg);
-    assert.ok(svg.startsWith('<svg class="gwcs-protection-figure'),style.id);
+    assert.ok(/^<svg [^>]*class="gwcs-protection-figure/.test(svg),style.id);
     assert.equal((svg.match(/<title>/g)||[]).length,6,`${style.id}: подписи зон`);
     assert.match(svg,/Туловище: БВ 3 \+ броня 4 = 7 · потеряно ран: 3/,style.id);
     assert.match(svg,/ПОЛЕ: АКТИВНО · 30|Поле: активно · 30/,style.id);

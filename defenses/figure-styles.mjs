@@ -13,7 +13,7 @@ const shade=(hex,k)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parse
 
 const label=m=>`Защита персонажа: броня по шести зонам, бонус Выносливости ${m.toughnessBonus}, силовое поле ${m.field.label}${m.health.percent==null?'':`, раны ${m.health.percent}%`}`;
 const zoneTitle=(m,z)=>{const r=m.zones[z];return `${r.name}: БВ ${r.toughness} + броня ${r.rating} = ${r.total}${r.hit.loss?` · потеряно ран: ${r.hit.loss}`:''}`;};
-const root=(style,m,defs,body)=>`<svg class="gwcs-protection-figure kor-fig kor-fig-${style}" viewBox="0 0 200 280" role="img" aria-label="${esc(label(m))}"><defs>${defs}</defs>${body}</svg>`;
+const root=(style,m,defs,body)=>`<svg xmlns="http://www.w3.org/2000/svg" class="gwcs-protection-figure kor-fig kor-fig-${style}" viewBox="0 0 200 280" role="img" aria-label="${esc(label(m))}"><defs>${defs}</defs>${body}</svg>`;
 const clipDefs=id=>ZONE_ORDER.map(z=>`<clipPath id="${id('clip-'+z)}"><path d="${PATHS[z]}"/></clipPath>`).join('');
 const text=(x,y,s,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.anchor||'middle'}" font-size="${o.size||9}" font-family="${o.font||'Arial,sans-serif'}"${o.weight?` font-weight="${o.weight}"`:''} fill="${o.fill||'#d8c59f'}"${o.spacing?` letter-spacing="${o.spacing}"`:''}${o.stroke?` stroke="${o.stroke}" stroke-width="${o.strokeWidth||2.4}" paint-order="stroke" stroke-linejoin="round"`:''}>${esc(s)}</text>`;
 const healthText=m=>m.health.max>0&&m.health.value!=null?`РАНЫ ${m.health.value}/${m.health.max}`:m.health.percent!=null?`РАНЫ ${m.health.percent}%`:'';
@@ -148,7 +148,31 @@ function dossier(m){
   return root('dossier',m,'',body);
 }
 
+// ───────── Бастион: крупные блоки зон из металла; цвет = уровень брони, красная полоска = раны ─────────
+const MET=[['#3b4548','#1b2224'],['#c6d3d6','#43555c'],['#f3d089','#7a521b'],['#fff3bf','#a8761f']];
+const RIM=['#59635f','#b4c4c6','#e0b45c','#ffe08a'];
+function bastion(m){
+  const id=newIds(),glow={ok:'#58e08a',warn:'#f2b84a',bad:'#ff5148',dead:'#7b7b7b'}[m.health.tone];
+  const defs=`${MET.map((c,k)=>`<linearGradient id="${id('m'+k)}" x1="0" x2="1" y1="0" y2="1"><stop stop-color="${c[0]}"/><stop offset=".55" stop-color="${shade(c[1],1.5)}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`).join('')}
+<radialGradient id="${id('bg')}" cx=".5" cy=".42" r=".8"><stop stop-color="#22323a"/><stop offset=".65" stop-color="#101a1d"/><stop offset="1" stop-color="#070b0c"/></radialGradient>
+<filter id="${id('blur')}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>`;
+  const zones=ZONE_ORDER.map(z=>{
+    const r=m.zones[z],b=BLOCK[z],lv=r.level,sev=r.hit.severity,cx=b.c?b.c[0]:b.x+b.w/2,cy=b.c?b.c[1]:b.y+b.h/2,top=b.c?b.c[1]-b.r:b.y,h=b.c?b.r*2:b.h,w=b.c?b.r*2:b.w;
+    const maxLoss=Math.max(3,r.hit.loss),bar=r.hit.loss?`<rect x="${cx-w/2+4}" y="${top+h-11}" width="${w-8}" height="6" rx="3" fill="#1a0707" stroke="#000" stroke-width=".6"/><rect x="${cx-w/2+4}" y="${top+h-11}" width="${Math.max(4,(w-8)*Math.min(1,r.hit.loss/Math.max(4,m.health.max?m.health.max/3:6)))}" height="6" rx="3" fill="${SEV[sev]}"/>${text(cx,top+h-15,`−${r.hit.loss}`,{size:8.5,weight:700,fill:'#ffe0d8',stroke:'#1a0707'})}`:'';
+    const pips=[1,2,3].map(i=>`<rect x="${cx-8+(i-1)*6}" y="${top+4}" width="4.4" height="4.4" fill="${i<=lv?'#fff3c0':'none'}" stroke="#fff3c0" stroke-width=".6"/>`).join('');
+    const stroke=r.hit.loss?SEV[sev]:RIM[lv];
+    return zoneGroup(m,z,`${blockShape(z,`fill="url(#${id('m'+lv)})" stroke="#050808" stroke-width="5" stroke-linejoin="round"`)}${blockShape(z,`fill="none" stroke="${stroke}" stroke-width="${r.hit.loss?2.6:1.6}"`)}<path d="M${cx-w/2+7} ${top+h*.3} H${cx+w/2-7}" stroke="#000" stroke-opacity=".25"/>${pips}${text(cx,cy+(b.c?7:9),r.total,{size:b.c?19:25,weight:700,fill:r.total>0?'#fff':'#9aa6a4',stroke:'#050808'})}${bar}`);}).join('');
+  const link='<path d="M100 54 V62 M70 70 H66 M130 70 H134 M86 154 V160 M114 154 V160" stroke="#566978" stroke-width="3"/>';
+  const aura=ZONE_ORDER.map(z=>blockShape(z,`fill="${glow}" stroke="${glow}" stroke-width="4"`)).join('');
+  const outline=ZONE_ORDER.map(z=>blockShape(z,'')).join('');
+  const pct=m.health.percent==null?0:m.health.percent;
+  const hp=`<rect x="22" y="267" width="70" height="6" rx="3" fill="#050808" stroke="#6b7a76"/><rect x="23" y="268" width="${Math.max(0,68*Math.min(100,pct)/100)}" height="4" rx="2" fill="${glow}"/>${text(22,263,healthText(m),{anchor:'start',size:6.5,fill:'#d8e0d8',spacing:.6})}${m.field.state==='none'?'':text(178,272,`ПОЛЕ: ${m.field.label}`,{anchor:'end',size:6.5,fill:m.field.ready?'#a6e8f3':'#c9b48a',spacing:1})}`;
+  const frame=`<rect x="3" y="3" width="194" height="274" rx="8" fill="none" stroke="#6d5a33" stroke-width="1.4"/><path d="M12 22 V12 H22 M178 12 H188 V22 M12 258 V268 H22 M178 268 H188 V258" fill="none" stroke="#e0b45c" stroke-width="2"/>`;
+  return root('bastion',m,defs,`<rect width="200" height="280" rx="8" fill="url(#${id('bg')})"/>${fieldHalo(m)}<g filter="url(#${id('blur')})" opacity=".55">${aura}</g>${link}${zones}${effectsLayer(m,outline)}${hp}${frame}`);
+}
+
 export const FIGURE_STYLES=[
+  {id:'bastion',name:'Бастион',hint:'Крупные блоки из металла: цвет — уровень брони, красная полоска — раны, контур — здоровье.',marks:true,render:bastion},
   {id:'plates',name:'Пластины',hint:'Стальные пластины на силуэте, цвет ядра показывает раны.',marks:true,render:plates},
   {id:'cogitator',name:'Когитатор',hint:'Зелёный люминофор: штриховка брони и моноширинные цифры.',marks:true,render:cogitator},
   {id:'scan',name:'Медсканер',hint:'Синий скан тела, красное свечение ран, кардиограмма.',marks:true,render:scan},
@@ -156,6 +180,6 @@ export const FIGURE_STYLES=[
   {id:'blocks',name:'Схема зон',hint:'Крупные блоки с числом брони и полоской ран.',marks:true,render:blocks},
   {id:'dossier',name:'Досье',hint:'Таблица по зонам: броня, раны, состояние. Без значков снаряжения на фигуре.',marks:false,render:dossier},
 ];
-export const DEFAULT_FIGURE_STYLE='plates';
+export const DEFAULT_FIGURE_STYLE='bastion';
 export const figureStyle=styleId=>FIGURE_STYLES.find(s=>s.id===styleId)||FIGURE_STYLES[0];
 export const renderFigure=(styleId,model)=>figureStyle(styleId).render(model);

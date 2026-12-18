@@ -1,0 +1,11 @@
+CHANGED-FILES-0.146.0.txt
+IMPLEMENTATION-0.146.0.md
+character/scripts/main.mjs
+character/styles/sheet.css
+character/templates/sheet.hbs
+defenses/figure-styles.mjs
+features/talent-icon.mjs
+origins/mutation-view.mjs
+system.json
+tests/figure-0142.test.mjs
+tests/talent-icon-0146.test.mjs

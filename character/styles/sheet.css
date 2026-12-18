@@ -460,7 +460,7 @@
 .kor-fig-card b{font-size:13px;color:#e6cd94}
 .kor-fig-card small{font-size:10.5px;line-height:1.3;color:#a9b4ac;white-space:normal}
 .kor-fig-preview{display:block;width:100%;aspect-ratio:200/280;background:#0a1010}
-.kor-fig-preview svg{display:block;width:100%;height:100%}
+.kor-fig-preview svg,.kor-fig-preview img{display:block;width:100%;height:100%;object-fit:contain}
 .kor-fig-note{margin:8px 0 0;font-size:11px;color:#a9b4ac}
 @media (max-width:760px){.kor-fig-gallery{grid-template-columns:repeat(2,1fr)}}
 /* 0.143.0: карточка оружия — компактная, главное сверху, остальное в «Подробностях» и меню */
@@ -592,3 +592,28 @@
 .kor-armor-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .kor-armor-actions button{font-size:12px}
 .kor-armor-actions button.primary{border-color:#b59754;font-weight:bold}
+/* 0.146.0: раздел «Мутации» — карточки со значками */
+.kor-mut{margin:4px 0}
+.kor-mut-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.kor-mut-head h4{margin:0;font-size:13px;color:#e6cd94}.kor-mut-head h4 i{margin-right:4px;color:#9fd2a4}
+.kor-mut-head button{width:auto;height:auto;padding:2px 10px;line-height:1.5;font-size:11px;cursor:pointer}
+.kor-mut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+.kor-mut-card{display:grid;gap:4px;padding:6px 7px;background:#12181a;border:1px solid #3d4a44;border-left:3px solid #5b6a62;border-radius:4px;min-width:0}
+.kor-mut-card.tone-ok{border-left-color:#7fcf94}.kor-mut-card.tone-warn{border-left-color:#c9a95f}
+.kor-mut-top{display:flex;align-items:center;gap:10px;min-width:0}
+.kor-mut-top b{flex:1;min-width:0;font-size:12px;line-height:1.25;color:#f0e6c8}
+.kor-mut-icon{--c:#8fa39a;flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;font-size:21px;color:var(--c);border:2px solid var(--c);border-radius:7px;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 38%,#0b1012) 0%,#0b1012 78%);box-shadow:inset 0 0 0 2px #05090a,inset 0 0 9px color-mix(in srgb,var(--c) 45%,transparent),0 0 7px color-mix(in srgb,var(--c) 40%,transparent)}
+.kor-mut-icon::before,.kor-mut-icon::after{content:"";position:absolute;width:6px;height:6px;border:2px solid var(--c);opacity:.9}
+.kor-mut-icon::before{left:-4px;top:-4px;border-right:0;border-bottom:0}.kor-mut-icon::after{right:-4px;bottom:-4px;border-left:0;border-top:0}
+.kor-mut-icon i{filter:drop-shadow(0 0 4px var(--c))}
+.kor-mut-card.tone-ok .kor-mut-icon{--c:#7fe0a0}.kor-mut-card.tone-warn .kor-mut-icon{--c:#e6c36a}
+.kor-mut-x{flex:none;width:20px;height:20px;padding:0;font-size:10px;line-height:18px;color:#ffb5aa;background:transparent;border:1px solid #6b3a35;border-radius:3px;cursor:pointer}
+.kor-mut-x:hover{background:#2a1211}
+.kor-mut-tags{display:flex;flex-wrap:wrap;gap:3px}
+.kor-mut-text{margin:0;font-size:10.5px;line-height:1.35;color:#a9b4ac}
+/* 0.146.0: умения — значок-эмблема в игровом стиле */
+.kor-talent-card summary{display:flex;align-items:center;gap:8px;list-style:none}.kor-talent-card summary::-webkit-details-marker{display:none}
+.kor-talent-card summary b{flex:1;min-width:0}.kor-talent-card .kor-ts-label{margin-left:auto;font-size:10px;white-space:nowrap}.kor-talent-card .kor-ts-label i{width:auto}
+.kor-tal-icon{--c:#8fa39a;flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;font-size:17px;color:var(--c);border:2px solid var(--c);border-radius:6px;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 36%,#0b1012) 0%,#0b1012 80%);box-shadow:inset 0 0 0 2px #05090a,inset 0 0 7px color-mix(in srgb,var(--c) 45%,transparent)}
+.kor-tal-icon i{width:auto!important;color:inherit!important;filter:drop-shadow(0 0 3px var(--c))}
+.kor-ts-auto .kor-tal-icon{--c:#7fe0a0}.kor-ts-partial .kor-tal-icon{--c:#e6c36a}.kor-ts-pending .kor-tal-icon{--c:#e08a7a}

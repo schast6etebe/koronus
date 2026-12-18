@@ -13,6 +13,8 @@ import {elitesOf,ELITE_BY_ID} from '../../origins/elite-packages.mjs';
 import {draftRaceBonuses} from '../../core/starting-characteristics.mjs';
 import {xenosCareer,xenosDescription,xenosRolls,xenosFate} from '../../origins/xenos.mjs';
 import {POWERS as OW_POWER_SOURCE} from '../../psychic/catalog.mjs';
+import {talentIcon} from '../../features/talent-icon.mjs';
+import {decorateMutation} from '../../origins/mutation-view.mjs';
 import {isOwCareer,owDescription,originRowActive,owPath,owPowerCheck,OW_POWER_BUDGET} from '../../origins/only-war-careers.mjs';
 import {OW_ROW_KEYS,regimentDescription,regimentCost,OW_REGIMENT_POINTS,owStartXp,owCompatibility} from '../../origins/only-war-regiment.mjs';
 import {isStormChoice,stormDescription,stormCost,stormRolls,stormValidation} from '../../origins/storm-model.mjs';
@@ -419,7 +421,7 @@ Hooks.once('init',()=>{
         stats,skills,resources,display,items,statOptions:STAT_OPTIONS,knownGroups,
         ownTagline:String(actor.getFlag(MOD,'tagline')||'').slice(0,240),background:sourceName(actor),originDie:actor.getFlag(MOD,'originWoundsDie')??'',
         originFateDie:actor.getFlag(MOD,'originFateDie')||'',tauFateFixed:xenosCareer(actor,{draft:true})==='Воин Огня тау',originFateReady:(!!actor.getFlag(MOD,'originFateDie')||xenosCareer(actor,{draft:true})==='Воин Огня тау')&&(xenosCareer(actor,{draft:true})?actor.getFlag(MOD,'originConfirmed')?.career!==originChoice(actor,'career'):actor.getFlag(MOD,'originConfirmed')?.homeWorld!==originChoice(actor,'homeWorld')),originScarDie:actor.getFlag(MOD,'originScarRoll')||'',originTrialScarDie:actor.getFlag(MOD,'originTrialScarRoll')||'',
-        mutationFeatures:[...origin.mutations.map(name=>({name,origin:name===origin.mutation,manual:name!==origin.mutation,id:(Array.isArray(actor.getFlag(MOD,'extraMutations'))?actor.getFlag(MOD,'extraMutations'):[]).find(m=>m.name===name)?.id,...mutationInfo(name)}))].concat(navigatorMutations(actor).map(name=>({name,navigator:true,...mutationInfo(name)}))),
+        mutationFeatures:([...origin.mutations.map(name=>({name,origin:name===origin.mutation,manual:name!==origin.mutation,id:(Array.isArray(actor.getFlag(MOD,'extraMutations'))?actor.getFlag(MOD,'extraMutations'):[]).find(m=>m.name===name)?.id,...mutationInfo(name)}))].concat(navigatorMutations(actor).map(name=>({name,navigator:true,...mutationInfo(name)})))).map(decorateMutation),
         originScarNeeded:['Нищий','Проходимец','Солдат удачи','Баловень судьбы'].includes(originChoice(actor,'birthright')),
         originTrialScarNeeded:originChoice(actor,'trialsAndTravails')==='Путешествие во тьму',
         originLureScarFormula,originLureScarDie:actor.getFlag(MOD,'originLureScarRoll')||'',
@@ -1107,7 +1109,7 @@ Hooks.once('init',()=>{
       const model=this._figureModel;
       if(!model)return;
       const current=currentFigureStyle(),sheet=this;
-      const cards=FIGURE_STYLES.map(s=>`<button type="button" class="kor-fig-card${s.id===current?' active':''}" data-fig-style="${s.id}" title="${s.hint}"><span class="kor-fig-preview">${s.render(model)}</span><b>${s.name}</b><small>${s.hint}</small></button>`).join('');
+      const cards=FIGURE_STYLES.map(s=>`<button type="button" class="kor-fig-card${s.id===current?' active':''}" data-fig-style="${s.id}" title="${s.hint}"><span class="kor-fig-preview"><img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(s.render(model))}"></span><b>${s.name}</b><small>${s.hint}</small></button>`).join('');
       await foundry.applications.api.DialogV2.wait({
         window:{title:'Вид фигурки персонажа',resizable:true},position:{width:800},rejectClose:false,
         content:`<div class="kor-fig-gallery">${cards}</div><p class="kor-fig-note">На фигурках показаны данные этого персонажа. Выбор запоминается на этом компьютере и не меняет персонажа.</p>`,
@@ -1227,13 +1229,15 @@ Hooks.once('init',()=>{
       const existing=new Set(originEffects(this.actor).mutations);
       const available=MUTATIONS.filter(m=>!existing.has(m.name));
       if(!available.length)return ui.notifications.info('Все мутации уже записаны.');
-      const result=await foundry.applications.api.DialogV2.input({window:{title:'Добавить мутацию',resizable:true},position:{width:540},
-        content:`<p>Выберите мутацию для этого персонажа. Источник и обстоятельства её получения определяет ведущий.</p><label>Мутация<select name="name">${available.map(m=>`<option value="${cleanText(m.name)}">${cleanText(m.name)}</option>`).join('')}</select></label><p>В разделе талантов появится отдельная особенность; известные числовые эффекты применятся автоматически.</p>`,ok:{label:'Добавить мутацию'}});
-      if(!result)return;
-      const name=dialogValue(result,'name');
-      if(!available.some(m=>m.name===name))return ui.notifications.warn('Неизвестная или уже добавленная мутация.');
-      const stored=this.actor.getFlag(MOD,'extraMutations'),list=Array.isArray(stored)?stored:[];
-      await this.actor.update({'flags.koronus.extraMutations':[...list,{id:foundry.utils.randomID(),name}]});
+      const {openPicker}=await import('../../equipment/picker-ui.mjs');
+      const entries=available.map(m=>{const info=mutationInfo(m.name),d=decorateMutation({name:m.name,...info});
+        return {id:m.name,name:m.name,icon:d.icon,iconLabel:'Мутация',description:info.detail,facets:{'Автоматизация':info.status},line:info.status,source:`Таблица мутаций · бросок ${m.min===m.max?m.min:`${m.min}–${m.max}`}`};});
+      return openPicker({title:'Добавить мутацию',entries,facetKeys:['Автоматизация'],owned:{},addLabel:'Записать мутацию',closeOnAdd:true,
+        onAdd:async entry=>{
+          if(!available.some(m=>m.name===entry.id))throw Error('Неизвестная или уже добавленная мутация.');
+          const stored=this.actor.getFlag(MOD,'extraMutations'),list=Array.isArray(stored)?stored:[];
+          await this.actor.update({'flags.koronus.extraMutations':[...list,{id:foundry.utils.randomID(),name:entry.id}]});
+        }});
     }
     static async removeManualMutation(event,button){
       if(!this.isEditable)return ui.notifications.warn('Нет прав на редактирование персонажа.');
@@ -1479,7 +1483,7 @@ const TALENT_STATUS_ICON={auto:'fa-circle-check',partial:'fa-circle-half-stroke'
 const TALENT_STATUS_HINT={auto:'Система применяет сама — ничего нажимать не нужно, кроме указанного выбора.',partial:'Часть работает сама, остальное — напомните ведущему.',pending:'Система не применяет. Помните о таланте и скажите ведущему, когда он срабатывает.'};
 function talentStatusViews(list){
   const order={pending:0,partial:1,auto:2};
-  return list.map(t=>{const c=coverageFor(t.name);return {...t,status:c.status,statusText:statusLabel[c.status],statusIcon:TALENT_STATUS_ICON[c.status],statusDetail:c.status==='pending'?'Система этот талант не применяет — действует по описанию ниже.':c.detail,statusHint:TALENT_STATUS_HINT[c.status],openByDefault:c.status!=='auto',showRank:Number(t.rank)>1};})
+  return list.map(t=>{const c=coverageFor(t.name);return {...t,icon:talentIcon(t.name),status:c.status,statusText:statusLabel[c.status],statusIcon:TALENT_STATUS_ICON[c.status],statusDetail:c.status==='pending'?'Система этот талант не применяет — действует по описанию ниже.':c.detail,statusHint:TALENT_STATUS_HINT[c.status],openByDefault:c.status!=='auto',showRank:Number(t.rank)>1};})
     .sort((a,b)=>order[a.status]-order[b.status]||String(a.name).localeCompare(String(b.name),'ru'));
 }
 function talentLegend(){return ['auto','partial','pending'].map(k=>({key:k,label:statusLabel[k],icon:TALENT_STATUS_ICON[k],hint:TALENT_STATUS_HINT[k]}));}
