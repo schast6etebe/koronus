@@ -1,0 +1,12 @@
+CHANGED-FILES-0.142.0.txt
+IMPLEMENTATION-0.142.0.md
+character/scripts/main.mjs
+character/styles/sheet.css
+character/templates/sheet.hbs
+defenses/armor.mjs
+defenses/effect-marks.mjs
+defenses/figure-model.mjs
+defenses/figure-shapes.mjs
+defenses/figure-styles.mjs
+system.json
+tests/figure-0142.test.mjs

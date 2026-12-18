@@ -123,8 +123,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KIND={gear:'Снаряжение',armor:'Броня',cyber:'Имплант',weapon:'Оружие'};
 const tip=it=>[`${it.name} · ${KIND[it.kind]||''}`,...it.lines.map(l=>'✓ '+l),...it.off.map(l=>'✗ '+l)].join('\n');
 /** Фигурка со значками поверх (HTML-значки в процентах от размеров рисунка) и список под ней. */
-export function figureWithMarks(svg,marks){
-  const layout=layoutMarks(marks.items);
+export function figureWithMarks(svg,marks,{overlay:withIcons=true}={}){
+  const layout=withIcons===false?[]:layoutMarks(marks.items);
   const overlay=layout.map(m=>m.more?`<span class="kor-mark more" style="left:${m.x/2}%;top:${m.y/2.8}%">+${m.more}</span>`
     :`<span class="kor-mark ${m.item.active?'on':'off'}" style="left:${m.x/2}%;top:${m.y/2.8}%" title="${esc(tip(m.item))}" data-mark="${esc(m.item.kind+':'+m.item.name)}"><i class="fa-solid ${m.item.icon}"></i></span>`).join('');
   const withLines=svg.replace('</svg>',`<g class="kor-mark-lines">${markLines(layout)}</g></svg>`);

@@ -434,3 +434,32 @@
 .gwcs-home-traits ul{margin:4px 0 0;padding-left:16px}.gwcs-home-traits li{margin:2px 0}
 .gwcs-home-traits em{font-style:normal;font-size:10px;padding:0 5px;border:1px solid currentColor;opacity:.75;white-space:nowrap}
 .gwcs-home-traits li.mode-manual em{border-style:dashed;color:#b2431f;opacity:1}
+/* 0.142.0: фигурка персонажа — стили, состояния, руки, окно выбора вида */
+.gwcs-status-card h3{position:relative}
+.kor-fig-style-btn{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:22px;height:22px;padding:0;line-height:20px;font-size:11px;color:#e6cd94;background:#10140f;border:1px solid #876a3b;border-radius:3px;cursor:pointer}
+.kor-fig-style-btn:hover{background:#2a2414;color:#fff}
+.kor-fig-info{margin:2px 0 6px;display:grid;gap:5px}
+.kor-fig-hands{display:grid;grid-template-columns:1fr;gap:3px}
+.kor-fig-hand{display:flex;align-items:center;gap:4px;min-width:0;padding:3px 5px;font-size:10px;line-height:1.2;color:#8f9a92;background:#0e1513;border:1px dashed #3d4a44;border-radius:3px;overflow:hidden}
+.kor-fig-hand.held{color:#e8dbb4;border:1px solid #8a7340;background:#1a1d14}
+.kor-fig-hand b{flex:none;width:12px;text-align:center;color:#c9a95f}
+.kor-fig-hand-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kor-fig-hand em{flex:none;font-style:normal;color:#9fd2a4;white-space:nowrap}
+.kor-fig-hand small{font-size:9.5px}
+.kor-fig-hand i{flex:none;font-size:10px}
+.kor-fig-chips{display:flex;flex-wrap:wrap;gap:4px}
+.kor-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;font-size:10px;line-height:1.3;border:1px solid #4a5a52;border-radius:9px;color:#cfd8cf;background:#111a17}
+.kor-chip.tone-bad{color:#ffb5aa;border-color:#a2423b;background:#2a1211}
+.kor-chip.tone-warn{color:#f1d28a;border-color:#8a6d2c;background:#262010}
+.kor-chip.tone-info{color:#a6e8f3;border-color:#3d7e8d;background:#0d2228}
+.kor-chip.tone-ok{color:#9fcfaa;border-color:#3d6a4b}
+.kor-fig-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kor-fig-card{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;text-align:left;cursor:pointer;color:#e8dbb4;background:#12181a;border:2px solid #3d4a44;border-radius:4px;height:auto}
+.kor-fig-card:hover,.kor-fig-card:focus-visible{border-color:#c9a95f;background:#1b2124}
+.kor-fig-card.active{border-color:#7fcf94;box-shadow:0 0 0 1px #7fcf94 inset}
+.kor-fig-card b{font-size:13px;color:#e6cd94}
+.kor-fig-card small{font-size:10.5px;line-height:1.3;color:#a9b4ac;white-space:normal}
+.kor-fig-preview{display:block;width:100%;aspect-ratio:200/280;background:#0a1010}
+.kor-fig-preview svg{display:block;width:100%;height:100%}
+.kor-fig-note{margin:8px 0 0;font-size:11px;color:#a9b4ac}
+@media (max-width:760px){.kor-fig-gallery{grid-template-columns:repeat(2,1fr)}}
