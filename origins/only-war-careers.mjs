@@ -84,6 +84,10 @@ const careerName=actor=>String(actor?.system?.bio?.originPath?.career?.value||''
 const pathValue=(actor,key)=>String(actor?.system?.bio?.originPath?.[key]?.value||'');
 /** 0.133.0: правило мира «Смешанное создание персонажа» (без настройки — выключено). */
 export function mixedCreation(){const g=globalThis.game;if(!g?.settings?.settings?.has?.('koronus.mixedCreation'))return false;try{return !!g.settings.get('koronus','mixedCreation');}catch{return false;}}
+/** 0.150.0: часть системы «Only War» (без настройки — включена). */
+export function owPartOn(){const g=globalThis.game;if(!g?.settings?.settings?.has?.('koronus.partOnlyWar'))return true;try{return g.settings.get('koronus','partOnlyWar')!==false;}catch{return true;}}
+/** 0.150.0: можно ли персонажу выбирать специальности Only War: галочка «Only War» на листе или уже выбранная специальность Only War (старые персонажи). */
+export function owAllowed(actor){if(!owPartOn())return false;return actor?.getFlag?.('koronus','owEnabled')===true||isOwCareer(careerName(actor));}
 export const RT_ROW_KEYS=Object.freeze(['homeWorld','birthright','lureOfTheVoid','trialsAndTravails','motivation','legacy']);
 /**
  * Виден ли шаг пути. «Смешанное создание» действует только на специальности Only War: такой персонаж видит и свои шаги полка,

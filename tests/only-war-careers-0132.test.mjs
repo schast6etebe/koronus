@@ -32,7 +32,8 @@ test('цены по склонностям: характеристики, уме
 });
 test('окно улучшений огрина: покупка умения, таланта и характеристики',async()=>{
   const a=actor('Огрин'),v=careerAdvanceView(a);
-  assert.ok(v.ow);assert.ok(v.owSkills.length>100);assert.ok(v.owTalents.length>300);
+  assert.ok(v.ow);assert.ok(v.owSkills.length>100);assert.ok(v.owTalents.length>150);// 0.150.0: таланты RT без строки Only War не в списке (особое улучшение)
+  assert.ok(!v.owTalents.some(r=>r.name==='Пустотный тактик'));assert.ok(v.owTalents.some(r=>/^Владение /.test(r.name)));
   const intim=v.owSkills.find(r=>r.name==='Запугивание');assert.equal(intim.cost,200);assert.equal(intim.aptMatch,1);
   await buyCareerAdvance(a,intim.idx);assert.equal(a.system.experience.used,1200);
   const jaw=v.owTalents.find(r=>r.name==='Железная челюсть');assert.equal(jaw.cost,200);

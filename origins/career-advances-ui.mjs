@@ -20,7 +20,7 @@ function picker(v){
 const MATCH_LABEL=['0 склонностей','1 склонность','2 склонности'];
 const owRowHtml=x=>rowHtml(x).replace('<tr>',`<tr data-ow-row="${esc(String(x.name).toLowerCase())}">`).replace('</td>',` <small title="${esc((x.apt||[]).join(' + ')||'нет склонностей')}${x.src?' · '+esc(x.src):''}" style="opacity:.75">· ${x.tier?`ур. ${x.tier} · `:''}${MATCH_LABEL[x.aptMatch]||''}${x.own?' · своё правило':''}</small></td>`);
 function owHtml(v){
-  return `<p style="font-size:11px">${esc(v.career)} · ${esc(v.source)}. Склонности: <b>${v.aptitudes.map(esc).join(', ')}</b>. Таблиц рангов нет — берите любое улучшение; цена зависит от совпадения склонностей (2 — дёшево, 0 — дорого). Свободно ${v.left} ОО.</p>
+  return `<p style="font-size:11px">${esc(v.career)} · ${esc(v.source)}. Склонности: <b>${v.aptitudes.map(esc).join(', ')}</b>. Таблиц рангов нет — берите любое улучшение; цена зависит от совпадения склонностей (2 — дёшево, 0 — дорого). Таланты Rogue Trader, которых нет в таблицах Only War, берутся кнопкой «Особое улучшение»: цену утверждает ведущий. Свободно ${v.left} ОО.</p>
     <input type="search" data-ow-search placeholder="Поиск умения или таланта…" style="width:100%;margin:2px 0 6px">`+renderStats(v)+
     `<details open><summary><b>Умения</b> (Обученный → +10 → +20)</summary><table style="width:100%">${v.owSkills.map(owRowHtml).join('')}</table></details>`+
     `<details open><summary><b>Таланты</b></summary><table style="width:100%">${v.owTalents.map(owRowHtml).join('')}</table></details>`+renderElites(v);

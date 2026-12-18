@@ -229,6 +229,11 @@ export const owFate=roll=>Number.isInteger(roll)&&roll>=1&&roll<=10?OW_FATE.find
 /** Стартовый опыт: 600 у гвардейца, 300 у приписанного специалиста (стр. 70, 97). */
 export const OW_SPECIALISTS=Object.freeze(['Комиссар','Священник Министорума','Огрин','Ратлинг','Санкционированный псайкер','Техножрец-машиновед','Штурмовик']);
 export const owStartXp=career=>OW_SPECIALISTS.includes(career)?300:600;
+/** 0.150.0: опыт, уже заложенный созданием персонажа (книга, стр. 70: нетронутый персонаж Only War ≈ аколит Dark Heresy на 2000 ОО). У Rogue Trader так же: 5000 всего, из них 4500 заложено путём. */
+export const OW_BUILT_IN_XP=2000;
+export const RT_START_TOTAL=5000,RT_START_USED=4500;
+/** Поправки к стартовому опыту при подтверждении специальности Only War: всего 2000+600 (300), потрачено 2000. */
+export const owStartXpDeltas=career=>({total:OW_BUILT_IN_XP+owStartXp(career)-RT_START_TOTAL,used:OW_BUILT_IN_XP-RT_START_USED});
 export function regimentDescription(key,value){
   const d=OW_ROW_DATA[key]?.[value];if(!d||!d.page)return '';
   return `${BOOK[d.book]||'Only War'}, стр. ${d.page}. ${key==='owDrawback'?`Даёт ${d.cost} очк. полка.`:`Цена ${d.cost} ${d.cost===1?'очко':'очка'} полка.`}${d.scar?` Бросьте ${Object.values(d.scar)[0].replace('d','к')} ${d.scar.insanity?'безумия':'порчи'} и впишите в лист.`:''}${d.kit?` Полковой набор (выдаёт ведущий): ${d.kit}.`:''}`;

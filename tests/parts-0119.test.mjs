@@ -8,7 +8,7 @@ test('части: по умолчанию всё включено', () => {
   store.clear();
   assert.equal(partOn('ground'), true);
   assert.equal(partOn('campaign'), true);
-  assert.equal(PARTS.length, 2);
+  assert.equal(PARTS.length, 3);
 });
 test('части: кампания выключается вместе с наземным боем', () => {
   store.clear(); store.set('partGround', false);

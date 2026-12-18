@@ -133,7 +133,8 @@ const psyRankFor=n=>{for(let r=1;r<=8;r++)if(psyCapForRank(r)>=n)return r;return
 export function owRows(actor){
   const apt=owAptitudes(actor),psy=/пси-рейтинг/i;
   const skills=OW_SKILL_ROWS.map((r,j)=>({raw:[r.name,skillCost(apt,r),'Умение',r.req],idx:`ws:0:${j}`,m:matches(apt,r.apt),apt:r.apt,own:r.own,group:'skill'}));
-  const tal=owTalentList().map((r,j)=>{const info=talentAptitudes(r.base,r.req);
+  // 0.150.0: таланты Rogue Trader без строки в таблицах Only War не оцениваются автоматически — их берут как «Особое улучшение» (цену утверждает ведущий). Исключение — «Владение …оружием»: у Only War оно устроено иначе, цена по своему правилу.
+  const tal=owTalentList().filter(r=>!talentAptitudes(r.base,r.req).own||/^Владение /i.test(r.base)).map((r,j)=>{const info=talentAptitudes(r.base,r.req);
     return {raw:[r.name,talentCost(apt,info),'Талант',info.req||r.req],idx:`wt:0:${j}`,m:matches(apt,info.apt),apt:info.apt,own:info.own,tier:info.tier,src:info.source,group:'talent'};});
   const extra=[];
   if(apt.includes('Псайкерство')){const pr=Math.max(0,...talentEntries(actor).filter(t=>psy.test(t.name)).map(t=>Number(/\((\d+)\)/.exec(t.name)?.[1])||0));

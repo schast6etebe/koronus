@@ -19,8 +19,8 @@ import {xenosCareer,xenosDescription,xenosRolls,xenosFate} from '../../origins/x
 import {POWERS as OW_POWER_SOURCE} from '../../psychic/catalog.mjs';
 import {talentIcon} from '../../features/talent-icon.mjs';
 import {decorateMutation} from '../../origins/mutation-view.mjs';
-import {isOwCareer,owDescription,originRowActive,owPath,owPowerCheck,OW_POWER_BUDGET} from '../../origins/only-war-careers.mjs';
-import {OW_ROW_KEYS,regimentDescription,regimentCost,OW_REGIMENT_POINTS,owStartXp,owCompatibility} from '../../origins/only-war-regiment.mjs';
+import {isOwCareer,owDescription,originRowActive,owPath,owPowerCheck,OW_POWER_BUDGET,owAllowed,owPartOn,OW_CAREER_NAMES} from '../../origins/only-war-careers.mjs';
+import {OW_ROW_KEYS,regimentDescription,regimentCost,OW_REGIMENT_POINTS,owStartXp,owStartXpDeltas,owCompatibility} from '../../origins/only-war-regiment.mjs';
 import {isStormChoice,stormDescription,stormCost,stormRolls,stormValidation} from '../../origins/storm-model.mjs';
 import {rollStormOrigin} from '../../origins/storm-runtime.mjs';
 import '../../mutations/runtime.mjs';
@@ -172,7 +172,9 @@ function sourceName(actor) {
   const homeRow=owPath(actor)?'owHome':'homeWorld';
   const points=OW_ROW_KEYS.filter(k=>k!=='owDrawback').reduce((n,k)=>n+(originRowActive(actor,k)?regimentCost(k,String(path[k]?.value||'')):0),0);
   const budget=OW_REGIMENT_POINTS+(originRowActive(actor,'owDrawback')?regimentCost('owDrawback',String(path.owDrawback?.value||'')):0);
-  return rows.map(({key,label,options})=>{
+  const owOk=owAllowed(actor);
+  return rows.map(({key,label,options:allOptions})=>{
+    const options=key==='career'&&!owOk?allOptions.filter(o=>!OW_CAREER_NAMES.includes(o)):allOptions;
     const value=String(path[key]?.value??'');
     const confirmed=actor.getFlag(MOD,'originConfirmed')?.[key]===value && !!value;
     return {key,label,value,confirmed,isHomeWorld:key===homeRow,homeTraits:key==='homeWorld'?homeTraits(value):[],branches:originBranches(actor,key),pending:key==='career'&&xenosCareer(actor,{draft:true})?xenosDescription(actor):key==='career'&&isOwCareer(value)?owDescription(actor):OW_ROW_KEYS.includes(key)?`${regimentDescription(key,value)||ORIGIN_PENDING[key]} Очки полка: ${points} из ${budget}${points>budget?' — больше нормы, нужно согласие ведущего':''}.`:isStormChoice(actor,key)?stormDescription(actor,key):ORIGIN_PENDING[key],storm:isStormChoice(actor,key),stormRolls:(key==='career'||key==='owDrawback'||key==='owHome')?xenosRolls(actor,key):stormRolls(actor,key),psychicGuide:key==='legacy'&&value==='Ведьмина кровь'&&actor.getFlag(MOD,'originSelections')?.legacy?.stormPath==='Неоспоримая чистота',
@@ -283,6 +285,12 @@ Hooks.once('init',()=>{
         gwDynasty:GalacticCharacterSheet.openDynasty,
         gwSaveNotes:GalacticCharacterSheet.saveNotes,
         gwAvatar:GalacticCharacterSheet.changeAvatar,
+        gwOwToggle:async function(event,target){
+          if(!this.isEditable){target.checked=!target.checked;return ui.notifications.warn('Нет прав на редактирование персонажа.');}
+          const on=!!target.checked;
+          if(!on&&isOwCareer(String(this.actor.system?.bio?.originPath?.career?.value||''))){target.checked=true;return ui.notifications.warn('Сначала выберите другой род занятий: у персонажа специальность Only War.');}
+          await this.actor.setFlag(MOD,'owEnabled',on);
+        },
         gwTokenLib:async function(){try{return await (await import('../../tokens/library.mjs')).openTokenLibrary({actor:this.actor});}catch(e){ui.notifications.warn(e.message||String(e));}},
         gwSaveField:GalacticCharacterSheet.saveField,
         gwDeathCheck:GalacticCharacterSheet.deathCheck,
@@ -424,7 +432,7 @@ Hooks.once('init',()=>{
         actorType:typeRU[actor.type]||'Герой',
         actorId:actor.id,
         stats,skills,resources,display,items,statOptions:STAT_OPTIONS,knownGroups,
-        ownTagline:String(actor.getFlag(MOD,'tagline')||'').slice(0,240),background:sourceName(actor),originDie:actor.getFlag(MOD,'originWoundsDie')??'',
+        ownTagline:String(actor.getFlag(MOD,'tagline')||'').slice(0,240),background:sourceName(actor),owPartOn:owPartOn(),owEnabled:owAllowed(actor),owLocked:isOwCareer(String(actor.system?.bio?.originPath?.career?.value||'')),originDie:actor.getFlag(MOD,'originWoundsDie')??'',
         originFateDie:actor.getFlag(MOD,'originFateDie')||'',tauFateFixed:xenosCareer(actor,{draft:true})==='Воин Огня тау',originFateReady:(!!actor.getFlag(MOD,'originFateDie')||xenosCareer(actor,{draft:true})==='Воин Огня тау')&&(xenosCareer(actor,{draft:true})?actor.getFlag(MOD,'originConfirmed')?.career!==originChoice(actor,'career'):actor.getFlag(MOD,'originConfirmed')?.homeWorld!==originChoice(actor,'homeWorld')),originScarDie:actor.getFlag(MOD,'originScarRoll')||'',originTrialScarDie:actor.getFlag(MOD,'originTrialScarRoll')||'',
         mutationFeatures:([...origin.mutations.map(name=>({name,origin:name===origin.mutation,manual:name!==origin.mutation,id:(Array.isArray(actor.getFlag(MOD,'extraMutations'))?actor.getFlag(MOD,'extraMutations'):[]).find(m=>m.name===name)?.id,...mutationInfo(name)}))].concat(navigatorMutations(actor).map(name=>({name,navigator:true,...mutationInfo(name)})))).map(decorateMutation),
         originScarNeeded:['Нищий','Проходимец','Солдат удачи','Баловень судьбы'].includes(originChoice(actor,'birthright')),
@@ -1175,7 +1183,7 @@ Hooks.once('init',()=>{
       if(cost>Number(this.actor.system.experience.total)-Number(this.actor.system.experience.used))return ui.notifications.warn(`Для выбора нужно ${cost} ОО.`);
       // 0.133.0: стартовый опыт Only War — 600 у гвардейца, 300 у приписанного специалиста (вместо 500 Rogue Trader).
       const xpExtra={};
-      if(key==='career'&&isOwCareer(value)&&owPath(this.actor)&&this.actor.getFlag(MOD,'owStartXpDelta')==null){const d=owStartXp(value)-500;xpExtra['system.experience.total']=Number(this.actor.system.experience.total)+d;xpExtra['flags.koronus.owStartXpDelta']=d;}
+      if(key==='career'&&isOwCareer(value)&&owPath(this.actor)&&this.actor.getFlag(MOD,'owStartXpDelta')==null){const d=owStartXpDeltas(value);xpExtra['system.experience.total']=Number(this.actor._source?.system?.experience?.total??this.actor.system.experience.total)+d.total;xpExtra['system.experience.used']=Number(this.actor._source?.system?.experience?.used??this.actor.system.experience.used)+d.used;xpExtra['flags.koronus.owStartXpDelta']=d.total;xpExtra['flags.koronus.owStartUsedDelta']=d.used;}
       await updateOriginFate(this.actor,{[`flags.koronus.originConfirmed.${key}`]:value,'flags.koronus.combatData':withOriginAssets(this.actor,key),...xpExtra});
       if(['career','legacy'].includes(key))await syncCareerPowerItems(this.actor);
       ui.notifications.info(`${value}: подтверждено${cost?`, потрачено ${cost} ОО`:''}.`);
@@ -1185,7 +1193,7 @@ Hooks.once('init',()=>{
       const key=button.dataset.originRow;
       if(!ORIGIN_ROWS.some(row=>row.key===key))return;
       const xpBack={},xd=this.actor.getFlag(MOD,'owStartXpDelta');
-      if(key==='career'&&xd!=null){xpBack['system.experience.total']=Number(this.actor.system.experience.total)-Number(xd);xpBack['flags.koronus.-=owStartXpDelta']=null;}
+      if(key==='career'&&xd!=null){xpBack['system.experience.total']=Number(this.actor.system.experience.total)-Number(xd);xpBack['flags.koronus.-=owStartXpDelta']=null;const ud=this.actor.getFlag(MOD,'owStartUsedDelta');if(ud!=null){xpBack['system.experience.used']=Number(this.actor._source?.system?.experience?.used??this.actor.system.experience.used)-Number(ud);xpBack['flags.koronus.-=owStartUsedDelta']=null;}}
       await updateOriginFate(this.actor,{[`flags.koronus.originConfirmed.${key}`]:'','flags.koronus.combatData':withoutOriginAssets(this.actor,key),...xpBack});
       if(['career','legacy'].includes(key))await syncCareerPowerItems(this.actor);
       ui.notifications.info('Выбор происхождения отменён. Его эффекты и затраты опыта сняты.');

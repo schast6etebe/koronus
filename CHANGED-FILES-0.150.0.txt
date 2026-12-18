@@ -1,0 +1,14 @@
+CHANGED-FILES-0.150.0.txt
+IMPLEMENTATION-0.150.0.md
+character/scripts/main.mjs
+character/styles/sheet.css
+character/templates/sheet.hbs
+core/parts.mjs
+origins/career-advances-ui.mjs
+origins/career-advances.mjs
+origins/only-war-careers.mjs
+origins/only-war-regiment.mjs
+system.json
+tests/only-war-careers-0132.test.mjs
+tests/only-war-toggle-0150.test.mjs
+tests/parts-0119.test.mjs

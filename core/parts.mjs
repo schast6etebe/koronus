@@ -4,6 +4,7 @@ const MOD='koronus';
 export const PARTS=Object.freeze([
   {id:'ground',key:'partGround',label:'Наземный бой и армии',hint:'Отряды и техника, тактический бой на гексах, вкладка «Армия» во фракции, кнопка «Битва» на панели токенов.'},
   {id:'campaign',key:'partCampaign',label:'Глобальная карта и кампания',hint:'Стратегическая карта, регионы, ходы кампании, вкладка «Герои» во фракции. Нужен наземный бой: без него тоже выключается.'},
+  {id:'onlyWar',key:'partOnlyWar',label:'Only War (лист персонажа)',hint:'Специальности и полки Only War при создании персонажа, галочка «Only War» на листе, развитие по таблицам Only War. Выключено: специальности Only War не предлагаются, галочки нет. Уже созданные персонажи не теряют данные.'},
 ]);
 const registered=key=>!!globalThis.game?.settings?.settings?.has?.(`${MOD}.${key}`);
 const raw=id=>{const p=PARTS.find(x=>x.id===id);if(!p||!registered(p.key))return true;try{return game.settings.get(MOD,p.key)!==false;}catch{return true;}};
