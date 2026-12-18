@@ -20,6 +20,7 @@ import {rollStormOrigin} from '../../origins/storm-runtime.mjs';
 import '../../mutations/runtime.mjs';
 import {corruptionPanel,bindCorruptionPanel} from '../../corruption/ui.mjs';
 import {insanityPanel,bindInsanityPanel} from '../../insanity/ui.mjs';
+import {homeTraits} from '../../origins/home-traits.mjs';
 import {insanityPendingCount} from '../../insanity/runtime.mjs';
 import {corruptionState} from '../../corruption/runtime.mjs';
 import {basicTalentAccess,talentRank,hasTalent} from '../../talents/model.mjs';
@@ -162,7 +163,7 @@ function sourceName(actor) {
   return rows.map(({key,label,options})=>{
     const value=String(path[key]?.value??'');
     const confirmed=actor.getFlag(MOD,'originConfirmed')?.[key]===value && !!value;
-    return {key,label,value,confirmed,isHomeWorld:key===homeRow,branches:originBranches(actor,key),pending:key==='career'&&xenosCareer(actor,{draft:true})?xenosDescription(actor):key==='career'&&isOwCareer(value)?owDescription(actor):OW_ROW_KEYS.includes(key)?`${regimentDescription(key,value)||ORIGIN_PENDING[key]} Очки полка: ${points} из ${budget}${points>budget?' — больше нормы, нужно согласие ведущего':''}.`:isStormChoice(actor,key)?stormDescription(actor,key):ORIGIN_PENDING[key],storm:isStormChoice(actor,key),stormRolls:(key==='career'||key==='owDrawback'||key==='owHome')?xenosRolls(actor,key):stormRolls(actor,key),psychicGuide:key==='legacy'&&value==='Ведьмина кровь'&&actor.getFlag(MOD,'originSelections')?.legacy?.stormPath==='Неоспоримая чистота',
+    return {key,label,value,confirmed,isHomeWorld:key===homeRow,homeTraits:key==='homeWorld'?homeTraits(value):[],branches:originBranches(actor,key),pending:key==='career'&&xenosCareer(actor,{draft:true})?xenosDescription(actor):key==='career'&&isOwCareer(value)?owDescription(actor):OW_ROW_KEYS.includes(key)?`${regimentDescription(key,value)||ORIGIN_PENDING[key]} Очки полка: ${points} из ${budget}${points>budget?' — больше нормы, нужно согласие ведущего':''}.`:isStormChoice(actor,key)?stormDescription(actor,key):ORIGIN_PENDING[key],storm:isStormChoice(actor,key),stormRolls:(key==='career'||key==='owDrawback'||key==='owHome')?xenosRolls(actor,key):stormRolls(actor,key),psychicGuide:key==='legacy'&&value==='Ведьмина кровь'&&actor.getFlag(MOD,'originSelections')?.legacy?.stormPath==='Неоспоримая чистота',
       conscript:key==='trialsAndTravails'&&value==='Насильственная вербовка',
       conscriptChoice:actor.getFlag(MOD,'originSelections')?.trialsAndTravails?.conscriptChoice||'',
       canChooseMutation:key==='lureOfTheVoid'&&value==='Скверна'&&actor.getFlag(MOD,'originSelections')?.lureOfTheVoid?.path==='mutant',

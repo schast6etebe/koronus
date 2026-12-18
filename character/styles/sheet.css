@@ -429,3 +429,8 @@
 .kor-ins-grade{padding:1px 6px;font-size:10px;background:rgba(128,128,128,.25)}.kor-ins-grade.serious{background:rgba(201,161,74,.35)}.kor-ins-grade.acute{background:rgba(178,67,31,.45)}
 .kor-ins details{border-top:1px solid rgba(128,128,128,.3);padding-top:4px}.kor-ins summary{cursor:pointer;font-weight:bold}
 .kor-ins-note{margin:0;font-size:11px;opacity:.7}
+/* 0.141.0: черты родного мира */
+.gwcs-home-traits{margin-top:4px;font-size:11px}.gwcs-home-traits summary{cursor:pointer;font-weight:bold}
+.gwcs-home-traits ul{margin:4px 0 0;padding-left:16px}.gwcs-home-traits li{margin:2px 0}
+.gwcs-home-traits em{font-style:normal;font-size:10px;padding:0 5px;border:1px solid currentColor;opacity:.75;white-space:nowrap}
+.gwcs-home-traits li.mode-manual em{border-style:dashed;color:#b2431f;opacity:1}

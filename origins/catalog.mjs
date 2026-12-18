@@ -1,3 +1,4 @@
+import {homeBasics} from './home-traits.mjs';
 import {XENOS_CAREERS,XENOS_NOTES,xenosBranches,xenosEffects,xenosCareer} from './xenos.mjs';
 import {OW_CAREER_NAMES,OW_CAREERS,OW_NOTES,owBranches,owEffects,isOwCareer,originRowActive,owPath,regimentEffects,setOwLists} from './only-war-careers.mjs';
 import {OW_ROW_KEYS,OW_ROW_LABELS,OW_ROW_DATA,OW_REGIMENT_NOTES,regimentBranches,owFate,OW_HOMES} from './only-war-regiment.mjs';
@@ -23,7 +24,7 @@ export const ORIGIN_ROWS = Object.freeze([
   ...OW_ROW_KEYS.map(key=>({key,label:OW_ROW_LABELS[key],options:Object.keys(OW_ROW_DATA[key])})),
 ]);
 export const ORIGIN_PENDING=Object.freeze({
-  homeWorld:'Ситуационные штрафы и преимущества в проверках учитываются по известному типу проверки или по отмеченным условиям. Языковые специализации ещё требуют отдельной реализации. Влияние аристократии на доход династии считается автоматически.',
+  homeWorld:'Ситуационные штрафы и преимущества в проверках учитываются по известному типу проверки или по отмеченным условиям. Умения, которые родной мир делает «неизученными базовыми», и корабельное наречие пустотников выдаются сами. Влияние аристократии на доход династии считается автоматически. Что не автоматизировано, помечено в списке черт ниже.',
   birthright:'Базовые характеристики, умения, таланты и броски применяются; повторный талант можно обменять на «Одарённый» или 50 ОО ниже.',
   lureOfTheVoid:'Мутация или имплант определяются ниже. Подтверждение применяет эффект и расход опыта; при смене выбора он возвращается. Особые знания и некоторые сложные мутации требуют решения ведущего.',
   trialsAndTravails:'Социальные ограничения Печати войны и Потери корабля можно отметить в подходящих проверках. При насильственной вербовке запишите выбранное умение или талант и добавьте его вручную. Доход группы учитывается.',
@@ -81,7 +82,7 @@ export const HOME_STATS=Object.freeze({
   'Мир-кузница':{int:5,ws:-5},'Мир-улей':{fel:5,t:-5},
   'Имперский мир':{wp:3},'Аристократия':{fel:5,wp:-5},
 });
-const EMPTY_ORIGIN=Object.freeze({stats:Object.freeze({}),skills:Object.freeze([]),specialities:Object.freeze([]),talents:Object.freeze([]),duplicates:Object.freeze([]),mutations:Object.freeze([]),xpBonus:0,originCost:0,mutation:'',fate:0,wounds:0,mutationArmor:0,birth:'',lure:'',lurePath:''});
+const EMPTY_ORIGIN=Object.freeze({stats:Object.freeze({}),skills:Object.freeze([]),specialities:Object.freeze([]),talents:Object.freeze([]),duplicates:Object.freeze([]),mutations:Object.freeze([]),xpBonus:0,originCost:0,mutation:'',fate:0,wounds:0,mutationArmor:0,birth:'',lure:'',lurePath:'',basics:Object.freeze([])});
 const statKeys={ws:'weaponSkill',bs:'ballisticSkill',s:'strength',t:'toughness',ag:'agility',int:'intelligence',per:'perception',wp:'willpower',fel:'fellowship'};
 export const ORIGIN_BRANCHES={
   'Мир смерти':[{id:'hardened',label:'Закалённый: талант',options:[['Всё видавший','Всё видавший'],['Сопротивляемость (Токсины)','Сопротивляемость (Токсины)']]}],
@@ -156,6 +157,7 @@ export function originEffects(actor){
     if(name==='Лишние руки'){addTalent('Амбидекстрия');addTalent('Парное оружие');}
   };
   if(home==='Мир смерти'){addSkill('survival');addTalent('Владение холодным оружием (Примитивное)');addTalent(selected('homeWorld','hardened'));}
+  if(home==='Пустота')specialities.push(['speakLanguage','shipDialect']);
   if(home==='Мир-кузница'){
     addStat(selected('homeWorld','aptitude'),3);addTalent('Ритуал освобождения');
   }
@@ -257,7 +259,7 @@ export function originEffects(actor){
   const originCost=(lure?originRewardCost(actor):0)+careerCost+storm.cost;
   const mutation=lure==='Скверна'&&path==='mutant'?actor?.getFlag?.('koronus','originMutation')?.name:'';
   const mutations=[...new Set([mutation,...extraMutations].filter(Boolean))];
-  return {storm,stats:Object.fromEntries(Object.entries(stats).filter(([key])=>statKeys[key]).map(([key,value])=>[statKeys[key],value])),skills,specialities,talents:finalTalents,duplicates,xpBonus,originCost,mutation,mutations,
+  return {storm,basics:homeBasics(home),stats:Object.fromEntries(Object.entries(stats).filter(([key])=>statKeys[key]).map(([key,value])=>[statKeys[key],value])),skills,specialities,talents:finalTalents,duplicates,xpBonus,originCost,mutation,mutations,
     fate:storm.fate+(ambition==='Алчность'?1:0)-(trial==='Потеря корабля'?1:0)
       +(lure==='Избрание судьбой'&&path==='greatness'?1:0)
       -(lure==='Скверна'&&path==='madman'&&selected('lureOfTheVoid','madmanLoss')==='fate'?1:0),

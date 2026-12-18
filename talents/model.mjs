@@ -542,7 +542,7 @@ export function basicTalentAccess(actor) {
     ];
   flags.skillBasicAccess = { ...flags.skillBasicAccess };
   flags.specialityBasicAccess = { ...flags.specialityBasicAccess };
-  for(const grant of originEffects(actor).storm?.basics||[]){const [skill,sub]=grant.split('.');if(sub){flags.specialityBasicAccess[skill]={...flags.specialityBasicAccess[skill],[sub]:true};}else flags.skillBasicAccess[skill]=true;}
+  for(const grant of [...(originEffects(actor).storm?.basics||[]),...(originEffects(actor).basics||[])]){const [skill,sub]=grant.split('.');if(sub){flags.specialityBasicAccess[skill]={...flags.specialityBasicAccess[skill],[sub]:true};}else flags.skillBasicAccess[skill]=true;}
   for (const key of keys) {
     flags.skillBasicAccess[key] = true;
     flags.specialityBasicAccess[key] = { ...flags.specialityBasicAccess[key] };

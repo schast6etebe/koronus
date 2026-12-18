@@ -34,7 +34,8 @@ export const CATALOG_BY_KEY=Object.freeze(Object.fromEntries(CATALOG.map(item=>[
 export const LANGUAGE_NAMES=Object.freeze({
   kroot:'Круутский',tau:'Язык тау',eldar:'Эльдарский',exploratorBinary:'Бинарный язык Эксплораторов',
   highGothic:'Высокий готик',lowGothic:'Низкий готик',ork:'Орочий',
-  technalingua:'Технолингва',tradersCant:'Жаргон Вольных торговцев'
+  technalingua:'Технолингва',tradersCant:'Жаргон Вольных торговцев',
+  hiveDialect:'Ульевое наречие',shipDialect:'Корабельное наречие'
 });
 export const DRIVE_NAMES=Object.freeze({
   groundVehicle:'Наземный транспорт',skimmerHover:'Скиммер / ховер',walker:'Шагоход'
