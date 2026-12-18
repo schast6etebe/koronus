@@ -45,7 +45,7 @@ export const NAVIS_POWERS=Object.freeze([
   power('emperorsGuidance','Наставление Императора','guardianship',0,2,'psyniscience',0,true,[],
     'Базовый приём. Союзники (не сам псайкер) в ПР м: +10 к Силе воли; при 3+ ступенях — переброс проваленных тестов страха.',
     {basic:true,...allies('PR'),auto:{mods:[{type:'modifier',stat:'wp',value:'10'}],note3:'3+ ступени: союзники перебрасывают проваленные тесты страха.'}}),
-  power('knowThyPlace','Знай своё место!','guardianship',100,2,'opposed:wp',10,false,['chorusRighteous'],
+  power('knowThyPlace','Знай своё место!','guardianship',100,2,'opposed:wp',10,false,[],
     'Состязание СВ с живым существом (Инт 15+): оглушение на 1 раунд + 1 за каждые 3 ступени; до конца сцены псайкер для него — Страх (2). Раз за сцену на цель.',
     {auto:{minInt:15,stun:'1+floor(DOS/3)',mods:[{type:'psychicFear',value:2}],sessionScene:true}}),
   power('strengthTruth','Мощь истины','guardianship',300,1,'wp',2,true,['bastionImperium'],

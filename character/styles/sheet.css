@@ -611,3 +611,28 @@
 .kor-zh-wounds{margin:0;font-weight:bold}.kor-zh-props{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:4px}.kor-zh-prop{font-size:11.5px;display:flex;align-items:center;gap:4px}.kor-zh-prop em{font-size:9.5px;opacity:.7}
 .kor-zh-calc{margin:0;padding:6px 8px;border:1px solid #8d6e38;border-radius:4px;background:rgba(0,0,0,.08);font-weight:bold}.kor-zh-calc.crit{border-color:#b04a38;color:#8a2a1f}.kor-zh-calc.dead{background:#4a0f0c;color:#fff;border-color:#ff5148}
 .kor-zh-note{margin:0;font-size:10.5px;opacity:.75}
+/* 0.148.0: изучение психосил — дерево */
+.kor-pt{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;min-height:420px}
+.kor-pt-main{display:grid;grid-template-rows:auto 1fr;gap:8px;min-width:0}
+.kor-pt-search{display:flex;align-items:center;gap:8px;padding:5px 9px;border:1px solid #6d5a33;border-radius:5px;background:#0e1315}.kor-pt-search input{flex:1;border:0;background:transparent;color:#f0e6c8;outline:none}
+.kor-pt-hint{margin:0 0 6px;font-size:11.5px;opacity:.8}.kor-pt-link{width:auto;height:auto;padding:0 4px;background:none;border:0;color:#e6c36a;cursor:pointer;text-decoration:underline;font-size:11.5px}
+.kor-pt-discs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.kor-pt-disc,.kor-pt-node{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;height:auto;line-height:1.2;text-align:center;color:#f0e6c8;background:#12181a;border:1px solid #3d4a44;border-radius:6px;cursor:pointer}
+.kor-pt-disc:hover,.kor-pt-node:hover{border-color:#e0b45c;background:#1b2124}.kor-pt-disc b,.kor-pt-node b{font-size:11.5px;font-weight:600}.kor-pt-disc small{opacity:.7;font-size:10.5px}
+.kor-pt-ico{--c:#8fd2a8;position:relative;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;font-size:22px;color:var(--c);border:2px solid var(--c);border-radius:8px;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 34%,#0b1012),#0b1012 80%);box-shadow:inset 0 0 0 2px #05090a,0 0 8px color-mix(in srgb,var(--c) 35%,transparent)}
+.kor-pt-ico i{filter:drop-shadow(0 0 4px var(--c))}.kor-pt-ico.big{width:58px;height:58px;font-size:28px;--c:#e0b45c}
+.kor-pt-ok{position:absolute;right:-6px;bottom:-6px;font-size:13px!important;color:#7fe0a0;background:#0b1012;border-radius:50%}
+.kor-pt-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-bottom:8px}.kor-pt-head small{opacity:.7;font-size:10.5px}
+.kor-pt-tree{position:relative;display:flex;gap:46px;overflow:auto;padding:10px 6px 14px;border:1px solid #2a3430;border-radius:6px;background:#0b1012;max-height:520px}
+.kor-pt-col{display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:104px;position:relative;z-index:1}
+.kor-pt-node{width:104px;background:transparent;border-color:transparent}.kor-pt-node.known .kor-pt-ico{--c:#7fe0a0}.kor-pt-node.sel{border-color:#e0b45c;background:#1b2124}
+.kor-pt-edges{position:absolute;left:0;top:0;pointer-events:none;z-index:0}.kor-pt-edges path{fill:none;stroke:#4a5a52;stroke-width:2}.kor-pt-edges path.got{stroke:#7fe0a0}.kor-pt-edges path.hot{stroke:#ff6a5a;stroke-width:3;animation:kor-pt-blink 1s ease-in-out infinite}
+.kor-pt-node.blink .kor-pt-ico{--c:#ff6a5a;animation:kor-pt-blink 1s ease-in-out infinite}
+@keyframes kor-pt-blink{0%,100%{opacity:1}50%{opacity:.25}}
+.kor-pt-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.kor-pt-res{display:grid;justify-items:center;gap:2px}.kor-pt-res small{font-size:10px;opacity:.65}
+.kor-pt-info{padding:10px;border:1px solid #6d5a33;border-radius:6px;background:#12181a;color:#e8dfc4;font-size:12px;align-self:start;position:sticky;top:0}
+.kor-pt-info h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;color:#f0e0b0}.kor-pt-info .kor-pt-ico{width:34px;height:34px;font-size:17px}
+.kor-pt-info p{margin:4px 0}.kor-pt-meta{font-size:10.5px;opacity:.75}.kor-pt-need{color:#ff9a8a}.kor-pt-notes{font-size:10.5px;opacity:.75}
+.kor-pt-learn{width:100%;margin-top:6px;cursor:pointer}
+@media (max-width:760px){.kor-pt{grid-template-columns:1fr}.kor-pt-info{position:static}}
+.kor-pt-body{min-width:0}.kor-pt-info{max-width:270px}

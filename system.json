@@ -2,7 +2,7 @@
   "id": "koronus",
   "title": "Rogue Trader · Простор Коронус",
   "description": "Русская игровая система Rogue Trader с династиями и тактическими сражениями.",
-  "version": "0.147.1",
+  "version": "0.148.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.370",
