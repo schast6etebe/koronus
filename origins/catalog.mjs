@@ -1,6 +1,6 @@
 import {homeBasics} from './home-traits.mjs';
 import {XENOS_CAREERS,XENOS_NOTES,xenosBranches,xenosEffects,xenosCareer} from './xenos.mjs';
-import {OW_CAREER_NAMES,OW_CAREERS,OW_NOTES,owBranches,owEffects,isOwCareer,originRowActive,owPath,regimentEffects,setOwLists} from './only-war-careers.mjs';
+import {OW_CAREER_NAMES,OW_CAREERS,OW_NOTES,owBranches,owEffects,isOwCareer,originRowActive,owPath,regimentEffects,setOwLists,mixedCreation} from './only-war-careers.mjs';
 import {OW_ROW_KEYS,OW_ROW_LABELS,OW_ROW_DATA,OW_REGIMENT_NOTES,regimentBranches,owFate,OW_HOMES} from './only-war-regiment.mjs';
 import {STORM_HOMES,STORM_FEATURES,stormGroups} from './storm-catalog.mjs';
 import {stormBranches,stormEffects,isStormChoice} from './storm-model.mjs';
@@ -245,10 +245,13 @@ export function originEffects(actor){
   const keyOf=name=>String(name||'').toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
   const seen=new Set(native.map(t=>keyOf(t.name))),ordinals=new Map(),finalTalents=[],duplicates=[];
   const choices=actor.getFlag?.('koronus','originDuplicateChoices')||{},giftedOptions=giftedSkillOptions(actor);
+  const mixedOrigin=isOwCareer(career)&&mixedCreation();
   let xpBonus=0;
   for(const talent of talents){
     const key=keyOf(talent.name),ordinal=(ordinals.get(key)||0)+1;ordinals.set(key,ordinal);
     if(!seen.has(key)){seen.add(key);finalTalents.push(talent);continue;}
+    // Смешанное создание (два родных мира): один и тот же талант от двух строк пути выдаётся один раз, обмен повтора не предлагается.
+    if(mixedOrigin&&ordinal>1&&!native.some(t=>keyOf(t.name)===key))continue;
     const id=`t_${key.replace(/[^a-zа-я0-9]+/gu,'_').slice(0,70)}_${ordinal}`;
     const choice=choices[id]?.choice||'',skill=choices[id]?.skill||'';
     duplicates.push({id,name:talent.name,choice,skill});

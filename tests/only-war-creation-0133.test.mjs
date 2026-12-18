@@ -19,7 +19,7 @@ test('без смешанного создания шаги одного пут�
   assert.ok(originRowActive(ow,'owHome')&&!originRowActive(ow,'homeWorld')&&!originRowActive(ow,'birthright'));
   assert.ok(!originRowActive(rt,'owHome')&&originRowActive(rt,'homeWorld'));
   const old=actor({career:'Стрелок',homeWorld:'Мир смерти'});assert.equal(confirmedOriginChoice(old,'homeWorld'),'');
-  mixed=true;assert.ok(originRowActive(ow,'homeWorld')&&originRowActive(rt,'owHome'));mixed=false;
+  mixed=true;assert.ok(originRowActive(ow,'homeWorld')&&originRowActive(ow,'owHome'));assert.ok(!originRowActive(rt,'owHome')&&originRowActive(rt,'homeWorld'),'смешанное создание не влияет на специальность Rogue Trader');mixed=false;
 });
 test('мир смерти полка: +3/+3, Выживание +10, талант, особенности; раны и судьба по Only War',()=>{
   mixed=false;const a=actor({career:'Стрелок',owHome:'Мир смерти'},{owHome:{st1:'s',st2:'per',talent:'Чуткий сон'}});
@@ -38,4 +38,13 @@ test('доктрина подготовки добавляет склоннос�
 test('выборы характеристик и стартовый опыт',()=>{
   assert.deepEqual(regimentBranches('owHome','Аристократия').map(b=>b.id),['st1','st2','talent']);
   assert.equal(owStartXp('Стрелок'),600);assert.equal(owStartXp('Комиссар'),300);
+});
+test('смешанное создание: два родных мира не дают повторных талантов; специальность Rogue Trader не затронута',()=>{
+  mixed=true;
+  const a=actor({career:'Стрелок',owHome:'Мир смерти',homeWorld:'Мир смерти'},{owHome:{st1:'s',st2:'per',talent:'Чуткий сон'}});
+  const names=originEffects(a).talents.map(t=>t.name);
+  assert.equal(new Set(names).size,names.length,'повторов талантов быть не должно');
+  const rt=actor({career:'Сенешаль',owHome:'Мир смерти'});
+  assert.ok(!originRowActive(rt,'owHome'));assert.deepEqual(regimentEffects(rt),{stats:{},skills:[],talents:[],features:[],apt:[]});
+  mixed=false;
 });

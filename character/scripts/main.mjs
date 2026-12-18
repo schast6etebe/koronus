@@ -1155,6 +1155,7 @@ Hooks.once('init',()=>{
         return !selections[branch.id]||!branch.options.some(option=>option.id===selections[branch.id]);
       });
       if(missing.length)return ui.notifications.warn('Завершите выбор: '+missing.map(row=>row.label).join(', '));
+      if(key==='owHome'||key==='homeWorld'){const other=key==='owHome'?'homeWorld':'owHome';if(value&&value===String(this.actor.system?.bio?.originPath?.[other]?.value||''))return ui.notifications.warn('Родной мир не должен повторяться: у полка и у персонажа выбраны одинаковые.');}
       if(owPath(this.actor)&&['career','owHome'].includes(key)){const bad=owCompatibility(originChoice(this.actor,'owHome'),originChoice(this.actor,'career'));if(bad)return ui.notifications.warn(bad);}
       if((key==='career'||key==='owDrawback'||key==='owHome')&&xenosRolls(this.actor,key).some(r=>!r.ready))return ui.notifications.warn('Сначала выполните броски: '+xenosRolls(this.actor,key).filter(r=>!r.ready).map(r=>r.label).join(', ')+'.');
       if(key==='career'&&xenosCareer(this.actor,{draft:true})&&xenosCareer(this.actor,{draft:true})!=='Воин Огня тау'&&!this.actor.getFlag(MOD,'originFateDie'))return ui.notifications.warn('Бросьте начальную судьбу в блоке под происхождением, затем подтвердите карьеру.');

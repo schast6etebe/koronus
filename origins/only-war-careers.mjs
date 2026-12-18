@@ -85,12 +85,15 @@ const pathValue=(actor,key)=>String(actor?.system?.bio?.originPath?.[key]?.value
 /** 0.133.0: правило мира «Смешанное создание персонажа» (без настройки — выключено). */
 export function mixedCreation(){const g=globalThis.game;if(!g?.settings?.settings?.has?.('koronus.mixedCreation'))return false;try{return !!g.settings.get('koronus','mixedCreation');}catch{return false;}}
 export const RT_ROW_KEYS=Object.freeze(['homeWorld','birthright','lureOfTheVoid','trialsAndTravails','motivation','legacy']);
-/** Виден ли шаг пути: без смешанного создания — только шаги своего пути (Rogue Trader или Only War). */
+/**
+ * Виден ли шаг пути. «Смешанное создание» действует только на специальности Only War: такой персонаж видит и свои шаги полка,
+ * и шаги Rogue Trader (два родных мира). Специальность Rogue Trader всегда видит только свои шаги.
+ */
 export function originRowActive(actor,key){
-  if(key==='career'||mixedCreation())return true;
+  if(key==='career')return true;
   const ow=isOwCareer(careerName(actor));
   if(OW_ROW_KEYS.includes(key))return ow;
-  if(RT_ROW_KEYS.includes(key))return !ow;
+  if(RT_ROW_KEYS.includes(key))return !ow||mixedCreation();
   return true;
 }
 /** Персонаж создаётся по Only War: специальность Only War и родной мир полка (а не мир Rogue Trader) — база 20, раны и судьба по Only War. */

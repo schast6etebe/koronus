@@ -1,0 +1,7 @@
+CHANGED-FILES-0.144.0.txt
+IMPLEMENTATION-0.144.0.md
+character/scripts/main.mjs
+origins/catalog.mjs
+origins/only-war-careers.mjs
+system.json
+tests/only-war-creation-0133.test.mjs
