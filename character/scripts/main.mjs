@@ -1,4 +1,6 @@
 import {actorWeaponProfile} from '../../weapons/actor-profile.mjs';
+import {defineNpcSheet} from '../../npc/sheet.mjs';
+import {registerNpcHooks} from '../../npc/hooks.mjs';
 import {skillIcon} from '../../features/skill-icon.mjs';
 const withSkillIcons=rows=>rows.map(r=>({...r,icon:skillIcon(r.name)}));
 import {powerIcon} from '../../psychic/tree-model.mjs';
@@ -91,7 +93,7 @@ import {COMBAT_SECTIONS,WEAPON_TRAITS,GEAR_TRAITS,CYBER_TRAITS,ARMOR_ZONES,DAMAG
 const displayedProfile=w=>{try{return attackProfile(w);}catch{return {damageType:w.damageType};}};
 const conflictSafeReload=w=>{try{return reloadCost(w);}catch{return '⚠ конфликт';}};
 const MOD = 'koronus';
-let GothicSheet;
+let GothicSheet,NpcSheet;
 const dialogValue=(response,key)=>response?.get?.(key)??response?.object?.[key]??response?.[key]??response?.querySelector?.(`[name="${key}"]`)?.value;
 const originStatBonus=actor=>{
   const bonuses={},origin=originEffects(actor).stats,draft=draftRaceBonuses(actor);
@@ -1409,11 +1411,20 @@ Hooks.once('init',()=>{
   const registeredTypes=game.documentTypes?.Actor || [];
   // Only Rogue Trader player characters get this sheet by default. Do not hijack
   // NPC, xenos, vehicle or voidship sheets, whose system data may differ.
-  const allowed=registeredTypes.filter(type=>['acolyte','npc'].includes(type));
-  if(!allowed.length){console.warn(`${MOD} | Тип acolyte не найден, штатные листы остаются без изменений.`);return;}
+  const allowed=registeredTypes.filter(type=>type==='acolyte');
+  // 0.151.0: НПС получают простой лист; большой остаётся у игровых персонажей и доступен кнопкой «Полный лист».
+  const registerNpc=()=>{
+    if(!registeredTypes.includes('npc'))return;
+    NpcSheet=defineNpcSheet({HandlebarsApplicationMixin,ActorSheetV2,Full:GothicSheet});
+    foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Actor,MOD,NpcSheet,{
+      label:'Koronus · Простой лист НПС',types:['npc'],makeDefault:true,canBeDefault:true
+    });
+  };
+  if(!allowed.length){console.warn(`${MOD} | Тип acolyte не найден, штатные листы остаются без изменений.`);registerNpc();return;}
   foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Actor,MOD,GothicSheet,{
     label:'Galactic Warfare · Готический лист (совместимый)',types:allowed,makeDefault:true,canBeDefault:true
   });
+  registerNpc();
   console.info(`${MOD} | Готический лист зарегистрирован по умолчанию для: ${allowed.join(', ')}`);
 });
 
@@ -1425,7 +1436,7 @@ Hooks.once('ready',()=>{
       if(!actor) return ui.notifications.warn('Персонаж не найден.');
       if(!actor.testUserPermission(game.user,'OBSERVER')) return ui.notifications.warn('Нет доступа к этому персонажу.');
       if(!GothicSheet) return ui.notifications.warn('Этот модуль работает только с системой Rogue Trader.');
-      new GothicSheet({document:actor}).render({force:true});
+      new ((actor.type==='npc'&&NpcSheet)||GothicSheet)({document:actor}).render({force:true});
     }
   };
 });
@@ -1499,3 +1510,5 @@ function companionView(actor){
     return {companions:list,canCompanion:can,hasCompanions:list.length>0||can};
   }catch{return {companions:[],canCompanion:false,hasCompanions:false};}
 }
+
+registerNpcHooks();

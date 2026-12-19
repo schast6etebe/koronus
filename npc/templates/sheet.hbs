@@ -1,0 +1,95 @@
+<section class="kor-npc">
+  <header class="kor-npc-head">
+    <div class="kor-npc-pics">
+      {{#if editable}}
+      <button type="button" class="kor-npc-pic" data-action="gwNpcAvatar" title="Загрузить картинку (портрет и токен)"><img src="{{img}}" alt="Портрет"><span><i class="fa-solid fa-camera"></i></span></button>
+      {{#if isGM}}<button type="button" class="kor-npc-lib" data-action="gwTokenLib" title="Выбрать из библиотеки токенов"><i class="fa-solid fa-images"></i> Библиотека</button>{{/if}}
+      {{else}}
+      <img class="kor-npc-pic-ro" src="{{img}}" alt="Портрет">
+      {{/if}}
+      <div class="kor-npc-token" title="Токен на карте"><img src="{{tokenImg}}" alt="Токен"><small>токен</small></div>
+    </div>
+    <div class="kor-npc-title">
+      <input class="kor-npc-name" type="text" name="name" value="{{actorName}}" {{#unless editable}}disabled{{/unless}}>
+      <p class="kor-npc-sub">{{#each npc.templates}}<span class="kor-npc-chip{{#if overlay}} plus{{/if}}" title="{{book}}{{#if page}}, стр. PDF {{page}}{{/if}}">{{name}}</span>{{/each}}{{#unless hasTemplate}}<em>Шаблон не выбран</em>{{/unless}}</p>
+      <div class="kor-npc-actions">
+        {{#if editable}}<button type="button" class="kor-npc-btn primary" data-action="gwNpcTemplate"><i class="fa-solid fa-user-gear"></i> Шаблон</button>{{/if}}
+        {{#if isGM}}<button type="button" class="kor-npc-btn" data-action="gwNpcFull" title="Открыть полный лист персонажа (для особых случаев)"><i class="fa-solid fa-scroll"></i> Полный лист</button>{{/if}}
+      </div>
+    </div>
+  </header>
+
+  <div class="kor-npc-body">
+    <section class="kor-npc-vitals">
+      <div class="kor-npc-wounds">
+        <b>Раны</b>
+        {{#if editable}}<button type="button" data-action="gwNpcWound" data-delta="-5" title="−5">−5</button><button type="button" data-action="gwNpcWound" data-delta="-1" title="−1">−1</button>{{/if}}
+        <input type="number" data-npc-wounds value="{{wounds.value}}" min="0" {{#unless editable}}disabled{{/unless}}>
+        <span>/</span>
+        <input type="number" data-npc-wounds-max value="{{wounds.max}}" min="0" {{#unless editable}}disabled{{/unless}}>
+        {{#if editable}}<button type="button" data-action="gwNpcWound" data-delta="1" title="+1">+1</button><button type="button" data-action="gwNpcWound" data-delta="5" title="+5">+5</button>{{/if}}
+      </div>
+      <div class="kor-npc-facts">
+        <span><small>Скорость</small><b>{{#if speed}}{{speed}}{{else}}—{{/if}}</b></span>
+        <span><small>БВ</small><b>{{tb}}</b></span>
+        {{#if anyArmor}}<span class="kor-npc-armor"><small>Броня</small><b>{{#each armor}}<i title="{{short}}">{{short}} {{rating}}</i>{{/each}}</b></span>{{/if}}
+      </div>
+    </section>
+
+    <section class="kor-npc-block">
+      <h3>Характеристики и умения</h3>
+      <div class="kor-npc-stats">
+        {{#each stats}}
+        <button type="button" class="kor-npc-stat{{#if absent}} off{{/if}}" data-action="gwRoll" data-stat="{{id}}" title="{{name}}: проверка к100{{#if absent}} (в книге «–»){{/if}}"><small>{{short}}</small><b>{{#if absent}}–{{else}}{{value}}{{/if}}</b><i>{{bonus}}</i></button>
+        {{/each}}
+      </div>
+      <ul class="kor-npc-skills">
+        {{#each skills}}
+        <li>
+          {{#if rollable}}<button type="button" class="kor-npc-skill" data-action="gwNpcSkillRoll" data-index="{{index}}" title="Бросить к100 (Shift — с модификатором)"><span>{{label}}</span><em>{{short}}{{#if bonus}} {{bonus}}{{/if}}</em><b>{{target}}</b></button>
+          {{else}}<span class="kor-npc-skill static"><span>{{label}}</span><em>без проверки</em></span>{{/if}}
+          {{#if ../editable}}<button type="button" class="kor-npc-x" data-action="gwNpcRemove" data-kind="skill" data-index="{{index}}" title="Убрать"><i class="fa-solid fa-xmark"></i></button>{{/if}}
+        </li>
+        {{/each}}
+      </ul>
+      {{#if editable}}<button type="button" class="kor-npc-add" data-action="gwNpcAdd" data-kind="skill"><i class="fa-solid fa-plus"></i> Умение</button>{{/if}}
+    </section>
+
+    <section class="kor-npc-block">
+      <h3>Оружие</h3>
+      {{#each weapons}}
+      <article class="kor-npc-weapon">
+        <div class="kor-npc-wname"><b>{{name}}</b>{{#if natural}}<em>природное</em>{{/if}}{{#if jammed}}<em class="bad">заклинило</em>{{/if}}
+          <small>{{damage}} {{damageType}}{{#if pen}} · ББ {{pen}}{{/if}} · {{range}}{{#if ammo}} · патроны {{ammo}}{{/if}}{{#if ranged}} · {{rate}}{{/if}}</small></div>
+        <div class="kor-npc-wbtn">
+          <button type="button" data-action="gwWeaponRoll" data-id="{{id}}" data-roll="attack" title="Атаковать"><i class="fa-solid fa-crosshairs"></i> Атака</button>
+          <button type="button" data-action="gwWeaponRoll" data-id="{{id}}" data-roll="damage" title="Бросить урон"><i class="fa-solid fa-burst"></i> Урон</button>
+          {{#if ranged}}<button type="button" data-action="gwWeaponRoll" data-id="{{id}}" data-roll="reload" title="Перезарядить"><i class="fa-solid fa-rotate"></i></button>{{/if}}
+          {{#if jammed}}<button type="button" data-action="gwWeaponClearJam" data-id="{{id}}" title="Устранить осечку"><i class="fa-solid fa-wrench"></i></button>{{/if}}
+          {{#if ../editable}}<button type="button" data-action="gwWeaponEdit" data-id="{{id}}" title="Править"><i class="fa-solid fa-pen"></i></button><button type="button" data-action="gwWeaponDelete" data-id="{{id}}" title="Удалить"><i class="fa-solid fa-trash"></i></button>{{/if}}
+        </div>
+      </article>
+      {{else}}
+      <p class="kor-npc-hint">Оружия нет.</p>
+      {{/each}}
+      {{#if editable}}<button type="button" class="kor-npc-add" data-action="gwWeaponCatalog"><i class="fa-solid fa-plus"></i> Оружие из каталога</button>{{/if}}
+    </section>
+
+    <section class="kor-npc-block">
+      <h3>Таланты</h3>
+      <div class="kor-npc-chips">
+        {{#each npc.talents}}<span class="kor-npc-tag">{{this}}{{#if ../editable}}<button type="button" data-action="gwNpcRemove" data-kind="talent" data-index="{{@index}}" title="Убрать"><i class="fa-solid fa-xmark"></i></button>{{/if}}</span>{{else}}<span class="kor-npc-hint">нет</span>{{/each}}
+        {{#if editable}}<button type="button" class="kor-npc-add small" data-action="gwNpcAdd" data-kind="talent"><i class="fa-solid fa-plus"></i></button>{{/if}}
+      </div>
+      <h3>Особенности</h3>
+      <div class="kor-npc-chips">
+        {{#each npc.traits}}<span class="kor-npc-tag">{{this}}{{#if ../editable}}<button type="button" data-action="gwNpcRemove" data-kind="trait" data-index="{{@index}}" title="Убрать"><i class="fa-solid fa-xmark"></i></button>{{/if}}</span>{{else}}<span class="kor-npc-hint">нет</span>{{/each}}
+        {{#if editable}}<button type="button" class="kor-npc-add small" data-action="gwNpcAdd" data-kind="trait"><i class="fa-solid fa-plus"></i></button>{{/if}}
+      </div>
+    </section>
+
+    {{#if npc.gear}}<section class="kor-npc-block"><h3>Снаряжение</h3><p>{{npc.gear}}</p></section>{{/if}}
+    {{#if npc.notes.length}}<section class="kor-npc-block notes"><h3>Не автоматизировано</h3><ul>{{#each npc.notes}}<li>{{this}}</li>{{/each}}</ul></section>{{/if}}
+    {{#if editable}}<label class="kor-npc-var" title="При размещении на карте каждая копия получает ±5 к ББ/ДБ и ±10% ран"><input type="checkbox" data-action="gwNpcVariance" {{#if npc.variance}}checked{{/if}}> Разброс показателей у копий на карте</label>{{/if}}
+  </div>
+</section>

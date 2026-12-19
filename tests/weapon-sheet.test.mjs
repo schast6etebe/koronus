@@ -13,7 +13,7 @@ const Sheet=registered[0][2],weapon={...newWeapon('w'),weaponClass:'Основн
 const actor={isOwner:true,flags:{koronus:{combatData:{weapons:[weapon]}}},testUserPermission:()=>true,getFlag(ns,k){return this.flags[ns][k]},async update(p){this.flags.koronus.combatData=structuredClone(p['flags.koronus.combatData'])}};
 const sheet={isEditable:true,actor};
 test('NPC and player sheets register real weapon/condition/aim action handlers',()=>{
- assert.deepEqual(registered[0][3].types,['acolyte','npc']);for(const key of ['gwWeaponRoll','gwWeaponTraits','gwWeaponClearJam','gwWeaponConditions'])assert.equal(typeof Sheet.DEFAULT_OPTIONS.actions[key],'function');
+ assert.deepEqual(registered[0][3].types,['acolyte']);assert.deepEqual(registered[1][3].types,['npc']);for(const key of ['gwWeaponRoll','gwWeaponTraits','gwWeaponClearJam','gwWeaponConditions'])assert.equal(typeof Sheet.DEFAULT_OPTIONS.actions[key],'function');
 });
 test('actual weapon editor persists quality, training, modes, bracing and hand without losing old traits',async()=>{
  response={name:'Лазган',kind:'ranged',damage:'2d10+3',damageType:'Энергетический',penetration:3,range:100,rangedClass:'Основное',mode:'semi',allowSemi:true,allowAuto:false,semi:3,auto:10,ammo:10,ammoMax:30,reload:4,quality:'good',trained:'no',heldHand:'leftArm',trainingTalent:'Владение лазерным',braced:true,natural:false,warp:false,destroyed:false,cooldown:0,notes:'Тест'};

@@ -1,0 +1,14 @@
+CHANGED-FILES-0.151.0.txt
+IMPLEMENTATION-0.151.0.md
+character/scripts/main.mjs
+npc/apply.mjs
+npc/hooks.mjs
+npc/sheet.mjs
+npc/styles/npc.css
+npc/templates-data.mjs
+npc/templates/sheet.hbs
+npc/ui.mjs
+system.json
+tests/npc-sheet-0151.test.mjs
+tests/npc-templates-0151.test.mjs
+tests/weapon-sheet.test.mjs
