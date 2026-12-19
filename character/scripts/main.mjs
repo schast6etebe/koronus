@@ -88,7 +88,7 @@ import {STAT_OPTIONS,statSources,statPips,editStat,editAdvance,editSkill,editSpe
 import {catalogRows,CATALOG_BY_KEY} from './skills-catalog.mjs';
 import {readCustomGroups,addCustomGroupEntry,setCustomGroupStage,removeCustomGroupEntry,CUSTOM_GROUPS} from './custom-groups.mjs';
 import {abilities as combatAbilities,runAbility} from '../../combat/hud.mjs';
-import {COMBAT_SECTIONS,WEAPON_TRAITS,GEAR_TRAITS,CYBER_TRAITS,ARMOR_ZONES,DAMAGE_TYPES,readCombat,newWeapon,cleanWeapon,cleanItem,displayArmor,upsertById,jamThreshold,setWeaponHand,weaponHandOptions,handsRequired,compileDamageFormula,fireModeOptions,handsUsed,changeWeaponHands,setWeaponCarried} from './combat.mjs';
+import {emptyCombat,COMBAT_SECTIONS,WEAPON_TRAITS,GEAR_TRAITS,CYBER_TRAITS,ARMOR_ZONES,DAMAGE_TYPES,readCombat,newWeapon,cleanWeapon,cleanItem,displayArmor,upsertById,jamThreshold,setWeaponHand,weaponHandOptions,handsRequired,compileDamageFormula,fireModeOptions,handsUsed,changeWeaponHands,setWeaponCarried} from './combat.mjs';
 
 const displayedProfile=w=>{try{return attackProfile(w);}catch{return {damageType:w.damageType};}};
 const conflictSafeReload=w=>{try{return reloadCost(w);}catch{return '⚠ конфликт';}};
@@ -355,8 +355,8 @@ Hooks.once('init',()=>{
         gwEquipmentCategory:GalacticCharacterSheet.equipmentCategoryClick,gwAmmunitionManage:GalacticCharacterSheet.ammunitionManage,gwInventoryManage:GalacticCharacterSheet.inventoryManage,gwCyberAdd:GalacticCharacterSheet.cyberAdd,gwCyberEdit:GalacticCharacterSheet.cyberEdit,gwCyberAction:GalacticCharacterSheet.cyberAction,gwCyberContext:GalacticCharacterSheet.cyberContext,gwGearAction:GalacticCharacterSheet.gearAction,gwGearControl:GalacticCharacterSheet.gearControl,
         gwItemTraits:GalacticCharacterSheet.combatItemTraits,
         gwItemDelete:GalacticCharacterSheet.combatItemDelete,
-        gwArmorCatalogue:GalacticCharacterSheet.armorCatalogue,gwArmorItemAction:GalacticCharacterSheet.armorItemAction,gwArmorEdit:GalacticCharacterSheet.armorEdit,
-        gwFieldEdit:GalacticCharacterSheet.fieldEdit,gwFieldCatalog:GalacticCharacterSheet.fieldCatalog,gwFieldTransfer:GalacticCharacterSheet.fieldTransfer,gwCritical:GalacticCharacterSheet.criticalStep,gwManualHit:GalacticCharacterSheet.manualHit,gwRitualHuman:GalacticCharacterSheet.ritualHuman,gwXenos:GalacticCharacterSheet.xenos
+        gwArmorCatalogue:GalacticCharacterSheet.armorCatalogue,gwArmorItemAction:GalacticCharacterSheet.armorItemAction,gwArmorEdit:GalacticCharacterSheet.armorEdit,gwArmorClearZones:GalacticCharacterSheet.armorClearZones,
+        gwFieldEdit:GalacticCharacterSheet.fieldEdit,gwFieldRemove:GalacticCharacterSheet.fieldRemove,gwFieldCatalog:GalacticCharacterSheet.fieldCatalog,gwFieldTransfer:GalacticCharacterSheet.fieldTransfer,gwCritical:GalacticCharacterSheet.criticalStep,gwManualHit:GalacticCharacterSheet.manualHit,gwRitualHuman:GalacticCharacterSheet.ritualHuman,gwXenos:GalacticCharacterSheet.xenos
       }
     };
     static PARTS={sheet:{template:`systems/koronus/character/templates/sheet.hbs`,scrollable:['.gwcs-main']}};
@@ -889,8 +889,7 @@ Hooks.once('init',()=>{
     static async weaponDelete(event,button){
       if(!this.isEditable)return;
       const data=combatRecord(this.actor),w=data.weapons.find(x=>x.id===button.dataset.id);if(!w)return;
-      if(w.originRow)return ui.notifications.warn('Награда происхождения удаляется при смене выбора.');
-      if(!(await foundry.applications.api.DialogV2.confirm({window:{title:'Удалить оружие?'},content:`Удалить «${cleanText(w.name)}» из готического инвентаря персонажа?`})))return;
+      if(!(await foundry.applications.api.DialogV2.confirm({window:{title:'Удалить оружие?'},content:`<p>Удалить «${cleanText(w.name)}»?</p>${w.originRow?'<p>Это предмет из стартового набора (происхождение). Он вернётся, только если заново подтвердить происхождение.</p>':''}`})))return;
       data.weapons=data.weapons.filter(x=>x.id!==w.id);await saveCombatRecord(this.actor,data);
     }
     /** Комбиоружие («Сквозь шторм»): объединить с другим оружием того же класса или разобрать обратно. */
@@ -962,9 +961,11 @@ Hooks.once('init',()=>{
       const group=button.dataset.group;if(!['gear','cyber'].includes(group))return;
       if(group==='gear'&&button.dataset.id?.startsWith('item:')){const i=this.actor.items.get(button.dataset.id.slice(5));if(i&&await foundry.applications.api.DialogV2.confirm({window:{title:'Удалить снаряжение?'},content:cleanText(i.name)}))await i.delete();return;}
       const data=combatRecord(this.actor),obj=data[group].find(x=>x.id===(group==='gear'?button.dataset.id?.replace(/^legacy:/,''):button.dataset.id));if(!obj)return;
-      if(obj.originRow)return ui.notifications.warn('Награда происхождения удаляется при смене выбора.');
-      if(!(await foundry.applications.api.DialogV2.confirm({window:{title:'Удалить запись?'},content:`Удалить «${cleanText(obj.name)}»?`})))return;
-      data[group]=data[group].filter(x=>x.id!==obj.id);await saveCombatRecord(this.actor,data);
+      const linked=group==='cyber'?data.weapons.filter(w=>w.cyberSource===obj.id):[];
+      if(!(await foundry.applications.api.DialogV2.confirm({window:{title:group==='cyber'?'Удалить имплант?':'Удалить снаряжение?'},content:`<p>Удалить «${cleanText(obj.name)}»?</p>${linked.length?`<p>Вместе с ним удалится встроенное оружие: ${linked.map(w=>cleanText(w.name)).join(', ')}.</p>`:''}${obj.originRow?'<p>Это предмет из стартового набора (происхождение). Он вернётся, только если заново подтвердить происхождение.</p>':''}`})))return;
+      data[group]=data[group].filter(x=>x.id!==obj.id);
+      if(linked.length)data.weapons=data.weapons.filter(w=>w.cyberSource!==obj.id);
+      await saveCombatRecord(this.actor,data);
     }
     static async armorCatalogue(){return armorCatalogue(this.actor);}
     static async armorItemAction(event,button){if(button.dataset.operation==='transfer'){try{return await transferCombatPossession(this.actor,'armorItems',button.dataset.id);}catch(error){ui.notifications.warn(error.message||String(error));}}return armorUiAction(this.actor,button.dataset.id,button.dataset.operation);}
@@ -1013,6 +1014,21 @@ Hooks.once('init',()=>{
         try{source.field={name:'',rating:0,notes:''};await saveCombatRecord(this.actor,source);}
         catch(error){received.field={name:'',rating:0,notes:''};await saveCombatRecord(target,received);throw error;}
       });
+    }
+    static async armorClearZones(){
+      if(!this.isEditable)return;
+      const data=combatRecord(this.actor);
+      if(!ARMOR_ZONES.some(p=>Number(data.armor?.[p.id]?.rating)||data.armor?.[p.id]?.name))return ui.notifications.info('В зонах нет брони, вписанной вручную. Доспехи из имущества удаляются кнопкой «Удалить» на их карточке.');
+      if(!(await foundry.applications.api.DialogV2.confirm({window:{title:'Очистить зоны защиты?'},content:'<p>Обнулить броню, вписанную вручную во все шесть зон? Доспехи из имущества останутся.</p>'})))return;
+      ARMOR_ZONES.forEach(p=>data.armor[p.id]={...data.armor[p.id],name:'',rating:0,primitive:false,warded:false});
+      await saveCombatRecord(this.actor,data);
+    }
+    static async fieldRemove(){
+      if(!this.isEditable)return;
+      const data=combatRecord(this.actor);
+      if(!data.field?.name&&!Number(data.field?.rating))return ui.notifications.info('Силовое поле не назначено.');
+      if(!(await foundry.applications.api.DialogV2.confirm({window:{title:'Убрать силовое поле?'},content:`<p>Убрать «${cleanText(data.field.name||'силовое поле')}»?</p>`})))return;
+      data.field=emptyCombat().field;await saveCombatRecord(this.actor,data);
     }
     static async fieldEdit(){
       if(!this.isEditable)return;

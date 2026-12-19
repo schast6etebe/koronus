@@ -1,0 +1,12 @@
+CHANGED-FILES-0.152.1.txt
+IMPLEMENTATION-0.152.1.md
+character/scripts/main.mjs
+character/styles/sheet.css
+character/templates/sheet.hbs
+cyber/ui.mjs
+defenses/armor-runtime.mjs
+defenses/armor-ui.mjs
+equipment/panels.mjs
+system.json
+tests/gear-delete-0152.test.mjs
+weapons/stock-ui.mjs

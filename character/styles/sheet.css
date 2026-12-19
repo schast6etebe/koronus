@@ -693,3 +693,6 @@
 /* 0.150.2: кнопка удаления мутации вне <summary> (интерактивный элемент внутри summary — ошибка доступности) */
 .kor-talent-card{position:relative}
 .kor-talent-card>.kor-mut-x{position:absolute;top:5px;right:6px;z-index:1}
+
+/* 0.152.1: кнопки удаления в имуществе */
+.kor-armor-actions .kor-del,.kor-cyber-card [data-action="gwItemDelete"],[data-action="gwAmmunitionManage"][data-operation="remove"],[data-action="gwFieldRemove"]{border-color:#8a3b2e!important;color:#e9a596!important}

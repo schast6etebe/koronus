@@ -36,7 +36,7 @@ function details(i, actor) {
 }
 const maintenance = (i, edit) =>
   edit
-    ? `<details class="kor-item-maintenance"><summary>Параметры предмета</summary><button type="button" data-action="gwItemEdit" data-group="gear" data-id="${esc(i.ref)}">Изменить параметры</button><button type="button" data-action="gwItemTraits" data-group="gear" data-id="${esc(i.ref)}">Особенности и описания</button>${button(i,"transfer","Передать")}${i.originRow?'<small>Если оставить предмет у себя, он исчезнет при смене происхождения.</small>':'<button type="button" data-action="gwItemDelete" data-group="gear" data-id="'+esc(i.ref)+'">Удалить</button>'}</details>`
+    ? `<details class="kor-item-maintenance"><summary>Параметры предмета</summary><button type="button" data-action="gwItemEdit" data-group="gear" data-id="${esc(i.ref)}">Изменить параметры</button><button type="button" data-action="gwItemTraits" data-group="gear" data-id="${esc(i.ref)}">Особенности и описания</button>${button(i,"transfer","Передать")}${i.originRow?'<small>Предмет из стартового набора: при смене происхождения он исчезнет.</small>':''}<button type="button" data-action="gwItemDelete" data-group="gear" data-id="${esc(i.ref)}"><i class="fa-solid fa-trash"></i> Удалить</button></details>`
     : "";
 function resources(i) {
   return Object.entries(runtimeResources(i).resources)

@@ -205,7 +205,7 @@
                   <div class="kor-wc-menu-list">
                     {{#if isCombi}}<button type="button" data-action="gwWeaponCombi" data-id="{{id}}" title="Разобрать на два оружия">Разобрать комби</button>{{else}}{{#if canCombi}}<button type="button" data-action="gwWeaponCombi" data-id="{{id}}" title="Комбиоружие («Сквозь шторм»): подствольный ствол из второго оружия того же класса">Комбиоружие</button>{{/if}}{{/if}}
                     <button type="button" data-action="gwWeaponTransfer" data-id="{{id}}">Передать</button>
-                    {{#unless originRow}}<button type="button" data-action="gwWeaponDelete" data-id="{{id}}" title="Удалить оружие"><i class="fa-solid fa-trash"></i> Удалить</button>{{/unless}}
+                    <button type="button" data-action="gwWeaponDelete" data-id="{{id}}" title="Удалить оружие"><i class="fa-solid fa-trash"></i> Удалить</button>
                   </div>
                 </details>
               {{/if}}
@@ -221,7 +221,7 @@
           <div class="gwcs-ability-list">{{#each abilityViews}}<button type="button" data-action="gwAbility" data-key="{{key}}" title="{{title}}" {{#if disabled}}disabled{{/if}}>{{label}}</button>{{else}}<p class="gwcs-combat-empty">Активируемых способностей нет.</p>{{/each}}</div>
           {{/if}}
           {{#if isArmorSection}}
-            <div class="gwcs-combat-toolbar"><strong>ЗОНЫ ЗАЩИТЫ</strong>{{#if canEdit}}<button type="button" data-action="gwArmorCatalogue">Доспех из книги</button><button type="button" data-action="gwArmorEdit" data-zone="all"><i class="fa-solid fa-shield-halved"></i> Броня всего тела</button>{{/if}}</div>
+            <div class="gwcs-combat-toolbar"><strong>ЗОНЫ ЗАЩИТЫ</strong>{{#if canEdit}}<button type="button" data-action="gwArmorCatalogue">Доспех из книги</button><button type="button" data-action="gwArmorEdit" data-zone="all"><i class="fa-solid fa-shield-halved"></i> Броня всего тела</button><button type="button" data-action="gwArmorClearZones" title="Обнулить броню, вписанную вручную в зоны (доспехи из имущества не трогаются)"><i class="fa-solid fa-eraser"></i> Очистить зоны</button>{{/if}}</div>
             <p class="gwcs-combat-help">Шесть отдельных зон. Нажми на строку, чтобы назначить броню. Защита в каждой зоне: бонус Выносливости + ОБ. Светлый контур силуэта показывает бонус Выносливости; внешние пластины — только броню.</p>
             <h4>ИМУЩЕСТВО: БРОНЯ</h4><div class="kor-armor-inventory">{{{armorInventory}}}</div><div class="gwcs-armor-layout">
               <div class="gwcs-armor-doll">{{{armorFigure}}}<small>Бонус Выносливости {{toughnessBonus}} действует во всех зонах. Пластины силуэта отражают ОБ надетой брони.</small></div>
@@ -232,7 +232,7 @@
             <p class="gwcs-combat-help">В расчёте используется наибольшая обычная броня зоны и разрешённые добавки имплантов. Цвет и толщина пластин не меняют ОБ. Интервалы отображения настраиваются в параметрах системы.</p>
           {{/if}}
           {{#if isFieldSection}}
-            <div class="gwcs-combat-toolbar"><strong>СИЛОВОЕ ПОЛЕ</strong>{{#if canEdit}}<button type="button" data-action="gwFieldCatalog">Выбрать шаблон</button><button type="button" data-action="gwFieldEdit"><i class="fa-solid fa-gear"></i> Настроить</button>{{#if combatField.name}}<button type="button" data-action="gwFieldTransfer">Передать</button>{{/if}}{{/if}}</div>
+            <div class="gwcs-combat-toolbar"><strong>СИЛОВОЕ ПОЛЕ</strong>{{#if canEdit}}<button type="button" data-action="gwFieldCatalog">Выбрать шаблон</button><button type="button" data-action="gwFieldEdit"><i class="fa-solid fa-gear"></i> Настроить</button>{{#if combatField.name}}<button type="button" data-action="gwFieldTransfer">Передать</button><button type="button" data-action="gwFieldRemove" title="Убрать силовое поле"><i class="fa-solid fa-trash"></i> Убрать</button>{{/if}}{{/if}}</div>
             <div class="gwcs-simple-item"><strong>{{#if combatField.name}}{{combatField.name}}{{else}}Поле не назначено{{/if}}</strong><p>Номинал: <b>{{combatField.rating}}</b> · {{#if combatField.active}}Активно{{else}}Выключено{{/if}} · {{#if combatField.overloaded}}Перегружено{{else}}Работоспособно{{/if}} · {{#if combatField.carried}}При персонаже{{else}}Не при персонаже{{/if}} · Вес: {{combatField.weight}} кг</p><p>Источник: {{combatField.source}}</p><p>{{combatField.notes}}</p></div>
             <p class="gwcs-combat-help">После попадания система бросает к100. Результат ≤ номиналу блокирует попадание; низкий бросок может перегрузить поле. Особые эффекты шаблонов приведены в примечаниях.</p>
           {{/if}}

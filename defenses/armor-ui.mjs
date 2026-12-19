@@ -38,7 +38,7 @@ export function armorInventory(actor) {
   const cards = armorItems(actor)
     .map((i) => {
       const d = ARMOR_BY_ID[i.profileId];
-      if (!d) return "";
+      if (!d) return `<article class="kor-armor-item"><div class="kor-armor-head"><h4><i class="fa-solid fa-shield-halved kor-kind"></i> ${esc(i.name || "Доспех без профиля")}</h4></div><p class="kor-armor-note">Профиль из книги не найден — запись осталась от старой версии.</p><div class="kor-armor-actions"><button type="button" class="kor-del" data-action="gwArmorItemAction" data-operation="remove" data-id="${i.id}"><i class="fa-solid fa-trash"></i> Удалить</button></div></article>`;
       const [icon, kind] = armorKind(d), zones = d.zones || [], whole = zones.length >= 6;
       const button = (op, label, cls = "") =>
         `<button type="button" class="${cls}" data-action="gwArmorItemAction" data-operation="${op}" data-id="${i.id}">${label}</button>`;
@@ -49,11 +49,11 @@ export function armorInventory(actor) {
         i.equipped && i.parameters.vox && !i.parameters.helmetRemoved ? button("helmetVox", "Связаться") : "",
         d.type === "power" ? button("power", i.parameters.powered && i.parameters.powerSource === "civilian" && i.parameters.powerEnd <= game.time.worldTime ? "Источник исчерпан · заменить" : i.parameters.powered ? "Питание / выключить" : "Включить питание") : "",
       ].join("");
-      const more = `${button("carry", i.carried ? "Оставить" : "Взять с собой")}${button("transfer", "Передать")}${!i.originRow ? button("remove", "Убрать из списка") : ""}`;
+      const more = `${button("carry", i.carried ? "Оставить" : "Взять с собой")}${button("transfer", "Передать")}`;
       return `<article class="kor-armor-item${i.equipped ? " is-worn" : ""}"><div class="kor-armor-head"><h4><i class="fa-solid ${icon} kor-kind" title="${esc(kind)}"></i> ${esc(i.name || d.name)}</h4><div class="kor-armor-tags"><span class="kor-wc-tag ${state[1]}">${state[0]}</span><span class="kor-wc-tag">${esc(quality[i.quality] || "")}</span></div></div>
         <div class="kor-armor-stats"><div><small>Очки брони</small><b>${d.rating}</b></div><div><small>Вес</small><b>${esc(weight)}</b></div><div><small>Зоны</small><b>${whole ? "всё тело" : esc(zones.map((z) => ZONE_RU[z] || z).join(", "))}</b></div></div>
         ${d.note ? `<p class="kor-armor-note">${esc(d.note)}</p>` : ""}
-        <div class="kor-armor-actions">${button("equip", i.equipped ? "Снять" : "Надеть", "primary")}${button("configure", "Параметры")}${extra}<details class="kor-wc-menu"><summary title="Ещё"><i class="fa-solid fa-ellipsis"></i></summary><div>${more}</div></details></div></article>`;
+        <div class="kor-armor-actions">${button("equip", i.equipped ? "Снять" : "Надеть", "primary")}${button("configure", "Параметры")}${button("remove", '<i class="fa-solid fa-trash"></i> Удалить', "kor-del")}${extra}<details class="kor-wc-menu"><summary title="Ещё"><i class="fa-solid fa-ellipsis"></i></summary><div>${more}</div></details></div></article>`;
     })
     .join("");
   if (!cards) return '<p class="gwcs-muted">Броня не добавлена. Нажмите «Доспех из книги».</p>';
@@ -122,6 +122,13 @@ export async function armorUiAction(actor, id, operation) {
       content: "Подтвердить подключение постоянного источника энергии?",
     });
     if (!c.externalConfirmed) return;
+  }
+  if (operation === "remove") {
+    const ok = await foundry.applications.api.DialogV2.confirm({
+      window: { title: "Удалить доспех?" },
+      content: `<p>Удалить «${esc(item.name || d?.name || "доспех")}» из имущества?${item.equipped ? " Он сейчас надет — защита зон пересчитается." : ""}</p>${item.originRow ? "<p>Это предмет из стартового набора (происхождение). Он вернётся, только если заново подтвердить происхождение.</p>" : ""}`,
+    });
+    if (!ok) return;
   }
   return request(actor, null, "feature:armor", c);
 }

@@ -86,7 +86,6 @@ export async function armorAction(actor, c, event, author) {
       item.carried=!item.carried;if(!item.carried)item.equipped=false;
     }
     else if (c.operation === "remove"){
-      if(item.originRow)throw Error('Награду происхождения убирают через смену происхождения.');
       data.armorItems = data.armorItems.filter((i) => i.id !== c.id);
     }
     else if (c.operation === "configure") {
