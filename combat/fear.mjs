@@ -9,6 +9,7 @@ import {test} from '../core/rules.mjs';
 import {turnState,memberFor} from './state.mjs';
 import {fearStates,fearTimed,ritualCommunication} from './fear-state.mjs';
 import {center,scale,sightBlocked} from '../play/geometry.mjs';
+import {npcFearLevel} from '../npc/traits.mjs';
 const esc=s=>foundry.utils.escapeHTML(String(s));
 export const SHOCK=[
  [20,'startle','Лишь 1 ЧД в следующем ходу.'],[40,'trembling','−10 ко всем тестам до конца сцены или восстановления от шока.'],
@@ -137,11 +138,14 @@ export async function refreshMutationFear(scene){
  for(const source of scene.tokens||[]){
   if(!source.actor||source.hidden)continue;
   const names=originEffects(source.actor).mutations,nav=navigatorMutations(source.actor),critical=source.actor.getFlag('koronus','blasphemousFear'),criticalActive=critical&&(game.combat?.started?critical.combatId===game.combat.id&&critical.round===game.combat.round:critical.untilTime>(Number(game.time?.worldTime)||0));
-  const level=Math.max(names.includes('Гость из кошмара')?3:0,names.includes('Отродье Ада')?2:0,names.includes('Жуткое уродство')||nav.includes('Нечеловеческое лицо')||hasTalent(source.actor,'Живая легенда')?1:0,criticalActive?2:0);
+  const npcFear=npcFearLevel(source.actor);
+  const level=Math.max(npcFear,names.includes('Гость из кошмара')?3:0,names.includes('Отродье Ада')?2:0,names.includes('Жуткое уродство')||nav.includes('Нечеловеческое лицо')||hasTalent(source.actor,'Живая легенда')?1:0,criticalActive?2:0);
   if(!level)continue;
   const key=`mutation:${source.actor.uuid}:${level}:${game.combat?.id||scene.id}`;
   for(const token of scene.tokens||[]){
    const actor=token.actor;if(!actor||actor.uuid===source.actor.uuid||sightBlocked(token,source))continue;
+   // 0.152.0: Страх НПС из книги — тестируют только противники (другая принадлежность токена) без своего Страха не ниже.
+   if(npcFear&&level===npcFear&&(token.disposition===source.disposition||npcFearLevel(actor)>=npcFear))continue;
    const seen=actor.getFlag('koronus','riteFearSeen')||[];if(seen.includes(key))continue;
    const log=await fearTest(actor,{level,sourceKey:key,sourceToken:source.uuid,xenos:source.actor.getFlag?.('koronus','xenos')===true});await actor.setFlag('koronus','riteFearSeen',[...seen,key].slice(-100));
    await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),rolls:log.rolls,content:`<h3>Страх · ${esc(source.actor.name)}</h3>`+log.lines.map(l=>`<p>${esc(l)}</p>`).join('')});

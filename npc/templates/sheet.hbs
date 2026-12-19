@@ -46,10 +46,10 @@
       <ul class="kor-npc-skills">
         {{#each skills}}
         <li>
-          {{#if rollable}}<button type="button" class="kor-npc-skill" data-action="gwNpcSkillRoll" data-index="{{index}}" title="Бросить к100 (Shift — с модификатором)"><span>{{label}}</span><em>{{short}}{{#if bonus}} {{bonus}}{{/if}}</em><b>{{target}}</b></button>
-          {{else}}<span class="kor-npc-skill static"><span>{{label}}</span><em>без проверки</em></span>{{/if}}
-          {{#if ../editable}}<button type="button" class="kor-npc-x" data-action="gwNpcRemove" data-kind="skill" data-index="{{index}}" title="Убрать"><i class="fa-solid fa-xmark"></i></button>{{/if}}
+          <button type="button" class="kor-npc-skill" data-action="gwNpcSkillRoll" data-row="{{row}}" title="{{#if own}}Нет такого умения в системе: проверка по характеристике{{else}}Проверка умения{{/if}} (Shift — с модификатором)"><span>{{label}}</span><em>{{short}}{{#if bonus}} {{bonus}}{{/if}}{{#if own}} · хар.{{/if}}</em><b>{{target}}</b></button>
+          {{#if ../editable}}{{#if removable}}<button type="button" class="kor-npc-x" data-action="gwNpcRemove" data-kind="skill" data-row="{{row}}" title="Убрать"><i class="fa-solid fa-xmark"></i></button>{{/if}}{{/if}}
         </li>
+        {{else}}<li class="kor-npc-hint">Умений нет.</li>
         {{/each}}
       </ul>
       {{#if editable}}<button type="button" class="kor-npc-add" data-action="gwNpcAdd" data-kind="skill"><i class="fa-solid fa-plus"></i> Умение</button>{{/if}}
@@ -78,18 +78,19 @@
     <section class="kor-npc-block">
       <h3>Таланты</h3>
       <div class="kor-npc-chips">
-        {{#each npc.talents}}<span class="kor-npc-tag">{{this}}{{#if ../editable}}<button type="button" data-action="gwNpcRemove" data-kind="talent" data-index="{{@index}}" title="Убрать"><i class="fa-solid fa-xmark"></i></button>{{/if}}</span>{{else}}<span class="kor-npc-hint">нет</span>{{/each}}
-        {{#if editable}}<button type="button" class="kor-npc-add small" data-action="gwNpcAdd" data-kind="talent"><i class="fa-solid fa-plus"></i></button>{{/if}}
+        {{#each talents}}<span class="kor-npc-tag{{#if auto}} auto{{else}}{{#if partial}} part{{else}} manual{{/if}}{{/if}}" title="{{hint}}">{{#if auto}}<i class="fa-solid fa-gear"></i>{{/if}}{{name}}{{#if ../editable}}<button type="button" data-action="gwNpcRemove" data-kind="talent" data-id="{{id}}" title="Убрать"><i class="fa-solid fa-xmark"></i></button>{{/if}}</span>{{else}}<span class="kor-npc-hint">нет</span>{{/each}}
+        {{#if editable}}<button type="button" class="kor-npc-add small" data-action="gwNpcAdd" data-kind="talent" title="Добавить талант"><i class="fa-solid fa-plus"></i></button>{{/if}}
       </div>
       <h3>Особенности</h3>
       <div class="kor-npc-chips">
-        {{#each npc.traits}}<span class="kor-npc-tag">{{this}}{{#if ../editable}}<button type="button" data-action="gwNpcRemove" data-kind="trait" data-index="{{@index}}" title="Убрать"><i class="fa-solid fa-xmark"></i></button>{{/if}}</span>{{else}}<span class="kor-npc-hint">нет</span>{{/each}}
-        {{#if editable}}<button type="button" class="kor-npc-add small" data-action="gwNpcAdd" data-kind="trait"><i class="fa-solid fa-plus"></i></button>{{/if}}
+        {{#each traits}}<span class="kor-npc-tag{{#if auto}} auto{{else}} manual{{/if}}" title="{{hint}}">{{#if auto}}<i class="fa-solid fa-gear"></i>{{/if}}{{name}}{{#if ../editable}}<button type="button" data-action="gwNpcRemove" data-kind="trait" data-index="{{index}}" title="Убрать"><i class="fa-solid fa-xmark"></i></button>{{/if}}</span>{{else}}<span class="kor-npc-hint">нет</span>{{/each}}
+        {{#if editable}}<button type="button" class="kor-npc-add small" data-action="gwNpcAdd" data-kind="trait" title="Добавить особенность"><i class="fa-solid fa-plus"></i></button>{{/if}}
       </div>
+      <p class="kor-npc-legend"><i class="fa-solid fa-gear"></i> — работает само; без значка — не автоматизировано (наведите для подсказки).</p>
     </section>
 
     {{#if npc.gear}}<section class="kor-npc-block"><h3>Снаряжение</h3><p>{{npc.gear}}</p></section>{{/if}}
-    {{#if npc.notes.length}}<section class="kor-npc-block notes"><h3>Не автоматизировано</h3><ul>{{#each npc.notes}}<li>{{this}}</li>{{/each}}</ul></section>{{/if}}
+    {{#if npc.notes.length}}<section class="kor-npc-block notes"><h3>Заметки</h3><ul>{{#each npc.notes}}<li>{{this}}</li>{{/each}}</ul></section>{{/if}}
     {{#if editable}}<label class="kor-npc-var" title="При размещении на карте каждая копия получает ±5 к ББ/ДБ и ±10% ран"><input type="checkbox" data-action="gwNpcVariance" {{#if npc.variance}}checked{{/if}}> Разброс показателей у копий на карте</label>{{/if}}
   </div>
 </section>

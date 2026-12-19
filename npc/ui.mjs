@@ -13,8 +13,8 @@ export async function loadTemplates() {
 /** Текущее состояние актёра в виде, нужном applyTemplate. */
 export function currentOf(actor) {
   return {
-    characteristics: actor.system?.characteristics || {}, wounds: actor.system?.wounds || {},
-    npc: actor.getFlag('koronus', 'npc'), combat: readCombat(actor.getFlag('koronus', 'combatData'))
+    characteristics: actor.system?.characteristics || {}, wounds: actor.system?.wounds || {}, skills: actor.system?.skills || {},
+    talents: actor.getFlag('koronus', 'talents') || {}, npc: actor.getFlag('koronus', 'npc'), combat: readCombat(actor.getFlag('koronus', 'combatData'))
   };
 }
 
@@ -32,9 +32,9 @@ function previewHtml(t, picks) {
   const overlay = t.kind === 'overlay';
   const stats = overlay ? t.setStats : t.stats;
   const statRow = STATS.map((k) => `<span><small>${STAT_NAMES[k]}</small><b>${stats?.[k] == null ? '–' : stats[k]}${t.unnatural?.[k] ? `<i title="Сверхъестественная характеристика: бонус ${t.unnatural[k]}">⁺${t.unnatural[k]}</i>` : ''}</b></span>`).join('');
-  const choices = listChoices(t).map((c) => c.kind === 'skillSpec'
+  const choices = listChoices(t).map((c) => c.text
     ? `<label class="kor-npc-choice">${esc(c.label)}<input type="text" data-pick="${c.id}" value="${esc(picks[c.id] || '')}" placeholder="например, Наземная техника"></label>`
-    : `<label class="kor-npc-choice">${esc(c.label)}<span><select data-pick="${c.id}">${c.options.map((o) => `<option value="${o.value}" ${String(picks[c.id] ?? '0') === o.value ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select></span></label>`).join('');
+    : `<label class="kor-npc-choice">${esc(c.label)}<span><select data-pick="${c.id}">${c.options.map((o) => `<option value="${esc(o.value)}" ${String(picks[c.id] ?? c.options[0].value) === o.value ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select></span></label>`).join('');
   const weapons = (t.weapons || []).map((g) => g.alts.length > 1 ? `<li>${g.alts.map((a) => esc(weaponLabel(a))).join(' <em>или</em> ')}</li>` : `<li>${esc(weaponLabel(g.alts[0]))}</li>`).join('');
   return `<h3>${esc(t.name)}</h3>
     <p class="kor-npc-meta">${esc(BOOKS[t.bookKey] || t.book)}${t.page ? ` · стр. PDF ${t.page}` : ''}${overlay ? ` · надстройка поверх «${esc(t.overlayOf)}»` : ''}</p>
@@ -49,15 +49,16 @@ function previewHtml(t, picks) {
     ${t.gear ? `<p><b>Снаряжение:</b> ${esc(t.gear)}</p>` : ''}`;
 }
 
-export async function openTemplatePicker(actor) {
+export async function openTemplatePicker(actor = null) {
   const all = await loadTemplates();
   const state = { book: '', query: '', sel: null, picks: {} };
   return foundry.applications.api.DialogV2.wait({
-    ...featureDialog(`Шаблон НПС · ${actor.name}`),
+    ...featureDialog(actor ? `Шаблон НПС · ${actor.name}` : 'Шаблоны НПС'),
     content: `<div class="kor-npc-pick"><div class="kor-npc-left"><input type="search" data-npc-search placeholder="Поиск: орк, колонист, кхимера…">
       <div class="kor-npc-books"><button type="button" data-book="" class="on">Все</button>${Object.entries(BOOKS).map(([k, n]) => `<button type="button" data-book="${k}">${esc(n)}</button>`).join('')}</div>
       <div class="kor-npc-list" data-npc-list></div></div><div class="kor-npc-right" data-npc-view></div></div>`,
-    buttons: [{ action: 'apply', label: 'Применить шаблон', icon: 'fa-solid fa-user-gear', default: true, callback: () => state },
+    buttons: [...(actor ? [{ action: 'apply', label: 'Применить к этому листу', icon: 'fa-solid fa-user-gear', default: true, callback: () => ({ ...state, mode: 'apply' }) }] : []),
+      ...(game.user.isGM ? [{ action: 'create', label: 'Создать нового НПС', icon: 'fa-solid fa-user-plus', default: !actor, callback: () => ({ ...state, mode: 'create' }) }] : []),
       { action: 'close', label: 'Закрыть' }],
     render: (_ev, dialog) => {
       const root = dialog.element, list = root.querySelector('[data-npc-list]'), view = root.querySelector('[data-npc-view]');
@@ -82,14 +83,19 @@ export async function openTemplatePicker(actor) {
       drawList(); drawView();
     }
   }).then(async (res) => {
-    if (res !== state) return null;
-    const t = all.find((x) => x.id === state.sel);
+    if (!res?.mode) return null;
+    const t = all.find((x) => x.id === res.sel);
     if (!t) { ui.notifications.warn('Шаблон не выбран.'); return null; }
-    const choices = listChoices(t);
-    const picks = { ...randomPicks(t), ...state.picks };
-    for (const c of choices) if (c.kind === 'weapon' && state.picks[c.id] == null) picks[c.id] = '0';
-    const summary = await applyToActor(actor, t, picks);
+    const picks = { ...randomPicks(t), ...res.picks };
+    for (const c of listChoices(t)) if (c.options && res.picks[c.id] == null) picks[c.id] = c.options[0].value;
+    let target = actor;
+    if (res.mode === 'create' || !target) {
+      target = await Actor.create({ name: t.kind === 'overlay' ? `Колонист — ${t.name}` : t.name, type: 'npc' });
+      if (t.kind === 'overlay') { const base = all.find((x) => x.name === t.overlayOf && x.kind === 'full'); if (base) await applyToActor(target, base, randomPicks(base)); }
+    }
+    const summary = await applyToActor(target, t, picks);
     ui.notifications.info(summary.join('; '));
+    if (target !== actor) target.sheet?.render({ force: true });
     return t;
   }).catch((e) => { console.error('koronus | npc template', e); ui.notifications.error(e.message || String(e)); return null; });
 }

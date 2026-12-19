@@ -64,3 +64,6 @@
 .kor-npc-choices{border:1px solid #7d5f2d;border-radius:3px;padding:6px 8px;margin:6px 0;display:flex;flex-direction:column;gap:5px}.kor-npc-choices h4{margin:0}
 .kor-npc-choice{display:flex;flex-direction:column;gap:2px}
 .kor-npc-pick .kor-npc-hint{color:#d0b98f}
+.kor-npc-tag.auto{border-color:#5da39b;color:#cdeee8}.kor-npc-tag.auto>i{font-size:9px;color:#5da39b;margin-right:4px}
+.kor-npc-tag.part{border-color:#c99d4e}.kor-npc-tag.manual{border-style:dashed;color:#d0b98f}
+.kor-npc-legend{margin:0;font-size:11px;color:#d0b98f}.kor-npc-legend i{color:#5da39b;font-size:9px}

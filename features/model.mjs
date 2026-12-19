@@ -1,3 +1,4 @@
+import { npcTraitEffects } from '../npc/traits.mjs';
 import {navigatorEffects} from '../navigator/view.mjs';
 import {xenosCheckEffects} from '../origins/xenos.mjs';
 import {stormCheckEffects} from '../origins/storm-checks.mjs';
@@ -515,7 +516,7 @@ export function featureEffects(actor, query = {}, options = {}) {
     ...environment(actor, options.token),
     ...(query.environmentOverrides || {}),
   });
-  effects.push(...xenosCheckEffects(actor,query,options),...owCheckEffects(actor,query),...stormCheckEffects(actor,query),...mutationEffects(actor,query,origin.mutations),...corruptionEffects(actor,query),...insanityEffects(actor,query), ...cyber.effects, ...armorEffects(actor, query), ...talentEffects(actor, query), ...originCheckEffects(actor, query), ...pinnedEffects(actor, query), ...navigatorEffects(actor, query), ...companionEffects(actor), ...directControlEffects(actor, query));
+  effects.push(...npcTraitEffects(actor,query),...xenosCheckEffects(actor,query,options),...owCheckEffects(actor,query),...stormCheckEffects(actor,query),...mutationEffects(actor,query,origin.mutations),...corruptionEffects(actor,query),...insanityEffects(actor,query), ...cyber.effects, ...armorEffects(actor, query), ...talentEffects(actor, query), ...originCheckEffects(actor, query), ...pinnedEffects(actor, query), ...navigatorEffects(actor, query), ...companionEffects(actor), ...directControlEffects(actor, query));
   const shockPenalty=fearPenalty(actor);if(shockPenalty)effects.push({type:'modifier',skill:'*',value:shockPenalty,sourceName:'Шок от страха',definitionId:'fear:penalty',group:'fear:penalty'});
   trace.push(...cyber.trace);
   // Psychic benefits never stack with one another (RT p.156). Keep the strongest

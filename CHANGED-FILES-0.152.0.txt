@@ -1,0 +1,17 @@
+CHANGED-FILES-0.152.0.txt
+IMPLEMENTATION-0.152.0.md
+combat/fear.mjs
+features/model.mjs
+features/runtime.mjs
+npc/apply.mjs
+npc/hooks.mjs
+npc/sheet.mjs
+npc/skill-map.mjs
+npc/styles/npc.css
+npc/templates-data.mjs
+npc/templates/sheet.hbs
+npc/traits.mjs
+npc/ui.mjs
+system.json
+tests/npc-automation-0152.test.mjs
+tests/npc-templates-0151.test.mjs

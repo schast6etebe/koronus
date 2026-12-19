@@ -2161,6 +2161,11 @@ registerFeatureAction("feature:check", async (actor, c, event) => {
     modifier = m;
     log.lines.push(`Своё умение «${own.name}»: ${ownStageLabel(own)}${m ? ` (${m > 0 ? "+" : ""}${m})` : ""}.`);
   }
+  if (c.npcSkill) {
+    // 0.152.0: умение НПС, которого нет в системе (Парирование из Only War, особые знания): характеристика + обучение из книги.
+    modifier = Math.max(-60, Math.min(60, Math.trunc(Number(c.npcSkill.bonus) || 0)));
+    log.lines.push(`Умение НПС «${String(c.npcSkill.name || '').slice(0, 120)}»: проверка по характеристике${modifier ? ` ${modifier > 0 ? "+" : ""}${modifier}` : ""}.`);
+  }
   await featureCheck(actor, c.query || {}, log, { label: c.label, modifier });
   return log;
 });

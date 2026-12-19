@@ -58,8 +58,9 @@ test('выбор оружия и специализации, надстройк�
   const m = overlays.find((x) => x.name === 'Мясник');
   assert.ok(listChoices(col).some((c) => c.kind === 'skillSpec'));
   assert.ok(listChoices(m).some((c) => c.kind === 'weapon'));
-  const a = applyTemplate({}, col, { 'skill:1': 'Наземная техника' }, { newId });
-  assert.ok(a.npc.skills.some((s) => s.name === 'Вождение' && s.spec === 'Наземная техника'));
+  const a = applyTemplate({}, col, { 'spec:1:0': 'Наземная техника' }, { newId });
+  assert.ok(a.npc.skills.some((s) => s.name === 'Вождение' && s.spec === 'Наземная техника' && s.key === 'drive' && s.sub === 'groundVehicle'));
+  assert.equal(a.update['system.skills.drive.specialities.groundVehicle.taken'], true);
   const cur = { characteristics: {}, npc: a.npc, combat: a.update['flags.koronus.combatData'] };
   const b = applyTemplate(cur, m, { 'weapon:1': '1' }, { newId });
   assert.equal(b.npc.templates.length, 2);
